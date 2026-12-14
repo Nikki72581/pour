@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
   <script>
     // Pick light or dark before the first paint so there's no flash (same approach as Sandfall).
     try {
@@ -87,6 +87,7 @@
           <button class="menu-btn primary" id="mContinue"><span id="mContinueLabel">PLAY</span><small id="mContinueSub"></small></button>
           <button class="menu-btn" id="mRestart">RESTART LEVEL</button>
           <button class="menu-btn" id="mSettings">SETTINGS</button>
+          <button class="menu-btn" id="mGames">MORE GAMES</button>
           <!-- Shown only when the game can be installed and isn't already -->
           <button class="menu-btn" id="installBtn" hidden>INSTALL APP</button>
           <button class="menu-btn quiet" id="mNew">NEW GAME</button>
@@ -114,6 +115,27 @@
           </div>
         </div>
         <p class="setting-note">Color symbols add a shape to each color, for colorblind play. Appearance Auto follows your device.</p>
+        <button class="menu-btn back" data-back>BACK</button>
+      </div>
+
+      <!-- Links to the sibling games. Keep this list the same in Pour, Sandfall and Untangle. -->
+      <div class="menu-pane" id="menuGames" hidden>
+        <p class="menu-eyebrow">MORE GAMES</p>
+        <div class="games">
+          <a class="game-link" href="https://untangle-gules-three.vercel.app/">
+            <img src="icons/games/untangle.svg" alt="" />
+            <span><b>Untangle</b><small>Turn the cube, slide the arrows off</small></span>
+          </a>
+          <a class="game-link" href="https://sandfall-ivory.vercel.app/">
+            <img src="icons/games/sandfall.svg" alt="" />
+            <span><b>Sandfall</b><small>Send the carts, fill them with sand</small></span>
+          </a>
+          <div class="game-link current" aria-current="page">
+            <img src="icons/icon.svg" alt="" />
+            <span><b>Pour</b><small>You're playing it</small></span>
+          </div>
+        </div>
+        <p class="setting-note">Your progress in each game is saved on this device.</p>
         <button class="menu-btn back" data-back>BACK</button>
       </div>
 
@@ -153,7 +175,7 @@
     </div>
   </div>
 
-  <script src="game.js?v=2"></script>
-  <script src="pwa.js?v=2"></script>
+  <script src="game.js?v=3"></script>
+  <script src="pwa.js?v=3"></script>
 </body>
 </html>

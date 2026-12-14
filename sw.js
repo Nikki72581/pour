@@ -10,12 +10,13 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/style.css?v=2', '/game.js?v=2', '/pwa.js?v=2',
+  '/', '/index.html', '/style.css?v=3', '/game.js?v=3', '/pwa.js?v=3',
   '/manifest.webmanifest', '/favicon.svg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/icon.svg',
+  '/icons/games/untangle.svg', '/icons/games/sandfall.svg',
 ];
 
 self.addEventListener('install', (event) => {

@@ -1222,7 +1222,7 @@
 
   // ---------- Menu ----------
   const menuEl = $('menu');
-  const panes = { main: $('menuMain'), settings: $('menuSettings'), confirm: $('menuConfirm') };
+  const panes = { main: $('menuMain'), settings: $('menuSettings'), games: $('menuGames'), confirm: $('menuConfirm') };
   let menuMode = 'title';   // 'title' | 'pause'
   let confirmAction = null;
   const inProgress = () => state.moves > 0;
@@ -1279,6 +1279,7 @@
     closeMenu();
   }));
   $('mSettings').addEventListener('click', () => { refreshSettings(); showPane('settings'); });
+  $('mGames').addEventListener('click', () => showPane('games'));
   $('confirmYes').addEventListener('click', () => { const f = confirmAction; confirmAction = null; if (f) f(); });
   menuEl.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { refreshMain(); showPane('main'); }));
   $('segSound').addEventListener('click', (e) => { const v = e.target.dataset.v; if (v) setMuted(v === 'off'); });

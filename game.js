@@ -41,18 +41,18 @@
   const THEMES = {
     light: {
       glass: 'rgba(222, 236, 230, 0.34)', glassTop: 'rgba(238, 246, 242, 0.22)',
-      glassEdge: 'rgba(104, 124, 118, 0.55)', edge: 'rgba(70, 100, 92, 0.16)',
-      rim: 'rgba(255, 255, 255, 0.75)', spec: 'rgba(255, 255, 255, 0.72)',
-      lipLight: 'rgba(250, 253, 251, 0.95)', lipDark: 'rgba(176, 196, 189, 0.95)',
+      glassEdge: 'rgba(86, 136, 168, 0.9)', edge: 'rgba(70, 120, 150, 0.2)', glow: 'rgba(120, 180, 215, 0)',
+      rim: 'rgba(255, 255, 255, 0.85)', spec: 'rgba(255, 255, 255, 0.8)',
+      lipLight: 'rgba(236, 246, 252, 0.98)', lipDark: 'rgba(120, 164, 192, 0.98)',
       shadow: 'rgba(70, 55, 35, 0.26)', caustic: 0.22,
       hidden: '#4a4540', hiddenMark: '#d9cdbb',
       ink: '#3c3a36', cork: '#d2a777', corkLine: '#9c7047',
     },
     dark: {
       glass: 'rgba(200, 225, 218, 0.07)', glassTop: 'rgba(220, 238, 232, 0.04)',
-      glassEdge: 'rgba(196, 218, 211, 0.42)', edge: 'rgba(190, 220, 212, 0.08)',
-      rim: 'rgba(255, 255, 255, 0.16)', spec: 'rgba(255, 255, 255, 0.38)',
-      lipLight: 'rgba(214, 232, 226, 0.5)', lipDark: 'rgba(120, 142, 136, 0.5)',
+      glassEdge: 'rgba(132, 186, 222, 0.85)', edge: 'rgba(130, 185, 220, 0.12)', glow: 'rgba(110, 175, 220, 0.55)',
+      rim: 'rgba(225, 242, 255, 0.32)', spec: 'rgba(255, 255, 255, 0.5)',
+      lipLight: 'rgba(200, 228, 246, 0.85)', lipDark: 'rgba(82, 128, 160, 0.85)',
       shadow: 'rgba(0, 0, 0, 0.55)', caustic: 0.14,
       hidden: '#151311', hiddenMark: '#7d7366',
       ink: '#ece3d6', cork: '#bf9165', corkLine: '#7d5534',
@@ -482,10 +482,10 @@
     const colW = L.W / Math.max(perRow, 3.2);
     // Each row leaves room above the bottles for the lift and the hint markers.
     const ROW = 1.5;
-    let bw = Math.min(colW * 0.66, 70);
+    let bw = Math.min(colW * 0.72, 76);
     const rowH = L.H / rows;
-    let bh = Math.min(bw * 3.4, rowH / ROW);
-    if (bh < bw * 2.8) bw = bh / 2.8;
+    let bh = Math.min(bw * 3.1, rowH / ROW);
+    if (bh < bw * 2.6) bw = bh / 2.6;
     L.bw = bw; L.bh = bh;
     L.slots = [];
     const blockH = rows * bh * ROW;
@@ -549,30 +549,31 @@
   const lerp = (a, b, t) => a + (b - a) * t;
 
   // Bottle outline, in bottle space: origin at the bottom center, y up is negative.
-  // With `inset` it traces the inside of the glass instead of the outside;
-  // the base is thicker than the walls, like a real bottle.
-  const SHOULDER = 0.64, NECK = 0.83, LIP = 0.95;
+  // A tall round-bottomed body that fills almost the whole height, a short
+  // rounded shoulder, a short wide neck and a rolled lip. With `inset` it
+  // traces the inside of the glass instead of the outside.
+  const SHOULDER = 0.8, NECK = 0.875, LIP = 0.95, NECK_W = 0.3;
   function bottlePath(c, bw, bh, inset = 0) {
-    const w = bw / 2 - inset, nw = bw * 0.21 - inset * 0.6;
-    const r = Math.max(2, bw * 0.17 - inset * 0.5);
-    const bottom = -inset * 1.7;
+    const w = bw / 2 - inset, nw = bw * NECK_W - inset * 0.7;
+    const r = Math.max(2, w * 0.72);          // a deep, rounded bottom
+    const bottom = -inset * 1.1;
     const top = -bh * LIP + inset * 0.3;
+    const sh = -bh * SHOULDER, nk = -bh * NECK;
     c.beginPath();
     c.moveTo(-nw, top);
-    c.lineTo(-nw, -bh * NECK);
-    c.bezierCurveTo(-nw, -bh * 0.77, -w, -bh * 0.74, -w, -bh * SHOULDER);
+    c.lineTo(-nw, nk);
+    c.bezierCurveTo(-nw, nk + bh * 0.03, -w, nk + bh * 0.02, -w, sh);
     c.lineTo(-w, bottom - r);
-    c.quadraticCurveTo(-w, bottom, -w + r, bottom);
-    c.lineTo(w - r, bottom);
-    c.quadraticCurveTo(w, bottom, w, bottom - r);
-    c.lineTo(w, -bh * SHOULDER);
-    c.bezierCurveTo(w, -bh * 0.74, nw, -bh * 0.77, nw, -bh * NECK);
+    c.bezierCurveTo(-w, bottom - r * 0.35, -w + r * 0.35, bottom, 0, bottom);
+    c.bezierCurveTo(w - r * 0.35, bottom, w, bottom - r * 0.35, w, bottom - r);
+    c.lineTo(w, sh);
+    c.bezierCurveTo(w, nk + bh * 0.02, nw, nk + bh * 0.03, nw, nk);
     c.lineTo(nw, top);
     c.closePath();
   }
-  const glassT = () => Math.max(1.5, L.bw * 0.06);
-  const baseT = () => glassT() * 1.7;
-  const unitH = () => (L.bh * (SHOULDER - 0.015) - baseT()) / CAP;
+  const glassT = () => Math.max(1.8, L.bw * 0.07);
+  const baseT = () => glassT() * 1.2;
+  const unitH = () => (L.bh * (SHOULDER - 0.035) - baseT()) / CAP;
 
   // Color helpers for shading the liquid.
   function rgbOf(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
@@ -639,7 +640,7 @@
     };
     const standing = Math.abs(ang) < 0.01;
     const layers = layersFor(i);
-    const nw = bw * 0.21;
+    const nw = bw * NECK_W;
 
     // Soft shadow on the table, with a little colored light thrown through the liquid.
     if (Math.abs(ang) < 0.05) {
@@ -724,28 +725,31 @@
     });
     // The surface, seen slightly from above.
     if (topLayer && standing && !topLayer.hidden) {
-      const rx = bw / 2 - g, ry = Math.max(1.5, bw * 0.075);
+      const rx = bw / 2 - g, ry = Math.max(2, bw * 0.12);
       const hex = COLORS[topLayer.c].hex;
-      const sg2 = ctx.createLinearGradient(mx - rx, 0, mx + rx, 0);
-      sg2.addColorStop(0, mix(hex, 'white', 0.12)); sg2.addColorStop(0.35, mix(hex, 'white', 0.38)); sg2.addColorStop(1, mix(hex, 'white', 0.15));
+      // the liquid's front edge, a touch darker, then the lit surface on top
+      ctx.fillStyle = mix(hex, 'black', 0.08);
+      ctx.beginPath(); ctx.ellipse(mx, y + ry * 0.35, rx, ry, 0, 0, Math.PI); ctx.fill();
+      const sg2 = ctx.createLinearGradient(mx - rx, y - ry, mx + rx, y + ry);
+      sg2.addColorStop(0, mix(hex, 'white', 0.28)); sg2.addColorStop(0.4, mix(hex, 'white', 0.45)); sg2.addColorStop(1, mix(hex, 'white', 0.18));
       ctx.fillStyle = sg2;
       ctx.beginPath(); ctx.ellipse(mx, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = mix(hex, 'white', 0.5);
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      ctx.strokeStyle = mix(hex, 'white', 0.6);
+      ctx.lineWidth = Math.max(1, bw * 0.02);
+      ctx.beginPath(); ctx.ellipse(mx, y, rx * 0.97, ry * 0.9, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
     }
     // Round the liquid: darker at the sides, a soft glow where the light comes through.
     if (topLayer) {
       ctx.beginPath(); ctx.rect(left, y, width, bh * 3); ctx.clip();
       ctx.setTransform(M);
       const cyl = ctx.createLinearGradient(-bw / 2, 0, bw / 2, 0);
-      cyl.addColorStop(0, 'rgba(0,0,0,0.30)');
-      cyl.addColorStop(0.14, 'rgba(0,0,0,0.06)');
-      cyl.addColorStop(0.3, 'rgba(255,255,255,0.14)');
-      cyl.addColorStop(0.46, 'rgba(255,255,255,0)');
-      cyl.addColorStop(0.72, 'rgba(0,0,0,0)');
-      cyl.addColorStop(0.9, 'rgba(0,0,0,0.14)');
-      cyl.addColorStop(1, 'rgba(0,0,0,0.34)');
+      cyl.addColorStop(0, 'rgba(0,0,0,0.26)');
+      cyl.addColorStop(0.12, 'rgba(0,0,0,0.04)');
+      cyl.addColorStop(0.24, 'rgba(255,255,255,0.22)');
+      cyl.addColorStop(0.36, 'rgba(255,255,255,0.05)');
+      cyl.addColorStop(0.7, 'rgba(0,0,0,0)');
+      cyl.addColorStop(0.9, 'rgba(0,0,0,0.12)');
+      cyl.addColorStop(1, 'rgba(0,0,0,0.3)');
       ctx.fillStyle = cyl;
       ctx.fillRect(-bw / 2, -bh, bw, bh + 4);
     }
@@ -760,64 +764,67 @@
     edge.addColorStop(0.9, 'rgba(0,0,0,0)'); edge.addColorStop(1, T.edge);
     ctx.fillStyle = edge;
     ctx.fillRect(-bw / 2, -bh, bw, bh);
-    // thick glass in the base, with a curved reflection
-    const bg = ctx.createLinearGradient(0, -base * 2.2, 0, 0);
-    bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(1, T.edge);
-    ctx.fillStyle = bg;
-    ctx.fillRect(-bw / 2, -base * 2.2, bw, base * 2.2);
     ctx.restore();
+    // a curved reflection in the round bottom
     ctx.strokeStyle = T.rim;
     ctx.lineWidth = Math.max(1, bw * 0.025);
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-bw * 0.3, -base * 0.75);
-    ctx.quadraticCurveTo(0, base * 0.15, bw * 0.3, -base * 0.75);
+    ctx.moveTo(-bw * 0.26, -bw * 0.13);
+    ctx.quadraticCurveTo(-bw * 0.16, -bw * 0.04, 0, -bw * 0.03);
     ctx.stroke();
 
-    // 4. Outline: the outer edge, plus a thin bright rim just inside it.
+    // 4. Outline: a thick glass edge with a soft glow, plus a bright rim just inside it.
     ctx.lineJoin = 'round';
+    ctx.save();
+    ctx.shadowColor = T.glow;
+    ctx.shadowBlur = bw * 0.18;
     bottlePath(ctx, bw, bh);
     ctx.strokeStyle = T.glassEdge;
-    ctx.lineWidth = Math.max(1.2, g * 0.7);
+    ctx.lineWidth = Math.max(1.6, g * 0.95);
     ctx.stroke();
-    bottlePath(ctx, bw, bh, g * 0.75);
+    ctx.restore();
+    bottlePath(ctx, bw, bh, g * 0.8);
     ctx.strokeStyle = T.rim;
-    ctx.lineWidth = Math.max(0.75, g * 0.28);
+    ctx.lineWidth = Math.max(0.75, g * 0.3);
     ctx.stroke();
 
     // 5. Reflections: a long soft one on the left, a thin one on the right, one on the shoulder.
-    const hl = ctx.createLinearGradient(0, -bh * 0.6, 0, -bh * 0.06);
-    hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(0.15, T.spec);
-    hl.addColorStop(0.8, T.spec); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    const hl = ctx.createLinearGradient(0, -bh * 0.76, 0, -bh * 0.1);
+    hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(0.12, T.spec);
+    hl.addColorStop(0.82, T.spec); hl.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = hl;
-    roundRect(-bw * 0.37, -bh * 0.6, bw * 0.1, bh * 0.54, bw * 0.05);
+    roundRect(-bw * 0.36, -bh * 0.76, bw * 0.09, bh * 0.66, bw * 0.045);
     ctx.fill();
-    ctx.globalAlpha = 0.55;
-    roundRect(bw * 0.27, -bh * 0.52, bw * 0.04, bh * 0.28, bw * 0.02);
+    ctx.globalAlpha = 0.5;
+    roundRect(bw * 0.27, -bh * 0.7, bw * 0.04, bh * 0.36, bw * 0.02);
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.strokeStyle = T.spec;
-    ctx.lineWidth = Math.max(1, bw * 0.05);
+    ctx.lineWidth = Math.max(1, bw * 0.045);
     ctx.beginPath();
-    ctx.moveTo(-bw * 0.33, -bh * 0.67);
-    ctx.quadraticCurveTo(-bw * 0.3, -bh * 0.73, -nw * 0.9, -bh * 0.77);
+    ctx.moveTo(-bw * 0.34, -bh * 0.81);
+    ctx.quadraticCurveTo(-bw * 0.3, -bh * 0.85, -nw * 0.75, -bh * 0.865);
     ctx.stroke();
     ctx.lineWidth = Math.max(1, bw * 0.03);
     ctx.beginPath();
-    ctx.moveTo(-nw * 0.55, -bh * 0.82);
-    ctx.lineTo(-nw * 0.55, -bh * 0.92);
+    ctx.moveTo(-nw * 0.55, -bh * 0.885);
+    ctx.lineTo(-nw * 0.55, -bh * 0.935);
     ctx.stroke();
 
     // 6. The lip: a rolled ring of glass around the mouth.
-    const lipW = nw * 2 + g * 2.2, lipH = bh * (1 - LIP) + g * 0.5;
+    const lipW = nw * 2 + g * 3, lipH = bh * (1 - LIP) + g * 0.9;
     const lg2 = ctx.createLinearGradient(-lipW / 2, 0, lipW / 2, 0);
-    lg2.addColorStop(0, T.lipDark); lg2.addColorStop(0.3, T.lipLight); lg2.addColorStop(1, T.lipDark);
+    lg2.addColorStop(0, T.lipDark); lg2.addColorStop(0.3, T.lipLight); lg2.addColorStop(0.55, T.lipLight); lg2.addColorStop(1, T.lipDark);
     ctx.fillStyle = lg2;
-    roundRect(-lipW / 2, -bh, lipW, lipH, lipH * 0.45);
+    roundRect(-lipW / 2, -bh - g * 0.3, lipW, lipH, lipH * 0.5);
     ctx.fill();
     ctx.strokeStyle = T.glassEdge;
-    ctx.lineWidth = Math.max(0.75, g * 0.45);
+    ctx.lineWidth = Math.max(0.9, g * 0.55);
     ctx.stroke();
+    // the open mouth, seen just from above
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath(); ctx.ellipse(0, -bh - g * 0.3 + lipH * 0.3, nw * 0.8, lipH * 0.18, 0, 0, Math.PI * 2); ctx.fill();
 
     // 7. A cork on a finished bottle.
     if (v.cork > 0) {

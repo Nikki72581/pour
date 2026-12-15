@@ -133,6 +133,7 @@
   function loadLevel(level, resume) {
     hideGuide();
     clearTimeout(doneTimer);
+    celebrating = false;
     state.level = level;
     const built = state.mode === 'daily' ? buildDaily(state.day) : state.mode === 'practice' ? buildPractice(state.tier, level) : buildLevel(level);
     state.spec = built.spec;
@@ -420,8 +421,10 @@
   }
 
   let doneTimer = 0;
+  let celebrating = false;                   // from the last pour until the result card shows
   function winLevel() {
     state.complete = true;
+    celebrating = true;
     state.sel = -1;
     if (guideStep) finishGuide();
     endHint();
@@ -466,6 +469,7 @@
   }
 
   function showDone({ eyebrow, title, text, label, result, tier, next }) {
+    celebrating = false;
     $('doneEyebrow').textContent = eyebrow;
     $('doneTitle').textContent = title;
     $('doneText').textContent = text;
@@ -649,9 +653,9 @@
   // The title screen at launch and the pause screen during play.
   function openMenu() {
     if (state.complete && !dailyDone()) return;
-    if (!$('done').hidden) return;
+    if (celebrating || !$('done').hidden) return; // the result card is on its way, or here
     board.finish();
-    if (state.complete && !dailyDone()) return; // that last pour sorted it
+    if (celebrating || (state.complete && !dailyDone())) return; // that last pour sorted it
     state.paused = true;
     saveNow();
     // A new day's puzzle, unless you're in the middle of the last one.

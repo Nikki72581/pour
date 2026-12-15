@@ -108,9 +108,16 @@ window.PourArt = (() => {
       // the far wall, a little light on the right
       c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(255,255,255,0)'], [0.7, 'rgba(255,255,255,0)'], [0.86, `rgba(255,255,255,${0.2 * skin.spec})`], [1, 'rgba(255,255,255,0)']]);
       c.fillRect(-bw / 2, -bh, bw, bh);
+      // the glass turns away at both sides, so an empty bottle still looks round
+      c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, [[0, alpha(skin.edge, 0.34)], [0.2, alpha(skin.edge, 0.1)], [0.42, alpha(skin.edge, 0)], [0.66, alpha(skin.edge, 0.03)], [0.86, alpha(skin.edge, 0.14)], [1, alpha(skin.edge, 0.36)]]);
+      c.fillRect(-bw / 2, -bh, bw, bh);
+      c.fillStyle = gradient(c, 0, -bh * 0.4, 0, 0, [[0, alpha(skin.edge, 0)], [1, alpha(skin.edge, 0.2)]]);
+      c.fillRect(-bw / 2, -bh * 0.4, bw, bh * 0.4);
       // the thick glass at the bottom
-      c.fillStyle = alpha(skin.edge, 0.22);
+      c.fillStyle = alpha(skin.edge, 0.34);
       c.beginPath(); c.ellipse(0, -base, half, ry, 0, 0, TAU); c.fill();
+      c.strokeStyle = `rgba(255,255,255,${0.75 * skin.spec})`; c.lineWidth = Math.max(0.8, bw * 0.02);
+      c.beginPath(); c.ellipse(0, -base - ry * 0.25, half * 0.86, ry * 0.8, 0, 0.15, Math.PI * 0.62); c.stroke();
       c.restore();
       // the far side of the mouth
       c.fillStyle = skin.lip[0];

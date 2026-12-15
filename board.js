@@ -13,7 +13,7 @@ window.PourBoard = (() => {
 
   // ---------- Tuning ----------
   const WIDEST = 100;            // widest a bottle gets
-  const SLIM = 3.2, STOUT = 2.3; // tallest and shortest a bottle gets, in widths
+  const SLIM = 3.6, STOUT = 2.3; // tallest and shortest a bottle gets, in widths
   const REACH = 0.28, BACK = 0.32; // seconds to move over, and to return
   const BELOW = 46;              // how far the canvases reach below the board, so the last shelf's shadow can fade out
   const pourTime = (k) => 0.24 + 0.13 * k;
@@ -61,7 +61,7 @@ window.PourBoard = (() => {
         fx.resize(W, H + L.over + BELOW, dpr);
       }
       const A = arrange(n, W, H), d = clamp(A.bw * 0.46, 12, 44);
-      const need = A.bh + A.bw * (style.look.tall ? 0.97 : 0.62) + d * 1.3, pitch = Math.min(A.each, need * 1.16);
+      const need = A.bh + A.bw * (style.look.tall ? 0.97 : 0.62) + d * 1.3, pitch = Math.min(A.each, need * 1.22);
       const top = L.over + (H - pitch * A.rows) * 0.5;
       const resized = A.bw !== B.bw || A.bh !== B.bh;
       B.bw = A.bw; B.bh = A.bh; B.depth = d;

@@ -6,14 +6,16 @@
  * away and quietly refreshed in the background, so it's fast and current.
  * Bump VERSION to force every file to be fetched fresh.
  *
- * RELEASES: index.html loads game.js, style.css and pwa.js with a ?v= number.
+ * RELEASES: index.html loads every script and stylesheet with a ?v= number.
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/style.css?v=4', '/game.js?v=4', '/pwa.js?v=4',
+  '/', '/index.html', '/shared.css?v=5', '/style.css?v=5',
+  '/shared.js?v=5', '/puzzle.js?v=5', '/rewards.js?v=5', '/themes.js?v=5', '/art.js?v=5', '/effects.js?v=5',
+  '/sound.js?v=5', '/board.js?v=5', '/game.js?v=5', '/pwa.js?v=5',
   '/manifest.webmanifest', '/favicon.svg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/icon.svg',
   '/icons/games/untangle.svg', '/icons/games/sandfall.svg', '/icons/games/kindred.svg', '/icons/games/spheresweeper.svg',

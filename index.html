@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Pour</title>
   <meta name="description" content="A calm color-sorting puzzle. Pour the colors between bottles until each one holds a single color." />
   <meta name="theme-color" content="#f8f1e7" />
@@ -17,14 +17,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="shared.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <script>
-    // Pick light or dark before the first paint so there's no flash (same approach as Sandfall).
+    // Appearance, theme and text size, set before the first paint so nothing flashes.
     try {
-      var t = JSON.parse(localStorage.getItem('pour.theme') || '"auto"');
-      if (t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+      var root = document.documentElement, read = function (k) { return JSON.parse(localStorage.getItem('pour.' + k) || 'null'); };
+      var t = read('theme') || 'auto', look = read('look');
+      if (t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) root.dataset.theme = 'dark';
+      if (look) root.dataset.look = look;
+      if (read('text') === 'large') root.dataset.text = 'large';
     } catch (e) {}
   </script>
 </head>
@@ -56,15 +58,24 @@
     </header>
 
     <div class="progress">
-      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <div class="bar" id="bar" role="progressbar" aria-label="Colors sorted" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar-fill" id="barFill"></div></div>
       <span id="pct">0%</span>
     </div>
 
-    <section class="stage" id="stage">
-      <canvas id="game" aria-label="Pour game board"></canvas>
+    <aside class="guide" id="guide" hidden aria-live="polite">
+      <div><h2 id="guideTitle"></h2><p id="guideText"></p></div>
+      <button type="button" class="guide-skip" id="guideSkip">SKIP</button>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="Bottles">
+      <!-- Shelves, bottles, and what drifts through the air: see board.js -->
+      <canvas id="shelves" aria-hidden="true"></canvas>
+      <canvas id="game" aria-hidden="true"></canvas>
+      <canvas id="air" aria-hidden="true"></canvas>
+      <div id="keys" role="group" aria-label="Bottles"></div>
     </section>
 
-    <p class="hint" id="hint">TAP A BOTTLE · THEN TAP WHERE TO POUR IT</p>
+    <p class="hint" id="hint" role="status" aria-live="polite"></p>
 
     <div class="tools">
       <button class="tool" id="undoBtn" aria-label="Undo the last pour">
@@ -82,40 +93,123 @@
       <div class="menu-pane" id="menuMain">
         <img class="menu-logo" src="icons/icon.svg" alt="" />
         <h2 class="menu-title">POUR</h2>
-        <p class="menu-tag" id="menuTag">A CALM COLOR-SORTING PUZZLE</p>
+        <p class="menu-tag">A CALM COLOR-SORTING PUZZLE</p>
+        <div class="seg mode-picker" id="modePicker" role="group" aria-label="Game mode">
+          <button type="button" data-mode="challenge" aria-pressed="true">CHALLENGE</button><button type="button" data-mode="zen" aria-pressed="false">ZEN</button><button type="button" data-mode="daily" aria-pressed="false">DAILY</button><button type="button" data-mode="practice" aria-pressed="false">PRACTICE</button>
+        </div>
+        <p class="mode-description" id="modeDescription"></p>
+        <label class="practice-picker" id="practicePicker" hidden>Difficulty
+          <select id="practiceTier"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option><option value="extreme">Extreme</option></select>
+        </label>
         <div class="menu-buttons">
           <button class="menu-btn primary" id="mContinue"><span id="mContinueLabel">PLAY</span><small id="mContinueSub"></small></button>
           <button class="menu-btn" id="mRestart">RESTART LEVEL</button>
+          <button class="menu-btn" id="mStats">MY PROGRESS</button>
+          <button class="menu-btn" id="mHelp">HOW TO PLAY</button>
           <button class="menu-btn" id="mSettings">SETTINGS</button>
-          <button class="menu-btn" id="mGames">MORE GAMES</button>
-          <!-- Shown only when the game can be installed and isn't already -->
-          <button class="menu-btn" id="installBtn" hidden>INSTALL APP</button>
+          <div class="menu-row">
+            <button class="menu-btn small" id="mGames">MORE GAMES</button>
+            <!-- Shown only when the game can be installed and isn't already -->
+            <button class="menu-btn small" id="installBtn" hidden>INSTALL APP</button>
+          </div>
           <button class="menu-btn quiet" id="mNew">NEW GAME</button>
         </div>
       </div>
 
-      <div class="menu-pane" id="menuSettings" hidden>
-        <p class="menu-eyebrow">SETTINGS</p>
-        <div class="setting">
-          <span class="setting-label">Sound</span>
-          <div class="seg" id="segSound" role="group" aria-label="Sound">
-            <button data-v="on">ON</button><button data-v="off">OFF</button>
-          </div>
+      <div class="menu-pane" id="menuStats" hidden>
+        <p class="menu-eyebrow">MY PROGRESS</p>
+        <h3 class="confirm-title">A little progress every day</h3>
+        <div class="stat-grid" role="group" aria-label="Daily puzzles">
+          <div><strong id="statTotal">0</strong><span>DAILY SOLVED</span></div>
+          <div><strong id="statCurrent">0</strong><span>DAY STREAK</span></div>
+          <div><strong id="statLongest">0</strong><span>BEST STREAK</span></div>
         </div>
-        <div class="setting">
-          <span class="setting-label">Appearance</span>
-          <div class="seg" id="segTheme" role="group" aria-label="Appearance">
-            <button data-v="auto">AUTO</button><button data-v="light">LIGHT</button><button data-v="dark">DARK</button>
-          </div>
+        <p class="menu-eyebrow calendar-label">LAST 14 DAYS · UTC</p>
+        <div class="daily-calendar" id="dailyCalendar" role="list" aria-label="Daily completion history"></div>
+        <p class="setting-note">Filled dates are solved. An outline marks today.</p>
+        <div class="stat-grid campaign-stats">
+          <div><strong id="statChallenge">0</strong><span>CHALLENGE LEVELS</span></div>
+          <div><strong id="statZen">0</strong><span>ZEN LEVELS</span></div>
+          <div><strong id="statPractice">0</strong><span>PRACTICE LEVELS</span></div>
+          <div><strong id="statPerfect">0</strong><span>PERFECTS IN A ROW</span></div>
         </div>
-        <div class="setting">
-          <span class="setting-label">Color symbols</span>
-          <div class="seg" id="segSymbols" role="group" aria-label="Color symbols">
-            <button data-v="on">ON</button><button data-v="off">OFF</button>
-          </div>
-        </div>
-        <p class="setting-note">Color symbols add a shape to each color, for colorblind play. Appearance Auto follows your device.</p>
+        <p class="setting-note">Progress is stored on this device. The last number is your best run of perfect levels.</p>
         <button class="menu-btn back" data-back>BACK</button>
+      </div>
+
+      <div class="menu-pane" id="menuHelp" hidden>
+        <p class="menu-eyebrow">HOW TO PLAY</p>
+        <h3 class="confirm-title">One color per bottle</h3>
+        <ol class="steps help-steps">
+          <li>Tap a bottle to pick it up, then tap another to pour.</li>
+          <li>A color only pours onto the same color, or into an empty bottle, and only as much as fits.</li>
+          <li>Four layers of one color close a bottle. Sort every color to finish. A wrong tap never costs anything.</li>
+          <li>In mystery levels a <b>?</b> hides a layer until you uncover it.</li>
+          <li>Undo takes back a pour, Bottle adds an empty one, and the light bulb marks a pour that leads to a solution.</li>
+          <li>Challenge has five undos and one extra bottle per level. Zen has the same puzzles with all the undos you like and two extra bottles. Each mode keeps its own progress.</li>
+          <li>A perfect level, with no undo, bottle or hint, banks one more undo for the next level (up to two). Every third perfect in a row also banks a bottle. Extras you don't use are kept.</li>
+          <li>Daily is one puzzle a day, the same for everyone, with as many tries as you like. Practice lets you pick a difficulty.</li>
+        </ol>
+        <div class="menu-buttons"><button class="menu-btn primary" id="guideStart">GUIDE ME</button><button class="menu-btn" data-back>BACK</button></div>
+      </div>
+
+      <div class="menu-pane settings-pane" id="menuSettings" hidden>
+        <div class="pane-bar">
+          <button type="button" class="icon-btn pane-back" data-back aria-label="Back to the menu" title="Back">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <h2 class="menu-eyebrow pane-title" id="settingsTitle" tabindex="-1">SETTINGS</h2>
+          <span class="pane-bar-spacer" aria-hidden="true"></span>
+        </div>
+
+        <h3 class="setting-group">Theme</h3>
+        <div class="look-list" id="lookList" role="radiogroup" aria-label="Theme"></div>
+        <p class="setting-note">Each theme changes the glass, the shelf, the stoppers and the scenery. The puzzles stay the same, and you can switch at any time, even mid-level.</p>
+
+        <h3 class="setting-group">Display</h3>
+        <div class="setting">
+          <span class="setting-label" id="lblTheme">Appearance</span>
+          <div class="seg" id="segTheme" role="group" aria-labelledby="lblTheme">
+            <button type="button" data-v="auto" aria-pressed="false">AUTO</button><button type="button" data-v="light" aria-pressed="false">LIGHT</button><button type="button" data-v="dark" aria-pressed="false">DARK</button>
+          </div>
+        </div>
+        <p class="setting-note">Auto follows your device's light or dark setting.</p>
+        <div class="setting">
+          <span class="setting-label" id="lblText">Text size</span>
+          <div class="seg" id="segText" role="group" aria-labelledby="lblText">
+            <button type="button" data-v="standard" aria-pressed="true">STANDARD</button><button type="button" data-v="large" aria-pressed="false">LARGE</button>
+          </div>
+        </div>
+        <p class="setting-note">Large makes labels, notes and buttons easier to read.</p>
+        <div class="setting stacked">
+          <span class="setting-label" id="lblColors">Liquid colors</span>
+          <div class="palettes" id="paletteList" role="radiogroup" aria-labelledby="lblColors"></div>
+          <p class="setting-note">Match theme uses each theme's own colors. High Contrast stays distinct for colorblind players.</p>
+        </div>
+        <div class="setting">
+          <span class="setting-label" id="lblSymbols">Color symbols</span>
+          <div class="seg" id="segSymbols" role="group" aria-labelledby="lblSymbols">
+            <button type="button" data-v="on" aria-pressed="false">ON</button><button type="button" data-v="off" aria-pressed="true">OFF</button>
+          </div>
+        </div>
+        <p class="setting-note">Adds a shape to every color.</p>
+
+        <h3 class="setting-group">Feedback</h3>
+        <div class="setting">
+          <span class="setting-label" id="lblSound">Sound effects</span>
+          <div class="seg" id="segSound" role="group" aria-labelledby="lblSound"><button type="button" data-v="on" aria-pressed="false">ON</button><button type="button" data-v="off" aria-pressed="true">OFF</button></div>
+        </div>
+        <div class="setting">
+          <span class="setting-label" id="lblHaptics">Haptic feedback</span>
+          <div class="seg" id="segHaptics" role="group" aria-labelledby="lblHaptics"><button type="button" data-v="on" aria-pressed="false">ON</button><button type="button" data-v="off" aria-pressed="true">OFF</button></div>
+        </div>
+        <p class="setting-note" id="hapticsNote"></p>
+        <div class="setting">
+          <span class="setting-label" id="lblEffects">Ambient effects</span>
+          <div class="seg" id="segEffects" role="group" aria-labelledby="lblEffects"><button type="button" data-v="on" aria-pressed="true">ON</button><button type="button" data-v="off" aria-pressed="false">OFF</button></div>
+        </div>
+        <p class="setting-note">Drifting motes, splashes and the celebration at the end of a level. Reduce Motion on your device also turns them off.</p>
+        <button class="menu-btn back" data-back>DONE</button>
       </div>
 
       <!-- Links to the sibling games. Keep this list the same in all five games. -->
@@ -174,16 +268,25 @@
     </div>
   </div>
 
-  <div class="overlay" id="done" hidden>
-    <div class="done-card">
-      <p class="eyebrow">LEVEL COMPLETE</p>
+  <div class="overlay win" id="done" hidden>
+    <div class="done-card" id="doneCard" role="dialog" aria-labelledby="doneTitle" aria-describedby="doneText">
+      <p class="eyebrow" id="doneEyebrow">LEVEL COMPLETE</p>
       <h2 id="doneTitle">Level 1</h2>
+      <div class="done-badges" id="doneBadges" aria-hidden="true" hidden></div>
       <p class="done-text" id="doneText"></p>
       <button id="nextBtn">NEXT LEVEL</button>
     </div>
   </div>
 
-  <script src="game.js?v=4"></script>
-  <script src="pwa.js?v=4"></script>
+  <script src="shared.js?v=5"></script>
+  <script src="puzzle.js?v=5"></script>
+  <script src="rewards.js?v=5"></script>
+  <script src="themes.js?v=5"></script>
+  <script src="art.js?v=5"></script>
+  <script src="effects.js?v=5"></script>
+  <script src="sound.js?v=5"></script>
+  <script src="board.js?v=5"></script>
+  <script src="game.js?v=5"></script>
+  <script src="pwa.js?v=5"></script>
 </body>
 </html>

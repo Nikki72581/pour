@@ -5,20 +5,38 @@ A calm color-sorting puzzle. Pour the colors between glass bottles until each on
 Its look (paper tones, Cormorant Garamond, light and dark themes), menu and app setup match our Sandfall and Untangle games.
 
 ## How to play
-- **Tap a bottle** to pick it up, then **tap another** to pour into it. Liquid only pours onto the same color, or into an empty bottle, and only as much as fits (4 layers per bottle).
-- A bottle with 4 layers of one color gets a cork and is done. Sort every color to finish the level.
-- **Mystery levels:** from level 6, every third level hides the layers under the top one (**?**). A hidden layer shows itself once everything above it has been poured off. From level 15 the levels in between hide some bottles too.
-- **Undo** takes back your last pour (5 per level). Layers you've already uncovered stay uncovered.
-- **Bottle** adds one empty bottle (once per level).
+- **Tap a bottle** to pick it up, then **tap another** to pour into it. Liquid only pours onto the same color, or into an empty bottle, and only as much as fits (4 layers per bottle). A wrong tap costs nothing.
+- A bottle with 4 layers of one color gets a stopper and is done. Sort every color to finish the level.
+- **Mystery levels:** from level 6, every third level hides the layers under the top one (**?**). A hidden layer shows itself once everything above it has been poured off, or when its bottle turns out to be full of one color. From level 15 some levels in between hide some bottles too.
+- **Undo** takes back your last pour. Layers you've already uncovered stay uncovered.
+- **Bottle** adds one empty bottle.
 - **Hint** (lightbulb, top left) marks a pour that leads to a solution. If the level can't be solved from where you are, it says so, so you know to undo or add a bottle.
+- **Keyboard:** Tab and the arrow keys move between bottles, Enter picks up and pours, Cmd/Ctrl+Z undoes, Esc opens the menu. Each bottle tells screen readers what's in it.
 
-**Menu:** the game opens on a title screen (Play / Continue, Restart level, Settings, Install app, New game). The pause button (top left) or Esc opens the same menu during play. Switching away from the app also pauses it. Cmd/Ctrl+Z undoes.
+A short guide runs on the first play. How to Play in the menu starts it again.
 
-**Settings:** Sound, Appearance (Auto / Light / Dark) and Color symbols, which adds a shape to every color for colorblind play.
+## Modes
+| Mode | What it is |
+|---|---|
+| Challenge | The numbered levels, with 5 undos and 1 extra bottle each |
+| Zen | The same levels, with unlimited undo and 2 extra bottles |
+| Daily | One 7-color puzzle per UTC date, the same for everyone, with 5 undos and 1 bottle. Try as often as you like; it counts once |
+| Practice | Easy (4–5 colors), Medium (6–7), Hard (8–9), Expert (10–11) and Extreme (12), with more hidden layers as it gets harder |
 
-**Sound:** all sounds are made in the browser, no audio files needed. Pouring is a soft rushing stream with lots of tiny random bubbles, and its pitch rises as the bottle fills. Taps are small glass clinks. A finished bottle gets a cork "thup" and a glass chime. Everything plays through a light room reverb. To use real recordings instead, put them in `sounds/` and list them in `SAMPLES` near the top of the Sound section in `game.js` (`pour`, `clink`, `cork`). Any listed file replaces its built-in sound.
+Every mode, and each Practice difficulty, keeps its own level and its own level in progress.
 
-**Saving:** progress saves after every pour and whenever you switch away or close the game, so reopening picks up exactly where you left off.
+**Perfect levels** (Challenge and Practice): finish with no undo, no added bottle and no hint. Each one banks an extra undo for the next level, up to two. Every third perfect in a row also banks an extra bottle. Any other finish ends the run but keeps the extras you haven't used. A level's own undos and bottle are spent first; extras show as **+1** on the buttons.
+
+**My Progress** shows dailies solved, day streaks, the last 14 days, levels finished in each mode and the best run of perfect levels.
+
+## Themes and settings
+Classic Paper, Garden, Candy Shop, Woodland Cabin, Winter Frost, Zen Stone and Neon. A theme changes the glass, the shelf, the stopper, the liquid colors, the scenery and what flies up when a level is sorted. Each has a light and a dark version, and you can switch in the middle of a level.
+
+**Settings:** theme, Appearance (Auto / Light / Dark), Text size, Liquid colors, Color symbols, Sound, Haptics and Ambient effects. Liquid colors can follow the theme or stay on one palette; **High Contrast** keeps its colors apart with the common types of color blindness. Color symbols add a shape to every color. Reduce Motion on the device turns off all decoration and leaves the pour itself.
+
+**Sound:** all sounds are made in the browser, no audio files needed. Pouring is a soft rushing stream with lots of tiny random bubbles, and its pitch rises as the bottle fills. Taps are small glass clinks. A finished bottle gets a cork "thup" and a glass chime. Everything plays through a light room reverb. To use real recordings instead, put them in `sounds/` and list them in `SAMPLES` near the top of `sound.js` (`pour`, `clink`, `cork`). Any listed file replaces its built-in sound.
+
+**Saving:** progress saves after every pour and whenever you switch away or close the game, so reopening picks up exactly where you left off. Saves are in the browser under `pour.`; Challenge uses the same keys as the first versions of the game, so old progress carries on.
 
 Plain HTML, CSS and JavaScript. It needs no build step and no dependencies.
 
@@ -33,15 +51,24 @@ Plain HTML, CSS and JavaScript. It needs no build step and no dependencies.
 
 Levels are generated from the level number, so level 7 is always the same puzzle. The generator shuffles the colors and keeps only layouts that a built-in solver can finish, so every level can be solved. The same solver powers the hint button.
 
-## Tuning (top of `game.js`)
-| Setting | What it does |
+## Files and tuning
+| File | What to change there |
 |---|---|
-| `CAP` | Layers per bottle |
-| `UNDOS` | Undos per level |
-| `ADD_BOTTLES` | Extra empty bottles per level |
-| `HINT_SHOW`, `HINT_REST` | How long a hint shows, and the wait before the next one |
-| `COLORS` | Liquid colors, in the order levels introduce them |
-| `levelSpec()` | Colors, empty bottles and mystery layers for each level |
+| `puzzle.js` | `levelSpec()` for the numbered levels, `PRACTICE` for each difficulty, `DAILY_COLORS`, `CAP` (layers per bottle), and the solver |
+| `rewards.js` | `UNDOS` and `BOTTLES` per level, how many extras can be banked, and how long a run of perfects earns a bottle |
+| `themes.js` | Every theme's colors and bottle shape, and the liquid palettes |
+| `art.js` | Drawing of the bottles, liquid, shelves and stoppers |
+| `board.js` | Bottle sizes, rows and pour speed |
+| `effects.js` | Drifting motes and the three strengths of celebration |
+| `sound.js` | All the sounds |
+| `game.js` | Play, modes, saving, menu and settings. `ZEN_BOTTLES`, `HINT_SHOW` and `HINT_REST` are at the top |
+| `style.css` | Pour's own styles |
+| `shared.css`, `shared.js` | Shared with the other games: menus, theme scenery, streaks and haptics. Keep them the same in each |
+
+## Tests
+Run `node --test` (no install needed, a few seconds). It checks that the levels haven't changed, that levels 1–150, a year of dailies and every practice difficulty can be finished by following the hints, that rewards add up, and that the colors stay easy to tell apart.
+
+Changing `rng`, `build` or `solve` in `puzzle.js` changes the puzzles for levels people are already on. The first test fails if that happens.
 
 ## Install it as an app
 Pour is a Progressive Web App, set up the same way as Sandfall: install it from the browser's menu or the **Install app** button in the main menu (on iPhone it shows the Add to Home Screen steps).
@@ -50,7 +77,7 @@ Pour is a Progressive Web App, set up the same way as Sandfall: install it from 
 - `sw.js`: the service worker that caches the game for offline play.
 - `pwa.js`: registers the service worker and shows the install button.
 - `vercel.json`: makes browsers always check for a new `sw.js`.
-- **When releasing a change:** raise the `?v=` number on `game.js`, `style.css` and `pwa.js` in `index.html` and in the file list in `sw.js`.
+- **When releasing a change:** raise the `?v=` number on every script and stylesheet in `index.html` and in the file list in `sw.js`, and raise `VERSION` in `sw.js`. Add any new file to that list.
 - Icons are in `icons/` (`icon.svg` is the source; the PNGs are rendered from it).
 
 ## Run locally

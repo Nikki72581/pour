@@ -1,267 +1,88 @@
-:root {
-  --paper: #f8f1e7;
-  --paper-2: #f1e7da;
-  --ink: #3c3a36;
-  --muted: #8a8378;
-  --line: #e4dacb;
-  --bar: #ebe2d5;
-  --frame: #fffaf3;
-  --sheen: rgba(255, 255, 255, 0.5);
-  --hover: rgba(60, 58, 54, 0.06);
-  --backdrop: radial-gradient(ellipse at 50% 30%, #2c2830 0%, #1d1b20 60%, #141216 100%);
-  --veil: rgba(248, 241, 231, 0.9);
-  --btn-line: #d9ccb9;
-  color-scheme: light;
-}
-
-/* Dark mode: warm charcoal paper, light ink. Set on <html> by the toggle
-   or by the device's dark-mode setting. */
-:root[data-theme="dark"] {
-  --paper: #23201c;
-  --paper-2: #1b1916;
-  --ink: #ece3d6;
-  --muted: #a39a8c;
-  --line: #3d3731;
-  --bar: #3a342e;
-  --frame: #2b2723;
-  --sheen: rgba(255, 240, 215, 0.05);
-  --hover: rgba(255, 245, 230, 0.08);
-  --backdrop: radial-gradient(ellipse at 50% 30%, #1a181b 0%, #0f0e10 60%, #09080a 100%);
-  --veil: rgba(32, 29, 26, 0.92);
-  --btn-line: #4a433b;
-  color-scheme: dark;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; }
-
-body {
-  background: var(--backdrop);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  color: var(--ink);
-  overflow: hidden;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-
-.card {
-  position: relative;
-  width: min(460px, 100vw);
-  height: min(940px, 100dvh);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0 0.2 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 50% 0%, var(--sheen), transparent 60%),
-    linear-gradient(180deg, var(--paper), var(--paper-2));
-  border-radius: 22px;
-  display: flex;
-  flex-direction: column;
-  padding: calc(16px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
-}
-@media (max-width: 480px), (max-height: 780px) {
-  .card { border-radius: 0; width: 100vw; height: 100dvh; box-shadow: none; }
-}
-
-
-.top { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; }
-.top > .icon-btn { justify-self: start; }
-.actions { display: flex; justify-content: flex-end; }
-.actions.left { justify-content: flex-start; }
+/* Pour's own styles. Everything the games share (card, menus, settings, guide,
+   theme scenery) is in shared.css. */
+body { font-variant-numeric: lining-nums; }
 .icon-btn[hidden] { display: none; }
-.titles { text-align: center; }
-h1 {
-  font-weight: 600;
-  font-size: 32px;
-  letter-spacing: 0.32em;
-  margin-right: -0.32em;
-  line-height: 1.1;
-}
-.sub { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); font-weight: 700; margin-top: 3px; }
-
-.icon-btn {
-  width: 36px; height: 36px; border-radius: 50%;
-  border: none; background: transparent; color: var(--muted);
-  cursor: pointer; display: grid; place-items: center;
-  transition: background 0.2s, color 0.2s;
-}
-.icon-btn:hover { background: var(--hover); color: var(--ink); }
-.icon-btn .ico-sun { display: none; }
-.icon-btn.is-dark .ico-moon { display: none; }
-.icon-btn.is-dark .ico-sun { display: block; }
 .icon-btn .ico-off { display: none; }
 .icon-btn.muted .ico-on { display: none; }
 .icon-btn.muted .ico-off { display: block; }
+#pct { font-size: 14px; color: var(--muted); min-width: 36px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.bar-fill { background: linear-gradient(90deg, #9cc3b8, var(--celebrate)); }
 
-.progress { display: flex; align-items: center; gap: 10px; margin: 10px auto 0; width: 82%; }
-.bar { flex: 1; height: 5px; border-radius: 5px; background: var(--bar); overflow: hidden; }
-.bar-fill {
-  height: 100%; width: 0; border-radius: 5px;
-  background: linear-gradient(90deg, #9cc3b8, #e8a862);
-  transition: width 0.4s ease;
-}
-#pct { font-size: 13px; color: var(--muted); min-width: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* ---------- Board ---------- */
+.top, .progress, .guide, .hint, .tools { position: relative; z-index: 2; }
+.stage { cursor: pointer; touch-action: none; -webkit-touch-callout: none; }
+.stage canvas { position: absolute; display: block; pointer-events: none; }
+/* The bottles may tip up over the progress bar, so they sit above it. */
+.stage { z-index: 3; }
+#keys { position: absolute; inset: 0; pointer-events: none; }
+#keys button { position: absolute; border: none; background: none; border-radius: 18px; color: transparent; font-size: 1px; }
+#keys button:focus { outline: none; }
+#keys button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.stage { flex: 1; min-height: 0; position: relative; margin-top: 10px; }
-#game {
-  position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer;
-  touch-action: none;
-  -webkit-touch-callout: none;
-}
+.hint { min-height: 36px; display: grid; place-items: center; text-wrap: balance; }
 
-.hint {
-  text-align: center; font-size: 11px; letter-spacing: 0.12em;
-  color: var(--muted); font-weight: 700; min-height: 16px; margin-top: 6px;
-  transition: color 0.3s;
-}
-.hint.flash { color: #c0674f; }
-
-.overlay {
-  position: fixed; inset: 0; z-index: 10;
-  display: grid; place-items: center;
-  background: rgba(29, 27, 32, 0.32);
-  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-  animation: fade 0.6s ease;
-}
-.overlay[hidden] { display: none; }
-.done-card {
-  background: var(--paper); border-radius: 22px; padding: 30px 36px; text-align: center;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.eyebrow { font-size: 11px; letter-spacing: 0.2em; color: var(--muted); font-weight: 700; }
-.done-card h2 { font-weight: 600; font-size: 32px; letter-spacing: 0.04em; margin-top: 6px; }
-.done-text { color: var(--muted); margin: 8px 0 20px; font-size: 17px; }
-.done-card button {
-  font: inherit; font-weight: 700; letter-spacing: 0.16em; font-size: 13px;
-  padding: 12px 24px; border-radius: 999px; border: none; cursor: pointer;
-  background: var(--ink); color: var(--paper);
-}
-
-@keyframes fade { from { opacity: 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-
-/* Phones: a tighter header leaves more room for the board. */
-@media (max-height: 760px) {
-  .card { padding: calc(10px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); }
-  .top { grid-template-columns: 64px 1fr 64px; }
-  .icon-btn { width: 32px; height: 32px; }
-  h1 { font-size: 25px; }
-  .sub { font-size: 10px; margin-top: 2px; }
-  .progress { margin-top: 6px; }
-  .stage { margin-top: 6px; }
-  .hint { font-size: 10px; margin-top: 4px; }
-}
-@media (max-width: 380px) {
-  h1 { font-size: 22px; letter-spacing: 0.26em; margin-right: -0.26em; }
-}
-
-/* Install instructions (iPhone has no install prompt, so we explain the steps) */
-.install-card { max-width: min(360px, 92vw); }
-.steps { text-align: left; margin: 14px 0 20px; padding-left: 22px; font-size: 17px; line-height: 1.4; color: var(--ink); }
-.steps li { margin: 6px 0; }
-.steps svg { vertical-align: -2px; }
-
-/* ---------- Main menu / pause ---------- */
-.menu {
-  position: absolute; inset: 0; z-index: 5;
-  display: grid; place-items: center;
-  padding: calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));
-  background: var(--veil);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  border-radius: inherit;
-  animation: fade 0.35s ease;
-}
-.menu[hidden], .menu-pane[hidden], .menu-btn[hidden] { display: none; }
-.menu-pane {
-  width: min(300px, 100%);
-  display: flex; flex-direction: column; align-items: center; text-align: center;
-  animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.menu-logo {
-  width: 76px; height: 76px; border-radius: 18px;
-  box-shadow: 0 10px 26px rgba(70, 50, 30, 0.22), 0 0 0 1px var(--line);
-}
-.menu-title { font-weight: 600; font-size: 34px; letter-spacing: 0.3em; margin: 16px -0.3em 0 0; line-height: 1.1; }
-.menu-tag, .menu-eyebrow { font-size: 11px; letter-spacing: 0.18em; color: var(--muted); font-weight: 700; margin-top: 6px; }
-.menu-eyebrow { margin: 0 0 14px; font-size: 12px; }
-.menu-buttons { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 26px; }
-.menu-btn {
-  font: inherit; font-weight: 700; letter-spacing: 0.16em; font-size: 13px;
-  color: var(--ink); background: transparent;
-  border: 1.5px solid var(--btn-line); border-radius: 999px;
-  padding: 12px 18px; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  transition: background 0.2s, border-color 0.2s, transform 0.1s;
-}
-.menu-btn:hover { background: var(--hover); }
-.menu-btn:active { transform: scale(0.98); }
-.menu-btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); padding: 13px 18px; }
-.menu-btn.primary small { color: var(--paper); opacity: 0.75; }
-.menu-btn small { font-size: 11px; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); }
-.menu-btn.quiet { border-color: transparent; color: var(--muted); font-size: 12px; padding: 8px; }
-.menu-btn.back { margin-top: 18px; width: 100%; }
-
-/* Settings */
-.setting { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.setting-label { font-weight: 700; font-size: 17px; }
-.seg { display: inline-flex; border: 1.5px solid var(--btn-line); border-radius: 999px; padding: 2px; }
-.seg button {
-  font: inherit; font-weight: 700; font-size: 11px; letter-spacing: 0.12em;
-  border: none; background: transparent; color: var(--muted);
-  padding: 6px 11px; border-radius: 999px; cursor: pointer;
-}
-.seg button.on { background: var(--ink); color: var(--paper); }
-.setting-note { font-size: 14px; color: var(--muted); margin-top: 10px; }
-
-/* More games */
-.games { width: 100%; display: flex; flex-direction: column; gap: 10px; }
-.game-link {
-  display: flex; align-items: center; gap: 14px; text-align: left;
-  padding: 10px 14px 10px 10px; border-radius: 18px;
-  border: 1.5px solid var(--btn-line); color: var(--ink); text-decoration: none;
-  transition: background 0.2s, transform 0.1s;
-}
-a.game-link:hover { background: var(--hover); }
-a.game-link:active { transform: scale(0.98); }
-.game-link img { width: 52px; height: 52px; border-radius: 13px; flex: none; box-shadow: 0 0 0 1px var(--line); }
-.game-link span { display: flex; flex-direction: column; gap: 2px; }
-.game-link b { font-weight: 700; font-size: 19px; letter-spacing: 0.04em; }
-.game-link small { font-size: 14px; color: var(--muted); }
-.game-link.current { border-style: dashed; opacity: 0.7; }
-
-/* Confirm */
-.confirm-title { font-weight: 600; font-size: 26px; line-height: 1.2; }
-.confirm-text { color: var(--muted); font-size: 17px; margin-top: 8px; }
-
-/* Hint button cooldown */
-.icon-btn.cooling { opacity: 0.35; pointer-events: none; }
-
-/* ---------- Pour: tool row under the board ---------- */
-.tools { display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
+/* ---------- Undo and Bottle ---------- */
+.tools { display: flex; justify-content: center; gap: 14px; margin-top: 9px; }
 .tool {
-  position: relative;
-  font: inherit; font-weight: 700; letter-spacing: 0.14em; font-size: 12px;
-  color: var(--ink); background: transparent;
+  position: relative; min-height: 46px;
+  font: inherit; font-weight: 700; letter-spacing: 0.12em; font-size: 14px;
+  color: var(--ink); background: var(--frame);
   border: 1.5px solid var(--btn-line); border-radius: 999px;
-  padding: 9px 18px 9px 14px; cursor: pointer;
+  padding: 8px 20px 8px 16px; cursor: pointer;
   display: inline-flex; align-items: center; gap: 8px;
   transition: background 0.2s, opacity 0.2s, transform 0.1s;
 }
-.tool:hover { background: var(--hover); }
+.tool:hover { background: var(--paper-2); }
 .tool:active { transform: scale(0.97); }
 .tool svg { color: var(--muted); }
 .tool .count {
-  position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px;
-  border-radius: 999px; display: grid; place-items: center;
-  font-size: 11px; letter-spacing: 0; background: var(--ink); color: var(--paper);
+  position: absolute; inset: -9px -8px auto auto; min-width: 23px; height: 23px; padding: 0 6px;
+  border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 3px;
+  font-size: 13px; letter-spacing: 0; background: var(--ink); color: var(--paper);
 }
-.tool:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
-@media (max-height: 760px) {
-  .tools { margin-top: 4px; }
-  .tool { padding: 7px 14px 7px 12px; }
+/* Extras banked by perfect levels, shown apart from the level's own. */
+.tool .count i { font-style: normal; color: #ffd98a; }
+:root[data-theme='dark'] .tool .count i { color: #8a4a12; }
+.tool:disabled { cursor: default; pointer-events: none; background: transparent; border-color: var(--line); }
+.tool:disabled > span, .tool:disabled > svg { opacity: 0.5; }
+.tool:disabled .count { background: var(--bar); color: var(--ink); }
+.tool:disabled .count i, :root[data-theme='dark'] .tool:disabled .count i { color: inherit; }
+:root[data-text='large'] .tool { font-size: 16px; }
+:root[data-text='large'] .tool .count { font-size: 15px; height: 25px; }
+:root[data-text='large'] #pct { font-size: 16px; min-width: 42px; }
+@media (max-height: 620px) {
+  .hint { min-height: 32px; margin-top: 2px; }
+  .tool { min-height: 42px; }
+  .tools { margin-top: 7px; }
+  .hint { font-size: 12px; }
+  .stage { margin-top: 4px; }
 }
+
+/* Theme picker: the bottles need a slightly taller window. */
+.look-preview { height: 76px; background: var(--prev-art, none), linear-gradient(180deg, var(--prev-top), var(--prev-bottom)); }
+.palette-dots { gap: 2px; }
+.palette-dots i { flex: 1; width: auto; max-width: 10px; height: 15px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(128, 110, 90, 0.28); }
+
+/* Sorted: the card sits low and see-through around it, so the bottles stay in view. */
+.overlay.win {
+  background: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  align-items: end; padding-bottom: calc(max(14px, (100dvh - 940px) / 2 + 14px) + env(safe-area-inset-bottom));
+}
+.overlay.win .done-card { padding: 18px 24px 20px; width: min(360px, 92vw); }
+.overlay.win .done-card h2 { font-size: 28px; margin-top: 2px; }
+.overlay.win .done-text { margin: 6px 0 14px; font-size: 17px; line-height: 1.3; }
+.overlay.win .done-badges { margin-top: 8px; }
+:root[data-text='large'] .overlay.win .done-text { font-size: 19px; }
+@media (max-width: 480px), (max-height: 780px) { .overlay.win { padding-bottom: calc(14px + env(safe-area-inset-bottom)); } }
+
+#menuMain { padding-top: 6px; }           /* keeps the logo's shadow from being cut off */
+
+@media (max-width: 350px) {
+  .sub .more { display: none; }          /* the ? layers say it too, and the buttons need the room */
+  .mode-picker button { font-size: 12px; padding-inline: 5px; letter-spacing: 0; }
+  .menu { padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .tool { transition: none; } }
+
+/* A soft halo keeps small text clear of the scenery behind it (Candy's sprinkles above all). */
+.hint, .sub, #pct { text-shadow: 0 0 3px var(--scene-top, var(--paper)), 0 0 5px var(--scene-top, var(--paper)), 0 0 8px var(--scene-top, var(--paper)); }

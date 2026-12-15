@@ -86,3 +86,19 @@ body { font-variant-numeric: lining-nums; }
 
 /* A soft halo keeps small text clear of the scenery behind it (Candy's sprinkles above all). */
 .hint, .sub, #pct { text-shadow: 0 0 3px var(--scene-top, var(--paper)), 0 0 5px var(--scene-top, var(--paper)), 0 0 8px var(--scene-top, var(--paper)); }
+
+/* ---------- "Pour has a new home" note (move-home.js) ---------- */
+.moved-note {
+  position: fixed; z-index: 50; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); width: min(400px, calc(100vw - 28px));
+  display: flex; align-items: center; gap: 16px; padding: 14px 16px 14px 20px;
+  background: var(--frame); color: var(--muted); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28); animation: softfade 0.4s ease;
+}
+.moved-note p { flex: 1; font-size: 15px; line-height: 1.35; }
+.moved-note b { display: block; color: var(--ink); font-size: 18px; }
+.moved-note button {
+  font: inherit; font-weight: 700; letter-spacing: 0.14em; font-size: 12px; white-space: nowrap;
+  min-height: 44px; padding: 0 16px; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--ink); color: var(--paper);
+}

@@ -38,6 +38,8 @@ Classic Paper, Garden, Candy Shop, Woodland Cabin, Winter Frost, Zen Stone and N
 
 **Saving:** progress saves after every pour and whenever you switch away or close the game, so reopening picks up exactly where you left off. Saves are in the browser under `pour.`; Challenge uses the same keys as the first versions of the game, so old progress carries on.
 
+**The new address:** players on the old address (pour-alpha-blond.vercel.app) are taken to pour.cozyhillgames.com with their progress. `move-home.js` does this before the game starts, and never replaces further progress with less. The old saves stay where they are as a backup, and copies installed on a home screen are left alone.
+
 Plain HTML, CSS and JavaScript. It needs no build step and no dependencies.
 
 ## Levels
@@ -63,11 +65,12 @@ Levels are generated from the level number, so level 7 is always the same puzzle
 | `effects.js` | Drifting motes and the three strengths of celebration |
 | `sound.js` | All the sounds |
 | `game.js` | Play, modes, saving, menu and settings. `ZEN_BOTTLES`, `HINT_SHOW` and `HINT_REST` are at the top |
+| `move-home.js` | The move from the old address: addresses, and how two saves are merged |
 | `style.css` | Pour's own styles |
 | `shared.css`, `shared.js` | Shared with the other games: menus, theme scenery, streaks and haptics. Keep them the same in each |
 
 ## Tests
-Run `node --test` (no install needed, a few seconds). It checks that the levels haven't changed, that levels 1–150, a year of dailies and every practice difficulty can be finished by following the hints, that rewards add up, and that the colors stay easy to tell apart.
+Run `node --test` (no install needed, a few seconds). It checks that the levels haven't changed, that levels 1–150, a year of dailies and every practice difficulty can be finished by following the hints, that rewards add up, that moving to the new address never loses progress, and that the colors stay easy to tell apart.
 
 Changing `rng`, `build` or `solve` in `puzzle.js` changes the puzzles for levels people are already on. The first test fails if that happens.
 

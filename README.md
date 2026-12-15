@@ -54,6 +54,7 @@ Levels are generated from the level number, so level 7 is always the same puzzle
 ## Files and tuning
 | File | What to change there |
 |---|---|
+| `more-games.js`, `more-games.css` | The small picture of a sibling game beside the progress bar, and the line that slides out now and then: its wording and how often. The same in all five games |
 | `puzzle.js` | `levelSpec()` for the numbered levels, `PRACTICE` for each difficulty, `DAILY_COLORS`, `CAP` (layers per bottle), and the solver |
 | `rewards.js` | `UNDOS` and `BOTTLES` per level, how many extras can be banked, and how long a run of perfects earns a bottle |
 | `themes.js` | Every theme's colors and bottle shape, and the liquid palettes |

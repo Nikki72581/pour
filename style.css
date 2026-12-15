@@ -104,7 +104,7 @@ body { font-variant-numeric: lining-nums; }
 }
 
 /* Twilight pilot: retain the original sizing, interaction and board layout. */
-:root[data-look='twilight'] .tool { letter-spacing: .035em; font-weight: 600; }
+:root[data-look='twilight'] .tool { letter-spacing: .005em; font-weight: 550; }
 :root[data-look='twilight'] .tool:not(:disabled) { box-shadow: 0 3px 12px rgba(0,0,0,.10); }
 :root[data-look='twilight'] .bar-fill { background: linear-gradient(90deg, #72b7ae, #e9b68b); }
 :root[data-look='twilight'] .hint,

@@ -663,6 +663,15 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .look-choice { transition: none; } }
 
 /* ---------- Cozy Hill Twilight / visual pilot ---------- */
+/* Self-hosted Inter, SIL OFL 1.1 (fonts/Inter-OFL.txt). Relative path also
+   works in the Capacitor collection and the PWA cache. */
+@font-face {
+  font-family: "Cozy Inter";
+  src: url("./fonts/InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
 /* Theme-scoped: the other seven looks retain their existing styling. */
 :root[data-look='twilight'] {
   --paper: #f1f5f2;
@@ -708,7 +717,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 .look-twilight { --prev-top: light-dark(#f1f5f2, #203b49); --prev-bottom: light-dark(#e1e9e8, #101d29); }
 :root[data-look='twilight'] body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-family: "Cozy Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 :root[data-look='twilight'] .card {
@@ -716,16 +725,16 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 :root[data-look='twilight'] h1,
 :root[data-look='twilight'] .menu-title {
-  letter-spacing: .15em; margin-right: -.15em; font-weight: 500;
+  letter-spacing: -.035em; margin-right: 0; font-weight: 600;
 }
 :root[data-look='twilight'] .menu-title { font-size: 32px; }
 :root[data-look='twilight'] .sub,
 :root[data-look='twilight'] .menu-tag,
 :root[data-look='twilight'] .menu-eyebrow,
 :root[data-look='twilight'] .eyebrow,
-:root[data-look='twilight'] .hint { letter-spacing: .065em; font-weight: 500; }
+:root[data-look='twilight'] .hint { letter-spacing: .015em; font-weight: 500; }
 :root[data-look='twilight'] .menu-btn,
-:root[data-look='twilight'] .seg button { letter-spacing: .035em; font-weight: 600; }
+:root[data-look='twilight'] .seg button { letter-spacing: .005em; font-weight: 550; }
 :root[data-look='twilight'] .menu-btn { background: var(--frame); }
 :root[data-look='twilight'] .menu-btn:hover { background: var(--hover); }
 :root[data-look='twilight'] .menu-btn.quiet { background: transparent; }
@@ -738,3 +747,18 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 :root[data-look='twilight'] .look-choice.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 :root[data-look='twilight'] .done-card { border: 1px solid var(--line); }
 :root[data-look='twilight'] :is(button, a, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Contemporary product typography: close-set titles, crisp controls and
+   legible numeric labels, with the existing large-text sizes preserved. */
+:root[data-look='twilight'] .menu-btn small,
+:root[data-look='twilight'] .done-card button,
+:root[data-look='twilight'] .setting-group,
+:root[data-look='twilight'] .guide-skip,
+:root[data-look='twilight'] .game-link b,
+:root[data-look='twilight'] .done-chip,
+:root[data-look='twilight'] .done-pips b { letter-spacing: .005em; }
+:root[data-look='twilight'] :is(.done-card h2, .confirm-title, .stat-grid strong) {
+  font-weight: 600; letter-spacing: -.035em;
+}
+:root[data-look='twilight'] :is(.setting-label, .look-label strong, .palette-name) { font-weight: 550; }
+:root[data-look='twilight'] .mode-picker button { padding-inline: 6px; }

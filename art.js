@@ -13,6 +13,7 @@ window.PourArt = (() => {
   'use strict';
   const CAP = 4, TAU = Math.PI * 2;
   const FONT = '"Cormorant Garamond", Georgia, serif';
+  const TWILIGHT_FONT = '"Cozy Inter", system-ui, sans-serif';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ---------- Color helpers ----------
@@ -357,7 +358,7 @@ window.PourArt = (() => {
         if (still && L.amt > 0.6) {
           const cy = (below - y) / 2 + dip * 0.62;
           if (L.hidden) {
-            c.fillStyle = skin.mark; c.font = `700 ${Math.round(clamp(unit * 0.66, 11, 30))}px ${FONT}`;
+            c.fillStyle = skin.mark; c.font = `700 ${Math.round(clamp(unit * 0.66, 11, 30))}px ${look.id === 'twilight' ? TWILIGHT_FONT : FONT}`;
             c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, cy + unit * 0.03);
           } else if (symbols) drawSymbol(c, L.c, hex, 0, cy, Math.min(unit * 0.27, bw * 0.17));
           else if (unit > 15) {                      // two or three tiny bubbles

@@ -547,6 +547,7 @@
   // Dark mode follows the device setting until the player picks one.
   const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => prefs.theme === 'dark' || (prefs.theme === 'auto' && darkQuery.matches);
+  let twilightFontRequested = false;
   function applyTheme() {
     const dark = isDark(), root = document.documentElement;
     root.dataset.theme = dark ? 'dark' : 'light';
@@ -561,6 +562,14 @@
     });
     if (state.spec) describe();
     refreshSettings();
+    // Redraw canvas mystery labels once the local font is ready, including
+    // when Twilight is selected after starting with another theme.
+    if (prefs.look.id === 'twilight' && !twilightFontRequested && document.fonts && document.fonts.load) {
+      twilightFontRequested = true;
+      document.fonts.load('700 16px "Cozy Inter"').then(() => {
+        if (prefs.look.id === 'twilight') board.wake(true);
+      }).catch(() => { twilightFontRequested = false; });
+    }
   }
   const setTheme = (v) => { prefs.theme = v; store.set('theme', v); applyTheme(); };
   $('themeBtn').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));

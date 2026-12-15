@@ -130,6 +130,11 @@
   }
 
   // ---------- Levels ----------
+  // Inside the Cozy Hill app (window.Cozy), a level past the free ones opens the
+  // app's paywall as play is about to start: when the menu closes or the next
+  // level loads. On the web there is no window.Cozy, and every level plays.
+  const cozyGate = () => !window.Cozy || window.Cozy.gate(state.level, state.mode, state.tier);
+
   function loadLevel(level, resume) {
     hideGuide();
     clearTimeout(doneTimer);
@@ -444,6 +449,7 @@
     } else {
       store.set(run() + 'level', state.level + 1);
       if (state.mode === 'challenge') store.set('best', Math.max(store.get('best', 0) || 0, state.level));
+      if (window.Cozy) window.Cozy.levelDone(state.level, { mode: state.mode });
       eyebrow = state.mode === 'practice' ? `${state.tier.toUpperCase()} · COMPLETE` : zen() ? 'ZEN · COMPLETE' : 'LEVEL COMPLETE';
       title = `Level ${state.level}`;
       text = `Sorted in ${pours}${perfect && !isRewarded() ? ', with no help' : ''}.`;
@@ -483,7 +489,7 @@
         `<span class="done-pips">${Array.from({ length: STREAK }, (_, i) => `<i class="${i < filled ? 'on' : ''}" style="--i:${i}"></i>`).join('')}<b>${streak > 1 ? `${streak} IN A ROW` : 'STREAK'}</b></span>`;
     }
     $('nextBtn').textContent = label;
-    $('nextBtn').onclick = () => { SFX.start(); $('done').hidden = true; state.paused = false; next(); };
+    $('nextBtn').onclick = () => { SFX.start(); $('done').hidden = true; state.paused = false; next(); if ($('menu').hidden) cozyGate(); };
     $('done').hidden = false;
     $('nextBtn').focus({ preventScroll: true });
   }
@@ -665,6 +671,7 @@
   }
   function closeMenu() {
     if (dailyDone()) { showPane('menuMain'); return; }
+    if (!cozyGate()) return;
     const had = $('menu').contains(document.activeElement);
     $('menu').hidden = true;
     state.paused = false;

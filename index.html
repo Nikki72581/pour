@@ -17,18 +17,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="shared.css?v=10" />
-  <link rel="stylesheet" href="style.css?v=10" />
-  <link rel="stylesheet" href="more-games.css?v=10" />
+  <link rel="stylesheet" href="shared.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="more-games.css?v=11" />
   <!-- Old address to new address, with the player's progress. Must run before anything reads the saves. -->
-  <script src="move-home.js?v=10"></script>
+  <script src="move-home.js?v=11"></script>
   <script>
     // Appearance, theme and text size, set before the first paint so nothing flashes.
     try {
       var root = document.documentElement, read = function (k) { return JSON.parse(localStorage.getItem('pour.' + k) || 'null'); };
       var t = read('theme') || 'auto', look = read('look');
       if (t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) root.dataset.theme = 'dark';
-      if (look) root.dataset.look = look;
+      root.dataset.look = look || 'twilight';
       if (read('text') === 'large') root.dataset.text = 'large';
     } catch (e) {}
   </script>
@@ -281,16 +281,16 @@
     </div>
   </div>
 
-  <script src="shared.js?v=10"></script>
-  <script src="puzzle.js?v=10"></script>
-  <script src="rewards.js?v=10"></script>
-  <script src="themes.js?v=10"></script>
-  <script src="art.js?v=10"></script>
-  <script src="effects.js?v=10"></script>
-  <script src="sound.js?v=10"></script>
-  <script src="board.js?v=10"></script>
-  <script src="game.js?v=10"></script>
-  <script src="more-games.js?v=10"></script>
-  <script src="pwa.js?v=10"></script>
+  <script src="shared.js?v=11"></script>
+  <script src="puzzle.js?v=11"></script>
+  <script src="rewards.js?v=11"></script>
+  <script src="themes.js?v=11"></script>
+  <script src="art.js?v=11"></script>
+  <script src="effects.js?v=11"></script>
+  <script src="sound.js?v=11"></script>
+  <script src="board.js?v=11"></script>
+  <script src="game.js?v=11"></script>
+  <script src="more-games.js?v=11"></script>
+  <script src="pwa.js?v=11"></script>
 </body>
 </html>

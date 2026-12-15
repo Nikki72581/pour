@@ -63,7 +63,7 @@
     spec: null,
   };
   const prefs = {
-    look: lookById(store.get('look', null)),
+    look: lookById(store.get('look', 'twilight')),
     theme: pick(store.get('theme', 'auto'), ['auto', 'light', 'dark'], 'auto'),
     palette: pick(store.get('palette', MATCH), PALETTES.map((p) => p.id), MATCH),
     symbols: store.get('symbols', false) === true,
@@ -553,8 +553,8 @@
     root.dataset.look = prefs.look.id;
     $('themeBtn').classList.toggle('is-dark', dark);
     $('themeBtn').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#23201c' : '#f8f1e7');
     const css = getComputedStyle(root);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', css.getPropertyValue('--paper').trim());
     board.setStyle({
       look: prefs.look, dark, colors: palette().colors, symbols: prefs.symbols, effects: prefs.effects, calm: calm.matches,
       ring: css.getPropertyValue('--celebrate').trim(), ink: css.getPropertyValue('--ink').trim(), paper: css.getPropertyValue('--paper').trim(),

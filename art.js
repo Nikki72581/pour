@@ -145,6 +145,14 @@ window.PourArt = (() => {
       c.save(); c.clip(outer.path);
       c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, [[0, alpha(skin.edge, 0.34)], [0.11, alpha(skin.edge, 0)], [0.89, alpha(skin.edge, 0)], [1, alpha(skin.edge, 0.34)]]);
       c.fillRect(-bw / 2, -bh, bw, bh);
+      if (look.id === 'twilight') {
+        // Wide, translucent reflection bands and fine edge highlights, cached
+        // once per bottle kit. Leave the middle clear for colors and symbols.
+        c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, [[0, alpha(skin.edge,.20)], [.06,'rgba(255,255,255,.44)'], [.12,'rgba(255,255,255,.03)'], [.78,'rgba(255,255,255,0)'], [.94,'rgba(190,231,240,.28)'], [1,alpha(skin.edge,.16)]]);
+        c.fillRect(-bw / 2, -bh, bw, bh);
+        c.fillStyle = gradient(c, 0, -bw * .32, 0, 0, [[0,'rgba(255,255,255,0)'], [.70,'rgba(226,247,249,.20)'], [1,alpha(skin.edge,.30)]]);
+        c.fillRect(-bw / 2, -bw * .32, bw, bw * .32);
+      }
       if (look.id === 'winter') frost(c);
       c.restore();
       // outline, lighter where the light falls
@@ -173,6 +181,15 @@ window.PourArt = (() => {
       c.globalAlpha = 1;
 
       trim(c);
+      if (look.id === 'twilight') {
+        c.strokeStyle = alpha(skin.lip[1], dark ? .74 : .9);
+        c.lineWidth = Math.max(.65, bw * .017);
+        for (const dy of [0, .046]) {
+          c.beginPath(); c.ellipse(0, -bh * .9 + bw * dy, neck * .98, bw * .035, 0, .14, Math.PI - .14); c.stroke();
+        }
+        c.strokeStyle = alpha(skin.lip[1], .64);
+        c.beginPath(); c.ellipse(0, -base * .65, half * .83, ry * .65, 0, .20, Math.PI - .20); c.stroke();
+      }
 
       // The lip: a rolled ring around the mouth.
       const lw = neck * 2 + wall * 2.5, lh = Math.max(bh * 0.05, bw * 0.12), ly = -bh * 0.985;
@@ -698,6 +715,20 @@ window.PourArt = (() => {
   const alphaOfCss = (css, k) => { const [r, g, b, a] = css.match(/[\d.]+/g).map(Number); return `rgba(${r},${g},${b},${a * k})`; };
 
   const SHELVES = {
+    satin({ c, W, top, lip, face, low, dark, line, spots, bw, at, far, light }) {
+      // Cached with the shelf, not painted each frame. A soft horizon and
+      // fine bevel suggest a satin ceramic plinth without adding visual noise.
+      light();
+      c.fillStyle = gradient(c, at, 0, W + 20, 0, [[0, alpha(line, 0.05)], [0.3, alpha(line, 0.45)], [0.7, alpha(line, 0.22)], [1, alpha(line, 0.05)]]);
+      c.fillRect(at, lip, far, Math.max(1, face * 0.12));
+      c.fillStyle = alpha(line, 0.30); c.fillRect(at, low - 1, far, 1);
+      for (const x of spots) {
+        c.save(); c.translate(x, lip - (lip - top) * 0.35); c.scale(1, 0.20);
+        const r = bw * 0.58, g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, dark ? 'rgba(166,225,222,.16)' : 'rgba(255,255,255,.42)');
+        g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; disc(c, 0, 0, r); c.fill(); c.restore();
+      }
+    },
     linen({ c, W, lip, face, low, top, line, dark, light, at, far, d }) {
       c.strokeStyle = alpha(line, 0.16); c.lineWidth = 0.8;
       c.beginPath(); for (let x = -2; x < W + 4; x += 3.5) { c.moveTo(x, lip); c.lineTo(x, low); } for (let y = lip + 3; y < low; y += 3.5) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();

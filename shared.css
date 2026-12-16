@@ -663,13 +663,13 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .look-choice { transition: none; } }
 
 /* ---------- Cozy Hill Twilight / visual pilot ---------- */
-/* Self-hosted Inter, SIL OFL 1.1 (fonts/Inter-OFL.txt). Relative path also
+/* Self-hosted Manrope, SIL OFL 1.1 (fonts/Manrope-OFL.txt). Relative path also
    works in the Capacitor collection and the PWA cache. */
 @font-face {
-  font-family: "Cozy Inter";
-  src: url("./fonts/InterVariable.woff2") format("woff2");
+  font-family: "Cozy Manrope";
+  src: url("./fonts/ManropeVariable.ttf") format("truetype");
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 200 800;
   font-display: swap;
 }
 /* Theme-scoped: the other seven looks retain their existing styling. */
@@ -717,7 +717,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 .look-twilight { --prev-top: light-dark(#f1f5f2, #203b49); --prev-bottom: light-dark(#e1e9e8, #101d29); }
 :root[data-look='twilight'] body {
-  font-family: "Cozy Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-family: "Cozy Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 :root[data-look='twilight'] .card {
@@ -725,7 +725,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 :root[data-look='twilight'] h1,
 :root[data-look='twilight'] .menu-title {
-  letter-spacing: -.035em; margin-right: 0; font-weight: 600;
+  letter-spacing: -.035em; margin-right: 0; font-weight: 650;
 }
 :root[data-look='twilight'] .menu-title { font-size: 32px; }
 :root[data-look='twilight'] .sub,
@@ -762,3 +762,26 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 :root[data-look='twilight'] :is(.setting-label, .look-label strong, .palette-name) { font-weight: 550; }
 :root[data-look='twilight'] .mode-picker button { padding-inline: 6px; }
+
+/* Original uppercase treatment in legacy themes; sentence case in Twilight. */
+:root:not([data-look='twilight']) [data-ui-case],
+:root:not([data-look='twilight']) :is(.done-chip, .done-pips b) { text-transform: uppercase; }
+:root[data-look='twilight'] :is([data-ui-case], .done-chip, .done-pips b, .setting-group) { text-transform: none; }
+:root[data-look='twilight'] :is(.menu-tag, .hint, .setting-note, .mode-description, .confirm-text, .done-text, .steps) {
+  font-weight: 400; letter-spacing: 0;
+}
+:root[data-look='twilight'] :is(.menu-eyebrow, .setting-group) {
+  font-weight: 650; letter-spacing: .005em; color: var(--ink);
+}
+:root[data-look='twilight'] .eyebrow { font-weight: 550; color: var(--muted); }
+:root[data-look='twilight'] .sub { font-weight: 500; letter-spacing: 0; }
+:root[data-look='twilight'] .menu-btn { background: transparent; font-weight: 500; letter-spacing: 0; border-radius: 12px; }
+:root[data-look='twilight'] .menu-btn.primary {
+  font-weight: 650; background: var(--tw-primary); color: var(--tw-on-primary);
+}
+:root[data-look='twilight'] .menu-btn small { font-weight: 450; letter-spacing: 0; }
+:root[data-look='twilight'] .seg button { font-weight: 500; letter-spacing: 0; }
+:root[data-look='twilight'] .seg button.on { font-weight: 650; }
+:root[data-look='twilight'] :is(.stat-grid strong, .done-card h2, .confirm-title) { font-weight: 650; }
+:root[data-look='twilight'] .stat-grid span { font-weight: 450; letter-spacing: 0; }
+:root[data-look='twilight'] .done-card button { font-weight: 650; border-radius: 12px; }

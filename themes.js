@@ -47,11 +47,11 @@
       shelfKind: 'satin', stopper: 'cork', piece: 'star', mote: 'dot',
       pieces: ['#b8ddce', '#f0b57e', '#c9a1dd', '#85c2d1', '#f3eee5'],
       light: {
-        glass: ['rgba(238,252,252,.18)', 'rgba(176,211,214,.23)'], edge: '#527b89', rim: 'rgba(255,255,255,.86)', spec: 0.82, lip: ['#759ba6', '#f3f8f5'],
+        glass: ['rgba(238,252,252,.09)', 'rgba(176,211,214,.15)'], edge: '#527b89', rim: 'rgba(255,255,255,.86)', spec: 0.82, lip: ['#759ba6', '#f3f8f5'],
         shelf: ['#b7c9c9', '#e0e9e4', '#a6bdbd', '#748c92', '#537780'], shadow: 'rgba(37,65,77,.28)', hidden: '#46505d', mark: '#f0eee5', motes: '#749a9a',
       },
       dark: {
-        glass: ['rgba(181,226,232,.07)', 'rgba(132,192,204,.14)'], edge: '#91c4d1', rim: 'rgba(232,250,255,.55)', spec: 0.78, lip: ['#436b7c', '#c9e9ec'],
+        glass: ['rgba(181,226,232,.045)', 'rgba(132,192,204,.095)'], edge: '#91c4d1', rim: 'rgba(232,250,255,.55)', spec: 0.78, lip: ['#436b7c', '#c9e9ec'],
         shelf: ['#192c37', '#344d56', '#29434c', '#14252f', '#719d9e'], shadow: 'rgba(0,0,0,.58)', hidden: '#10131e', mark: '#e8e2d8', motes: '#b8ddce',
       },
     },

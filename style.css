@@ -110,3 +110,7 @@ body { font-variant-numeric: lining-nums; }
 :root[data-look='twilight'] .hint,
 :root[data-look='twilight'] .sub,
 :root[data-look='twilight'] #pct { text-shadow: none; }
+
+:root[data-look='twilight'] .tool { font-weight: 550; letter-spacing: 0; border-radius: 12px; }
+:root[data-look='twilight'] #pct { color: var(--ink); font-weight: 600; }
+:root[data-look='twilight'] .tool:not(:disabled) { box-shadow: none; }

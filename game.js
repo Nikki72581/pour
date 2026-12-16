@@ -352,7 +352,7 @@
     ][step - 1];
     $('guideTitle').textContent = title;
     $('guideText').textContent = text;
-    $('guideSkip').textContent = step === 3 ? 'GOT IT' : 'SKIP';
+    $('guideSkip').textContent = step === 3 ? 'Got it' : 'Skip';
     $('guide').hidden = false;
     board.mark(step === 1 ? { from: move[0], to: -1, labels: ['TAP', ''] } : step === 2 ? { from: -1, to: move[1], labels: ['', 'POUR HERE'] } : null);
   }
@@ -369,6 +369,8 @@
 
   // ---------- Header, messages and the result card ----------
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  // Only presentation labels; mode IDs and save data are unchanged.
+  const uiCase = (s) => s.toLowerCase().replace(/(^|·\s+)([a-z])/g, (_, prefix, letter) => prefix + letter.toUpperCase()).replace(/\butc\b/gi, 'UTC');
   function levelLabel() {
     const name = state.mode === 'daily' ? `Daily · ${state.day}` : state.mode === 'practice' ? `${cap(state.tier)} ${state.level}` : `${zen() ? 'Zen' : 'Level'} ${state.level}`;
     return name + (state.spec.mystery !== 'none' ? ' · Mystery' : '');
@@ -380,8 +382,8 @@
     $('barFill').style.width = pct + '%';
     $('bar').setAttribute('aria-valuenow', pct);
     $('pct').textContent = pct + '%';
-    const [name, more] = levelLabel().toUpperCase().split(' · MYSTERY');
-    $('sub').innerHTML = name + (more === undefined ? '' : '<span class="more"> · MYSTERY</span>');
+    const [name, more] = levelLabel().split(' · Mystery');
+    $('sub').innerHTML = name + (more === undefined ? '' : '<span class="more"> · Mystery</span>');
     // Extras from perfect levels show apart, and are spent last.
     const count = (left, extra) => { const own = Math.max(0, left - extra), more = left - own; return more ? `${own || ''}<i>+${more}</i>` : String(own); };
     const told = (left, extra) => `${left} left${Math.min(left, extra) ? `, ${Math.min(left, extra)} of them extra` : ''}`;
@@ -411,7 +413,7 @@
   // `flash` colors a message and lets it fade back to the usual prompt, unless it should `stay`.
   function say(text, flash, stay) {
     const el = $('hint');
-    el.textContent = text.replace(/ · /g, '\u00a0· ');  // never start a line with the dot
+    el.textContent = uiCase(text).replace(/ · /g, '\u00a0· ');  // never start a line with the dot
     el.classList.toggle('flash', !!flash);
     clearTimeout(sayTimer);
     if (flash && !stay) sayTimer = setTimeout(() => say(prompt()), 2600);
@@ -476,7 +478,7 @@
 
   function showDone({ eyebrow, title, text, label, result, tier, next }) {
     celebrating = false;
-    $('doneEyebrow').textContent = eyebrow;
+    $('doneEyebrow').textContent = uiCase(eyebrow);
     $('doneTitle').textContent = title;
     $('doneText').textContent = text;
     $('doneCard').dataset.tier = tier;
@@ -485,10 +487,10 @@
     row.hidden = !(result && result.perfect);
     if (!row.hidden) {
       const { STREAK } = PourRewards, { streak } = result.next, filled = streak % STREAK || STREAK;
-      row.innerHTML = (result.earnedUndo ? '<span class="done-chip">+1 UNDO</span>' : '') + (result.earnedBottle ? '<span class="done-chip chip-undo">+1 BOTTLE</span>' : '') +
-        `<span class="done-pips">${Array.from({ length: STREAK }, (_, i) => `<i class="${i < filled ? 'on' : ''}" style="--i:${i}"></i>`).join('')}<b>${streak > 1 ? `${streak} IN A ROW` : 'STREAK'}</b></span>`;
+      row.innerHTML = (result.earnedUndo ? '<span class="done-chip">+1 undo</span>' : '') + (result.earnedBottle ? '<span class="done-chip chip-undo">+1 bottle</span>' : '') +
+        `<span class="done-pips">${Array.from({ length: STREAK }, (_, i) => `<i class="${i < filled ? 'on' : ''}" style="--i:${i}"></i>`).join('')}<b>${streak > 1 ? `${streak} in a row` : 'Streak'}</b></span>`;
     }
-    $('nextBtn').textContent = label;
+    $('nextBtn').textContent = uiCase(label);
     $('nextBtn').onclick = () => { SFX.start(); $('done').hidden = true; state.paused = false; next(); if ($('menu').hidden) cozyGate(); };
     $('done').hidden = false;
     $('nextBtn').focus({ preventScroll: true });
@@ -566,7 +568,7 @@
     // when Twilight is selected after starting with another theme.
     if (prefs.look.id === 'twilight' && !twilightFontRequested && document.fonts && document.fonts.load) {
       twilightFontRequested = true;
-      document.fonts.load('700 16px "Cozy Inter"').then(() => {
+      document.fonts.load('700 16px "Cozy Manrope"').then(() => {
         if (prefs.look.id === 'twilight') board.wake(true);
       }).catch(() => { twilightFontRequested = false; });
     }
@@ -690,7 +692,7 @@
   }
   function refreshMain() {
     const { mode } = state, over = dailyDone(), started = inProgress();
-    $('mContinueLabel').textContent = over ? 'COMPLETED' : started || (state.level > 1 && mode !== 'daily') ? 'CONTINUE' : 'PLAY';
+    $('mContinueLabel').textContent = over ? 'Completed' : started || (state.level > 1 && mode !== 'daily') ? 'Continue' : 'Play';
     $('mContinueSub').textContent = over ? 'A new puzzle at midnight UTC' : levelLabel() + (started && percent() ? ` · ${percent()}%` : '');
     $('mContinue').disabled = $('guideStart').disabled = over;
     $('mRestart').hidden = !started;
@@ -716,7 +718,7 @@
   function askConfirm(title, text, yes, action) {
     $('confirmTitle').textContent = title;
     $('confirmText').textContent = text;
-    $('confirmYes').textContent = yes;
+    $('confirmYes').textContent = uiCase(yes);
     confirmAction = action;
     showPane('menuConfirm');
   }

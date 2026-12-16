@@ -13,7 +13,7 @@ window.PourArt = (() => {
   'use strict';
   const CAP = 4, TAU = Math.PI * 2;
   const FONT = '"Cormorant Garamond", Georgia, serif';
-  const TWILIGHT_FONT = '"Cozy Inter", system-ui, sans-serif';
+  const TWILIGHT_FONT = '"Cozy Manrope", system-ui, sans-serif';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ---------- Color helpers ----------
@@ -142,18 +142,56 @@ window.PourArt = (() => {
     const front = pic((c) => {
       const bodyTop = -bh * shape.shoulder;
       c.lineJoin = c.lineCap = 'round';
+      if (look.id === 'twilight') {
+        // Studio-glass treatment, drawn once into the cached front layer.
+        // Asymmetric softbox reflections, delicate Fresnel edges and a clear
+        // polished heel. Geometry and the liquid cavity are unchanged.
+        const rgb = dark ? '224,247,250' : '255,255,255';
+        const white = (a) => `rgba(${rgb},${a})`;
+        c.save(); c.clip(outer.path);
+        c.fillStyle = gradient(c, -bw/2, 0, bw/2, 0, [
+          [0, alpha(skin.edge,.39)], [.035,white(.63)], [.065,white(.13)],
+          [.12,alpha(skin.edge,.07)], [.21,white(.08)], [.36,white(0)],
+          [.72,white(0)], [.87,alpha(skin.edge,.13)], [.955,white(.42)],
+          [.985,alpha(skin.edge,.28)], [1,alpha(skin.edge,.47)]
+        ]);
+        c.fillRect(-bw/2,-bh,bw,bh);
+        // Long, curved softbox reflection, tapering towards the base.
+        c.beginPath(); c.moveTo(-bw*.41,bodyTop+bh*.03);
+        c.bezierCurveTo(-bw*.40,-bh*.52,-bw*.41,-bh*.24,-bw*.35,-bw*.14);
+        c.bezierCurveTo(-bw*.34,-bh*.38,-bw*.33,-bh*.62,-bw*.29,bodyTop+bh*.04);
+        c.quadraticCurveTo(-bw*.34,bodyTop-bh*.025,-bw*.41,bodyTop+bh*.03); c.closePath();
+        c.fillStyle = gradient(c,0,bodyTop,0,-bw*.13,[[0,white(.48)],[.36,white(.26)],[.78,white(.13)],[1,white(0)]]); c.fill();
+        // Clear optical heel and a quiet reflected light under the liquid.
+        c.fillStyle = gradient(c,0,-bw*.29,0,0,[[0,white(0)],[.54,alpha(skin.edge,.11)],[.76,white(.32)],[.9,alpha(skin.edge,.30)],[1,white(.12)]]);
+        c.fillRect(-bw/2,-bw*.29,bw,bw*.29);
+        c.restore();
+        // No heavy cartoon contour: thin contrasting edges with a few
+        // concentrated glints and the darker far side of the glass.
+        c.lineWidth = Math.max(.65,bw*.016);
+        c.strokeStyle = gradient(c,-bw/2,-bh,bw/2,0,[[0,white(.82)],[.22,alpha(skin.edge,.54)],[.55,alpha(skin.edge,.24)],[.86,alpha(skin.edge,.65)],[1,white(.62)]]);
+        c.stroke(outer.path);
+        c.strokeStyle=white(.28); c.lineWidth=Math.max(.5,bw*.011);
+        c.stroke(outline(shape,bw,bh,wall*.62).path);
+        c.strokeStyle=white(.64); c.lineWidth=Math.max(.6,bw*.018);
+        c.beginPath(); c.moveTo(-bw*.40,bodyTop+bh*.022);
+        c.quadraticCurveTo(-bw*.37,bodyTop-bh*.038,-neck*1.04,-bh*(shape.collar-.012)); c.stroke();
+        c.beginPath(); c.ellipse(0,-base*.64,half*.90,ry*.64,0,.16,Math.PI-.16); c.stroke();
+        // Thin polished glass lip with a dark elliptical aperture. Keep
+        // the mouth center and height aligned with the existing pour stream.
+        const lw=neck+wall*.65, ly=-bh*.975, lh=Math.max(1,bw*.042);
+        c.fillStyle=gradient(c,-lw,0,lw,0,[[0,alpha(skin.edge,.82)],[.20,white(.76)],[.44,alpha(skin.edge,.35)],[.82,white(.37)],[1,alpha(skin.edge,.76)]]);
+        oval(c,0,ly+lh*.6,lw,lh*1.15); c.fill();
+        c.fillStyle=gradient(c,0,ly-lh,0,ly+lh,[[0,alpha(skin.edge,.6)],[1,dark?'rgba(12,24,32,.82)':'rgba(77,109,115,.43)']]);
+        oval(c,0,ly,lw*.82,lh*.66); c.fill();
+        c.strokeStyle=white(.83); c.lineWidth=Math.max(.6,bw*.015);
+        c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.12,Math.PI*.91); c.stroke();
+        return;
+      }
       // thicker glass seen at the edges
       c.save(); c.clip(outer.path);
       c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, [[0, alpha(skin.edge, 0.34)], [0.11, alpha(skin.edge, 0)], [0.89, alpha(skin.edge, 0)], [1, alpha(skin.edge, 0.34)]]);
       c.fillRect(-bw / 2, -bh, bw, bh);
-      if (look.id === 'twilight') {
-        // Wide, translucent reflection bands and fine edge highlights, cached
-        // once per bottle kit. Leave the middle clear for colors and symbols.
-        c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, [[0, alpha(skin.edge,.20)], [.06,'rgba(255,255,255,.44)'], [.12,'rgba(255,255,255,.03)'], [.78,'rgba(255,255,255,0)'], [.94,'rgba(190,231,240,.28)'], [1,alpha(skin.edge,.16)]]);
-        c.fillRect(-bw / 2, -bh, bw, bh);
-        c.fillStyle = gradient(c, 0, -bw * .32, 0, 0, [[0,'rgba(255,255,255,0)'], [.70,'rgba(226,247,249,.20)'], [1,alpha(skin.edge,.30)]]);
-        c.fillRect(-bw / 2, -bw * .32, bw, bw * .32);
-      }
       if (look.id === 'winter') frost(c);
       c.restore();
       // outline, lighter where the light falls
@@ -182,16 +220,6 @@ window.PourArt = (() => {
       c.globalAlpha = 1;
 
       trim(c);
-      if (look.id === 'twilight') {
-        c.strokeStyle = alpha(skin.lip[1], dark ? .74 : .9);
-        c.lineWidth = Math.max(.65, bw * .017);
-        for (const dy of [0, .046]) {
-          c.beginPath(); c.ellipse(0, -bh * .9 + bw * dy, neck * .98, bw * .035, 0, .14, Math.PI - .14); c.stroke();
-        }
-        c.strokeStyle = alpha(skin.lip[1], .64);
-        c.beginPath(); c.ellipse(0, -base * .65, half * .83, ry * .65, 0, .20, Math.PI - .20); c.stroke();
-      }
-
       // The lip: a rolled ring around the mouth.
       const lw = neck * 2 + wall * 2.5, lh = Math.max(bh * 0.05, bw * 0.12), ly = -bh * 0.985;
       c.save();

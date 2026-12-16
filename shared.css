@@ -823,3 +823,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 :root[data-theme='dark']{--tw-primary:#b8ddce;--tw-on-primary:#142c35}
 :root[data-look='garden'],:root[data-look='garden-glass']{--tw-primary:#436844;--tw-on-primary:#fff}
 :root[data-theme='dark']:is([data-look='garden'],[data-look='garden-glass']){--tw-primary:#b4d3a4;--tw-on-primary:#203323}
+
+/* Match the collection's light appearance; keep settings scrolling vertical. */
+:root[data-theme='light']{--backdrop:radial-gradient(ellipse at 50% 25%,#dce8e4,#b3c9c7 90%)}
+.pane-bar{margin-inline:0}.settings-pane{overflow-x:hidden;scrollbar-color:var(--line) transparent}

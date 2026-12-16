@@ -104,13 +104,13 @@ body { font-variant-numeric: lining-nums; }
 }
 
 /* Twilight pilot: retain the original sizing, interaction and board layout. */
-:root[data-look='twilight'] .tool { letter-spacing: .005em; font-weight: 550; }
-:root[data-look='twilight'] .tool:not(:disabled) { box-shadow: 0 3px 12px rgba(0,0,0,.10); }
-:root[data-look='twilight'] .bar-fill { background: linear-gradient(90deg, #72b7ae, #e9b68b); }
-:root[data-look='twilight'] .hint,
-:root[data-look='twilight'] .sub,
-:root[data-look='twilight'] #pct { text-shadow: none; }
+:root:is([data-look='twilight'], [data-look='garden-glass']) .tool { letter-spacing: .005em; font-weight: 550; }
+:root:is([data-look='twilight'], [data-look='garden-glass']) .tool:not(:disabled) { box-shadow: 0 3px 12px rgba(0,0,0,.10); }
+:root:is([data-look='twilight'], [data-look='garden-glass']) .bar-fill { background: linear-gradient(90deg, #72b7ae, #e9b68b); }
+:root:is([data-look='twilight'], [data-look='garden-glass']) .hint,
+:root:is([data-look='twilight'], [data-look='garden-glass']) .sub,
+:root:is([data-look='twilight'], [data-look='garden-glass']) #pct { text-shadow: none; }
 
-:root[data-look='twilight'] .tool { font-weight: 550; letter-spacing: 0; border-radius: 12px; }
-:root[data-look='twilight'] #pct { color: var(--ink); font-weight: 600; }
-:root[data-look='twilight'] .tool:not(:disabled) { box-shadow: none; }
+:root:is([data-look='twilight'], [data-look='garden-glass']) .tool { font-weight: 550; letter-spacing: 0; border-radius: 12px; }
+:root:is([data-look='twilight'], [data-look='garden-glass']) #pct { color: var(--ink); font-weight: 600; }
+:root:is([data-look='twilight'], [data-look='garden-glass']) .tool:not(:disabled) { box-shadow: none; }

@@ -16,3 +16,6 @@ This branch introduces an eighth look for Pour, inspired by Cozy Hill's atmosphe
 
 ## Typography and glass iteration
 Manrope Variable is bundled from Google Fonts (SIL OFL 1.1). Twilight uses sentence case, deliberate weights, readable muted text, and less rounded controls. Legacy themes retain uppercase styling. The front glass layer uses fine rim highlights, asymmetric softbox reflections, an elliptical mouth and a transparent polished base. Bottle geometry, cavity, liquid paint, motion, pour stream, slosh and timing are unchanged. The new asset is cached offline (v13). Review contrast, small-screen text, bottle states and native preview before merging.
+
+## Garden Glass comparison
+A ninth optional theme uses Twilight's exact bottle geometry and optical glass skin with the original Garden scenery, moss shelves, daisy stoppers, leaf effects and Garden liquid palette. It shares the Manrope interface treatment. Garden and Twilight remain independently selectable; no saved preferences are migrated. Cache v14.

@@ -10,12 +10,12 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v13';
+const VERSION = 'v14';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/move-home.js?v=13', '/shared.css?v=13', '/style.css?v=13',
-  '/shared.js?v=13', '/puzzle.js?v=13', '/rewards.js?v=13', '/themes.js?v=13', '/art.js?v=13', '/effects.js?v=13',
-  '/sound.js?v=13', '/board.js?v=13', '/game.js?v=13', '/more-games.js?v=13', '/more-games.css?v=13', '/pwa.js?v=13',
+  '/', '/index.html', '/move-home.js?v=14', '/shared.css?v=14', '/style.css?v=14',
+  '/shared.js?v=14', '/puzzle.js?v=14', '/rewards.js?v=14', '/themes.js?v=14', '/art.js?v=14', '/effects.js?v=14',
+  '/sound.js?v=14', '/board.js?v=14', '/game.js?v=14', '/more-games.js?v=14', '/more-games.css?v=14', '/pwa.js?v=14',
   '/manifest.webmanifest', '/favicon.svg', '/fonts/ManropeVariable.ttf',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/icon.svg',
   '/icons/games/untangle.svg', '/icons/games/sandfall.svg', '/icons/games/kindred.svg', '/icons/games/spheresweeper.svg',

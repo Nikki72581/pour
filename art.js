@@ -142,7 +142,7 @@ window.PourArt = (() => {
     const front = pic((c) => {
       const bodyTop = -bh * shape.shoulder;
       c.lineJoin = c.lineCap = 'round';
-      if (look.id === 'twilight') {
+      if (look.opticalGlass) {
         // Studio-glass treatment, drawn once into the cached front layer.
         // Asymmetric softbox reflections, delicate Fresnel edges and a clear
         // polished heel. Geometry and the liquid cavity are unchanged.
@@ -386,7 +386,7 @@ window.PourArt = (() => {
         if (still && L.amt > 0.6) {
           const cy = (below - y) / 2 + dip * 0.62;
           if (L.hidden) {
-            c.fillStyle = skin.mark; c.font = `700 ${Math.round(clamp(unit * 0.66, 11, 30))}px ${look.id === 'twilight' ? TWILIGHT_FONT : FONT}`;
+            c.fillStyle = skin.mark; c.font = `700 ${Math.round(clamp(unit * 0.66, 11, 30))}px ${look.opticalGlass ? TWILIGHT_FONT : FONT}`;
             c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, cy + unit * 0.03);
           } else if (symbols) drawSymbol(c, L.c, hex, 0, cy, Math.min(unit * 0.27, bw * 0.17));
           else if (unit > 15) {                      // two or three tiny bubbles

@@ -299,8 +299,8 @@ window.PourBoard = (() => {
     function drawMarker(i, label) {
       const s = B.slots[i], v = vis[i], bob = style.calm ? 0 : Math.sin(clock * 4.4) * 3;
       const size = clamp(B.bw * 0.2, 12, 15), y = Math.max(size * 2 + 6, s.y - B.bh * 1.02 - v.lift * B.bh * 0.12 - B.bw * 0.16) + bob;
-      if (style.look.id === "twilight") label = label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
-      c.font = style.look.id === "twilight" ? `600 ${size}px "Cozy Manrope", system-ui, sans-serif` : `700 ${size}px "Cormorant Garamond", Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if (style.look.opticalGlass) label = label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
+      c.font = style.look.opticalGlass ? `600 ${size}px "Cozy Manrope", system-ui, sans-serif` : `700 ${size}px "Cormorant Garamond", Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
       const w = c.measureText(label).width + size * 1.5, h = size * 1.75, r = h / 2, x = s.x;
       c.save();
       c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 8 * L.dpr; c.shadowOffsetY = 2 * L.dpr;

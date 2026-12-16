@@ -42,7 +42,7 @@
   // shelf:  [top back, top front, edge top, edge bottom, line]
   const LOOKS = [
     {
-      id: 'twilight', name: 'Twilight', description: 'Luminous glass on satin stone',
+      id: 'twilight', name: 'Twilight', description: 'Luminous glass on satin stone', opticalGlass: true,
       shape: { neck: 0.28, shoulder: 0.79, collar: 0.885, base: 0.62, square: 0.20 },
       shelfKind: 'satin', stopper: 'cork', piece: 'star', mote: 'dot',
       pieces: ['#b8ddce', '#f0b57e', '#c9a1dd', '#85c2d1', '#f3eee5'],
@@ -155,9 +155,24 @@
     },
   ];
 
+  // A comparison look: the original Garden environment and liquids, with
+  // exactly the same bottle profile and optical glass as Twilight.
+  const garden = LOOKS.find((l) => l.id === 'garden');
+  const twilight = LOOKS.find((l) => l.id === 'twilight');
+  const opticalSkin = (mode) => {
+    const { glass, edge, rim, spec, lip } = twilight[mode];
+    return { ...garden[mode], glass, edge, rim, spec, lip };
+  };
+  LOOKS.splice(LOOKS.indexOf(garden) + 1, 0, {
+    ...garden, id: 'garden-glass', name: 'Garden Glass',
+    description: 'Twilight glass on a mossy ledge',
+    opticalGlass: true, shape: { ...twilight.shape },
+    light: opticalSkin('light'), dark: opticalSkin('dark'),
+  });
+
   const lookById = (id) => LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === 'classic');
   // The palette to pour with: the player's pick, or the theme's own.
-  const paletteFor = (id, look) => PALETTES.find((p) => p.id === (id === MATCH ? (look.id === 'twilight' ? 'winter' : look.id) : id)) || PALETTES[0];
+  const paletteFor = (id, look) => PALETTES.find((p) => p.id === (id === MATCH ? (look.id === 'twilight' ? 'winter' : look.id === 'garden-glass' ? 'garden' : look.id) : id)) || PALETTES[0];
 
   const api = { LOOKS, PALETTES, MATCH, lookById, paletteFor };
   root.PourThemes = api;

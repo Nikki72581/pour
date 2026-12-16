@@ -566,10 +566,10 @@
     refreshSettings();
     // Redraw canvas mystery labels once the local font is ready, including
     // when Twilight is selected after starting with another theme.
-    if (prefs.look.id === 'twilight' && !twilightFontRequested && document.fonts && document.fonts.load) {
+    if (prefs.look.opticalGlass && !twilightFontRequested && document.fonts && document.fonts.load) {
       twilightFontRequested = true;
       document.fonts.load('700 16px "Cozy Manrope"').then(() => {
-        if (prefs.look.id === 'twilight') board.wake(true);
+        if (prefs.look.opticalGlass) board.wake(true);
       }).catch(() => { twilightFontRequested = false; });
     }
   }

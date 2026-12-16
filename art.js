@@ -13,6 +13,7 @@ window.PourArt = (() => {
   'use strict';
   const CAP = 4, TAU = Math.PI * 2;
   const FONT = '"Cormorant Garamond", Georgia, serif';
+  const TWILIGHT_FONT = '"Cozy Manrope", system-ui, sans-serif';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ---------- Color helpers ----------
@@ -124,6 +125,7 @@ window.PourArt = (() => {
       oval(c, 0, -bh * 0.975, neck + wall * 0.7, Math.max(1.4, bw * 0.05)); c.fill();
       c.fillStyle = 'rgba(0,0,0,.28)';
       oval(c, 0, -bh * 0.972, neck - wall * 0.4, Math.max(1, bw * 0.032)); c.fill();
+      if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, false);
     });
 
     // Rounds the liquid: darker at the sides, light coming through on the left.
@@ -141,6 +143,55 @@ window.PourArt = (() => {
     const front = pic((c) => {
       const bodyTop = -bh * shape.shoulder;
       c.lineJoin = c.lineCap = 'round';
+      if (look.opticalGlass) {
+        // Studio-glass treatment, drawn once into the cached front layer.
+        // Asymmetric softbox reflections, delicate Fresnel edges and a clear
+        // polished heel. Geometry and the liquid cavity are unchanged.
+        const rgb = dark ? '224,247,250' : '255,255,255';
+        const white = (a) => `rgba(${rgb},${a})`;
+        c.save(); c.clip(outer.path);
+        c.fillStyle = gradient(c, -bw/2, 0, bw/2, 0, [
+          [0, alpha(skin.edge,.39)], [.035,white(.63)], [.065,white(.13)],
+          [.12,alpha(skin.edge,.07)], [.21,white(.08)], [.36,white(0)],
+          [.72,white(0)], [.87,alpha(skin.edge,.13)], [.955,white(.42)],
+          [.985,alpha(skin.edge,.28)], [1,alpha(skin.edge,.47)]
+        ]);
+        c.fillRect(-bw/2,-bh,bw,bh);
+        // Long, curved softbox reflection, tapering towards the base.
+        c.beginPath(); c.moveTo(-bw*.41,bodyTop+bh*.03);
+        c.bezierCurveTo(-bw*.40,-bh*.52,-bw*.41,-bh*.24,-bw*.35,-bw*.14);
+        c.bezierCurveTo(-bw*.34,-bh*.38,-bw*.33,-bh*.62,-bw*.29,bodyTop+bh*.04);
+        c.quadraticCurveTo(-bw*.34,bodyTop-bh*.025,-bw*.41,bodyTop+bh*.03); c.closePath();
+        c.fillStyle = gradient(c,0,bodyTop,0,-bw*.13,[[0,white(.48)],[.36,white(.26)],[.78,white(.13)],[1,white(0)]]); c.fill();
+        // Clear optical heel and a quiet reflected light under the liquid.
+        c.fillStyle = gradient(c,0,-bw*.29,0,0,[[0,white(0)],[.54,alpha(skin.edge,.11)],[.76,white(.32)],[.9,alpha(skin.edge,.30)],[1,white(.12)]]);
+        c.fillRect(-bw/2,-bw*.29,bw,bw*.29);
+        if (look.id === 'winter') frost(c);
+        c.restore();
+        // No heavy cartoon contour: thin contrasting edges with a few
+        // concentrated glints and the darker far side of the glass.
+        c.lineWidth = Math.max(.65,bw*.016);
+        c.strokeStyle = gradient(c,-bw/2,-bh,bw/2,0,[[0,white(.82)],[.22,alpha(skin.edge,.54)],[.55,alpha(skin.edge,.24)],[.86,alpha(skin.edge,.65)],[1,white(.62)]]);
+        c.stroke(outer.path);
+        c.strokeStyle=white(.28); c.lineWidth=Math.max(.5,bw*.011);
+        c.stroke(outline(shape,bw,bh,wall*.62).path);
+        c.strokeStyle=white(.64); c.lineWidth=Math.max(.6,bw*.018);
+        c.beginPath(); c.moveTo(-bw*.40,bodyTop+bh*.022);
+        c.quadraticCurveTo(-bw*.37,bodyTop-bh*.038,-neck*1.04,-bh*(shape.collar-.012)); c.stroke();
+        c.beginPath(); c.ellipse(0,-base*.64,half*.90,ry*.64,0,.16,Math.PI-.16); c.stroke();
+        trim(c); // preserve existing theme-specific neck and foot details
+        // Thin polished glass lip with a dark elliptical aperture. Keep
+        // the mouth center and height aligned with the existing pour stream.
+        const lw=neck+wall*.65, ly=-bh*.975, lh=Math.max(1,bw*.042);
+        c.fillStyle=gradient(c,-lw,0,lw,0,[[0,alpha(skin.edge,.82)],[.20,white(.76)],[.44,alpha(skin.edge,.35)],[.82,white(.37)],[1,alpha(skin.edge,.76)]]);
+        oval(c,0,ly+lh*.6,lw,lh*1.15); c.fill();
+        c.fillStyle=gradient(c,0,ly-lh,0,ly+lh,[[0,alpha(skin.edge,.6)],[1,dark?'rgba(12,24,32,.82)':'rgba(77,109,115,.43)']]);
+        oval(c,0,ly,lw*.82,lh*.66); c.fill();
+        c.strokeStyle=white(.83); c.lineWidth=Math.max(.6,bw*.015);
+        c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.12,Math.PI*.91); c.stroke();
+        if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, true);
+        return;
+      }
       // thicker glass seen at the edges
       c.save(); c.clip(outer.path);
       c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, [[0, alpha(skin.edge, 0.34)], [0.11, alpha(skin.edge, 0)], [0.89, alpha(skin.edge, 0)], [1, alpha(skin.edge, 0.34)]]);
@@ -173,7 +224,6 @@ window.PourArt = (() => {
       c.globalAlpha = 1;
 
       trim(c);
-
       // The lip: a rolled ring around the mouth.
       const lw = neck * 2 + wall * 2.5, lh = Math.max(bh * 0.05, bw * 0.12), ly = -bh * 0.985;
       c.save();
@@ -340,7 +390,7 @@ window.PourArt = (() => {
         if (still && L.amt > 0.6) {
           const cy = (below - y) / 2 + dip * 0.62;
           if (L.hidden) {
-            c.fillStyle = skin.mark; c.font = `700 ${Math.round(clamp(unit * 0.66, 11, 30))}px ${FONT}`;
+            c.fillStyle = skin.mark; c.font = `700 ${Math.round(clamp(unit * 0.66, 11, 30))}px ${look.opticalGlass ? TWILIGHT_FONT : FONT}`;
             c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, cy + unit * 0.03);
           } else if (symbols) drawSymbol(c, L.c, hex, 0, cy, Math.min(unit * 0.27, bw * 0.17));
           else if (unit > 15) {                      // two or three tiny bubbles
@@ -526,6 +576,64 @@ window.PourArt = (() => {
     c.restore();
   }
 
+  // ---------- Optional bottle decorations ----------
+  // A single climbing vine projected around the existing bottle profile.
+  // Back and front halves are painted into their respective cached glass
+  // layers, so the vine really wraps around the glass instead of resembling
+  // a flat sticker. No changes to the liquid cavity, hit area or animation.
+  function wrappedVine(c, bw, bh, outlinePoints, dark, front) {
+    const right = outlinePoints.filter(([x]) => x >= 0);
+    function radius(y) {
+      for (let i = 1; i < right.length; i++) {
+        const [x0,y0] = right[i-1], [x1,y1] = right[i];
+        if (y <= y0 && y >= y1 && y0 !== y1) return x0 + (x1-x0)*(y-y0)/(y1-y0);
+      }
+      return bw*.28;
+    }
+    const point = t => {
+      // Two visible crossings (low on the body and near the shoulder).
+      // The long middle run is behind the liquid, keeping labels legible.
+      const y = -bh*(.065 + .86*t), angle = -Math.PI*.5 + Math.PI*3*t;
+      const r = radius(y) + bw*.015;
+      return {x:r*Math.sin(angle), y:y+bw*.036*Math.cos(angle), z:Math.cos(angle)};
+    };
+    const stem = dark ? '#638657' : '#527344';
+    const highlight = dark ? '#a3bf82' : '#a4bb79';
+    c.save(); c.lineCap='round'; c.lineJoin='round';
+    // Keep stems fine and quiet; leaves sit mainly on the outer thirds.
+    const segments=72;
+    for (let i=0;i<segments;i++) {
+      const a=point(i/segments), b=point((i+1)/segments);
+      if (((a.z+b.z)*.5 >= 0) !== front) continue;
+      c.strokeStyle = alpha(stem, front ? .98 : .68);
+      c.lineWidth = Math.max(.75,bw*.030);
+      c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke();
+      c.strokeStyle = alpha(highlight,front?.76:.38);
+      c.lineWidth = Math.max(.35,bw*.010);
+      c.beginPath(); c.moveTo(a.x-bw*.005,a.y-bw*.007); c.lineTo(b.x-bw*.005,b.y-bw*.007); c.stroke();
+    }
+    const leaves = [.055,.14,.265,.34,.43,.56,.66,.75,.88,.955];
+    leaves.forEach((t,i)=>{
+      const p=point(t);
+      if ((p.z>=0)!==front) return;
+      // No broad foliage over the center of the visible colored layers.
+      if (front && Math.abs(p.x)<bw*.20) return;
+      const len = bw*(i%3===0?.19:.15);
+      const side = p.x<0?-1:1;
+      const turn = side*(i%2===0?.80:1.45);
+      c.save(); c.translate(p.x,p.y); c.rotate(turn);
+      c.globalAlpha = front?1:.68;
+      const base = dark?'#456744':'#4f743d', tip=dark?'#9ab879':'#93b465';
+      c.fillStyle=gradient(c,-len*.3,0,len*.3,-len,[[0,base],[.52,tip],[1,base]]);
+      blade(c,len,len*.29);
+      c.strokeStyle=alpha(dark?'#c4d39b':'#cfdfad',.65);
+      c.lineWidth=Math.max(.35,len*.045);
+      c.beginPath(); c.moveTo(0,-len*.08); c.quadraticCurveTo(len*.055,-len*.48,0,-len*.87); c.stroke();
+      c.restore();
+    });
+    c.restore();
+  }
+
   // ---------- Small pieces: leaves, petals and so on (also used by effects.js) ----------
   function blade(c, len, w) {
     c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(w, -len * 0.3, w, -len * 0.75, 0, -len); c.bezierCurveTo(-w, -len * 0.75, -w, -len * 0.3, 0, 0); c.fill();
@@ -698,6 +806,20 @@ window.PourArt = (() => {
   const alphaOfCss = (css, k) => { const [r, g, b, a] = css.match(/[\d.]+/g).map(Number); return `rgba(${r},${g},${b},${a * k})`; };
 
   const SHELVES = {
+    satin({ c, W, top, lip, face, low, dark, line, spots, bw, at, far, light }) {
+      // Cached with the shelf, not painted each frame. A soft horizon and
+      // fine bevel suggest a satin ceramic plinth without adding visual noise.
+      light();
+      c.fillStyle = gradient(c, at, 0, W + 20, 0, [[0, alpha(line, 0.05)], [0.3, alpha(line, 0.45)], [0.7, alpha(line, 0.22)], [1, alpha(line, 0.05)]]);
+      c.fillRect(at, lip, far, Math.max(1, face * 0.12));
+      c.fillStyle = alpha(line, 0.30); c.fillRect(at, low - 1, far, 1);
+      for (const x of spots) {
+        c.save(); c.translate(x, lip - (lip - top) * 0.35); c.scale(1, 0.20);
+        const r = bw * 0.58, g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, dark ? 'rgba(166,225,222,.16)' : 'rgba(255,255,255,.42)');
+        g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; disc(c, 0, 0, r); c.fill(); c.restore();
+      }
+    },
     linen({ c, W, lip, face, low, top, line, dark, light, at, far, d }) {
       c.strokeStyle = alpha(line, 0.16); c.lineWidth = 0.8;
       c.beginPath(); for (let x = -2; x < W + 4; x += 3.5) { c.moveTo(x, lip); c.lineTo(x, low); } for (let y = lip + 3; y < low; y += 3.5) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();

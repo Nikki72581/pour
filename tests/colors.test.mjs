@@ -69,3 +69,20 @@ test("every color shows against its theme's empty glass, light and dark", () => 
     }));
   }
 });
+
+test('Garden Glass combines Twilight glass with the original Garden environment and palette', () => {
+  const original = T.lookById('garden'), twilight = T.lookById('twilight'), variant = T.lookById('garden-glass');
+  assert.deepEqual(variant.shape, twilight.shape);
+  assert.equal(variant.opticalGlass, true);
+  assert.equal(variant.bottleDecoration, 'vine');
+  assert.equal(twilight.bottleDecoration, undefined);
+  assert.equal(original.bottleDecoration, undefined);
+  assert.equal(variant.shelfKind, original.shelfKind);
+  assert.equal(variant.stopper, original.stopper);
+  assert.equal(variant.piece, original.piece);
+  assert.equal(T.paletteFor(T.MATCH, variant), T.paletteFor(T.MATCH, original));
+  for (const mode of ['light', 'dark']) {
+    assert.deepEqual(variant[mode].glass, twilight[mode].glass);
+    assert.deepEqual(variant[mode].shelf, original[mode].shelf);
+  }
+});

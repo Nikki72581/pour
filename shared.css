@@ -661,3 +661,169 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .look-winter { --prev-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='210'%3E%3Cdefs%3E%3Cg id='f' stroke-linecap='round'%3E%3Cpath d='M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5'/%3E%3Cpath d='M-3-7L0-4 3-7M-3 7L0 4 3 7' /%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='%238fb5c7' stroke-width='1.4' opacity='0.45'%3E%3Cuse href='%23f' transform='translate(30 34) scale(1)'/%3E%3Cuse href='%23f' transform='translate(140 26) scale(0.7)'/%3E%3Cuse href='%23f' transform='translate(96 96) scale(1.2)'/%3E%3Cuse href='%23f' transform='translate(20 150) scale(0.8)'/%3E%3Cuse href='%23f' transform='translate(170 150) scale(1)'/%3E%3Cuse href='%23f' transform='translate(70 180) scale(0.6)'/%3E%3Cuse href='%23f' transform='translate(180 86) scale(0.55)'/%3E%3Ccircle cx='60' cy='60' r='2' stroke='none' fill='%238fb5c7'/%3E%3Ccircle cx='120' cy='140' r='1.6' stroke='none' fill='%238fb5c7'/%3E%3Ccircle cx='160' cy='200' r='2' stroke='none' fill='%238fb5c7'/%3E%3Ccircle cx='10' cy='90' r='1.4' stroke='none' fill='%238fb5c7'/%3E%3Ccircle cx='110' cy='10' r='1.5' stroke='none' fill='%238fb5c7'/%3E%3Ccircle cx='196' cy='40' r='1.8' stroke='none' fill='%238fb5c7'/%3E%3C/g%3E%3C/svg%3E"); }
 .look-zen { --prev-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='none' stroke='%23b9a888' stroke-opacity='0.35' stroke-width='1'%3E%3Cpath d='M0 6C50 -2 150 14 200 6'/%3E%3Cpath d='M0 18C50 10 150 26 200 18'/%3E%3Cpath d='M0 30C50 22 150 38 200 30'/%3E%3Cpath d='M0 42C50 34 150 50 200 42'/%3E%3Cpath d='M0 54C50 46 150 62 200 54'/%3E%3Cpath d='M0 66C50 58 150 74 200 66'/%3E%3Cpath d='M0 78C50 70 150 86 200 78'/%3E%3Cpath d='M0 90C50 82 150 98 200 90'/%3E%3Cpath d='M0 102C50 94 150 110 200 102'/%3E%3Cpath d='M0 114C50 106 150 122 200 114'/%3E%3Cpath d='M0 126C50 118 150 134 200 126'/%3E%3Cpath d='M0 138C50 130 150 146 200 138'/%3E%3Cpath d='M0 150C50 142 150 158 200 150'/%3E%3Cpath d='M0 162C50 154 150 170 200 162'/%3E%3Cpath d='M0 174C50 166 150 182 200 174'/%3E%3Cpath d='M0 186C50 178 150 194 200 186'/%3E%3Cpath d='M0 198C50 190 150 206 200 198'/%3E%3C/g%3E%3C/svg%3E"); }
 @media (prefers-reduced-motion: reduce) { .look-choice { transition: none; } }
+
+/* ---------- Cozy Hill Twilight / visual pilot ---------- */
+/* Self-hosted Manrope, SIL OFL 1.1 (fonts/Manrope-OFL.txt). Relative path also
+   works in the Capacitor collection and the PWA cache. */
+@font-face {
+  font-family: "Cozy Manrope";
+  src: url("./fonts/ManropeVariable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+/* Theme-scoped: the other seven looks retain their existing styling. */
+:root[data-look='twilight'] {
+  --paper: #f1f5f2;
+  --paper-2: #e1e9e8;
+  --ink: #20343c;
+  --muted: #455e66;
+  --line: #b7c9c9;
+  --bar: #c7d6d5;
+  --frame: #f8faf7;
+  --sheen: rgba(255,255,255,.35);
+  --hover: rgba(32,68,76,.08);
+  --backdrop: radial-gradient(ellipse at 50% 25%, #a6c0c0, #4c6976 100%);
+  --veil: rgba(241,245,242,.96);
+  --btn-line: #9eb5b6;
+  --accent: #27695f;
+  --celebrate: #32766c;
+  --scene-top: #f1f5f2;
+  --scene-bottom: #e1e9e8;
+  --scene-art: radial-gradient(ellipse at 80% 10%, rgba(240,181,126,.21), transparent 48%), radial-gradient(ellipse at 15% 65%, rgba(133,194,209,.18), transparent 65%);
+  --tw-primary: #275c59;
+  --tw-on-primary: #fffdf7;
+}
+:root[data-theme='dark'][data-look='twilight'] {
+  --paper: #142c35;
+  --paper-2: #101d29;
+  --ink: #f3eee5;
+  --muted: #bdcfd0;
+  --line: #3c5963;
+  --bar: #35505a;
+  --frame: #223d49;
+  --sheen: rgba(184,221,206,.07);
+  --hover: rgba(184,221,206,.10);
+  --backdrop: radial-gradient(ellipse at 50% 32%, #223e49, #09151f 75%);
+  --veil: rgba(20,44,53,.97);
+  --btn-line: #53717a;
+  --accent: #b8ddce;
+  --celebrate: #b8ddce;
+  --scene-top: #203b49;
+  --scene-bottom: #101d29;
+  --scene-art: radial-gradient(ellipse at 80% 6%, rgba(192,136,167,.18), transparent 55%), radial-gradient(ellipse at 15% 64%, rgba(87,160,156,.12), transparent 65%);
+  --tw-primary: #b8ddce;
+  --tw-on-primary: #142c35;
+}
+.look-twilight { --prev-top: light-dark(#f1f5f2, #203b49); --prev-bottom: light-dark(#e1e9e8, #101d29); }
+:root body {
+  font-family: "Cozy Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+:root .card {
+  background: var(--scene-art), linear-gradient(160deg, var(--scene-top), var(--scene-bottom));
+}
+:root h1,
+:root .menu-title {
+  letter-spacing: -.035em; margin-right: 0; font-weight: 650;
+}
+:root .menu-title { font-size: 32px; }
+:root .sub,
+:root .menu-tag,
+:root .menu-eyebrow,
+:root .eyebrow,
+:root .hint { letter-spacing: .015em; font-weight: 500; }
+:root .menu-btn,
+:root .seg button { letter-spacing: .005em; font-weight: 550; }
+:root .menu-btn { background: var(--frame); }
+:root .menu-btn:hover { background: var(--hover); }
+:root .menu-btn.quiet { background: transparent; }
+:root .menu-btn.primary,
+:root .seg button.on,
+:root .done-card button {
+  background: var(--tw-primary); color: var(--tw-on-primary); border-color: var(--tw-primary);
+}
+:root .menu-btn.primary small { color: var(--tw-on-primary); opacity: 1; }
+:root .look-choice.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+:root .done-card { border: 1px solid var(--line); }
+:root :is(button, a, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Contemporary product typography: close-set titles, crisp controls and
+   legible numeric labels, with the existing large-text sizes preserved. */
+:root .menu-btn small,
+:root .done-card button,
+:root .setting-group,
+:root .guide-skip,
+:root .game-link b,
+:root .done-chip,
+:root .done-pips b { letter-spacing: .005em; }
+:root :is(.done-card h2, .confirm-title, .stat-grid strong) {
+  font-weight: 600; letter-spacing: -.035em;
+}
+:root :is(.setting-label, .look-label strong, .palette-name) { font-weight: 550; }
+:root .mode-picker button { padding-inline: 6px; }
+
+/* Original uppercase treatment in legacy themes; sentence case in Twilight. */
+
+:root :is([data-ui-case], .done-chip, .done-pips b, .setting-group) { text-transform: none; }
+:root :is(.menu-tag, .hint, .setting-note, .mode-description, .confirm-text, .done-text, .steps) {
+  font-weight: 400; letter-spacing: 0;
+}
+:root :is(.menu-eyebrow, .setting-group) {
+  font-weight: 650; letter-spacing: .005em; color: var(--ink);
+}
+:root .eyebrow { font-weight: 550; color: var(--muted); }
+:root .sub { font-weight: 500; letter-spacing: 0; }
+:root .menu-btn { background: transparent; font-weight: 500; letter-spacing: 0; border-radius: 12px; }
+:root .menu-btn.primary {
+  font-weight: 650; background: var(--tw-primary); color: var(--tw-on-primary);
+}
+:root .menu-btn small { font-weight: 450; letter-spacing: 0; }
+:root .seg button { font-weight: 500; letter-spacing: 0; }
+:root .seg button.on { font-weight: 650; }
+:root :is(.stat-grid strong, .done-card h2, .confirm-title) { font-weight: 650; }
+:root .stat-grid span { font-weight: 450; letter-spacing: 0; }
+:root .done-card button { font-weight: 650; border-radius: 12px; }
+
+/* Garden Glass: same botanical scenery and palette, with the optical glass UI. */
+:root[data-look='garden-glass'] {
+  /* Two quiet sprigs at the edges and a soft clearing behind the cube; the header and hints sit on plain color. */
+  --scene-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='270' viewBox='0 0 150 270'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C10-13 30-13 40 0C30 13 10 13 0 0Z'/%3E%3Cpath d='M4 0H35' fill='none' stroke='%23f4f8e8' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='0.5'%3E%3Cpath d='M40 270C44 190 70 110 106 26' fill='none' stroke='%237ea85d' stroke-width='2.2' stroke-linecap='round'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(52 232) rotate(-150) scale(1.25)'/%3E%3Cuse href='%23l' fill='%238fb26a' transform='translate(58 196) rotate(-30) scale(1.2)'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(66 160) rotate(-155) scale(1.1)'/%3E%3Cuse href='%23l' fill='%238fb26a' transform='translate(76 124) rotate(-25) scale(1.05)'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(86 90) rotate(-160) scale(0.95)'/%3E%3Cuse href='%23l' fill='%238fb26a' transform='translate(96 58) rotate(-35) scale(0.85)'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(104 30) rotate(-90) scale(0.7)'/%3E%3C/g%3E%3C/svg%3E") left -40px bottom 13% / 150px auto no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='270' viewBox='0 0 150 270'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C10-13 30-13 40 0C30 13 10 13 0 0Z'/%3E%3Cpath d='M4 0H35' fill='none' stroke='%23f4f8e8' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='0.5' transform='translate(150 0) scale(-1 1)'%3E%3Cpath d='M40 270C44 190 70 110 106 26' fill='none' stroke='%237ea85d' stroke-width='2.2' stroke-linecap='round'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(52 232) rotate(-150) scale(1.25)'/%3E%3Cuse href='%23l' fill='%238fb26a' transform='translate(58 196) rotate(-30) scale(1.2)'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(66 160) rotate(-155) scale(1.1)'/%3E%3Cuse href='%23l' fill='%238fb26a' transform='translate(76 124) rotate(-25) scale(1.05)'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(86 90) rotate(-160) scale(0.95)'/%3E%3Cuse href='%23l' fill='%238fb26a' transform='translate(96 58) rotate(-35) scale(0.85)'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(104 30) rotate(-90) scale(0.7)'/%3E%3C/g%3E%3C/svg%3E") right -40px top 21% / 150px auto no-repeat,
+    radial-gradient(ellipse 75% 40% at 50% 54%, rgba(255,255,246,.6), transparent 72%);
+  --scene-top: #f1f5e8;
+  --scene-bottom: #e1ead3;
+}
+:root[data-theme='dark'][data-look='garden-glass'] {
+  /* Two quiet sprigs at the edges and a soft clearing behind the cube; the header and hints sit on plain color. */
+  --scene-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='270' viewBox='0 0 150 270'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C10-13 30-13 40 0C30 13 10 13 0 0Z'/%3E%3Cpath d='M4 0H35' fill='none' stroke='%23a7c49a' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='0.55'%3E%3Cpath d='M40 270C44 190 70 110 106 26' fill='none' stroke='%234f7a4a' stroke-width='2.2' stroke-linecap='round'/%3E%3Cuse href='%23l' fill='%235c8a52' transform='translate(52 232) rotate(-150) scale(1.25)'/%3E%3Cuse href='%23l' fill='%234f7a4a' transform='translate(58 196) rotate(-30) scale(1.2)'/%3E%3Cuse href='%23l' fill='%235c8a52' transform='translate(66 160) rotate(-155) scale(1.1)'/%3E%3Cuse href='%23l' fill='%234f7a4a' transform='translate(76 124) rotate(-25) scale(1.05)'/%3E%3Cuse href='%23l' fill='%235c8a52' transform='translate(86 90) rotate(-160) scale(0.95)'/%3E%3Cuse href='%23l' fill='%234f7a4a' transform='translate(96 58) rotate(-35) scale(0.85)'/%3E%3Cuse href='%23l' fill='%235c8a52' transform='translate(104 30) rotate(-90) scale(0.7)'/%3E%3C/g%3E%3C/svg%3E") left -40px bottom 13% / 150px auto no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='270' viewBox='0 0 150 270'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C10-13 30-13 40 0C30 13 10 13 0 0Z'/%3E%3Cpath d='M4 0H35' fill='none' stroke='%23a7c49a' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='0.55' transform='translate(150 0) scale(-1 1)'%3E%3Cpath d='M40 270C44 190 70 110 106 26' fill='none' stroke='%234f7a4a' stroke-width='2.2' stroke-linecap='round'/%3E%3Cuse href='%23l' fill='%235c8a52' transform='translate(52 232) rotate(-150) scale(1.25)'/%3E%3Cuse href='%23l' fill='%234f7a4a' transform='translate(58 196) rotate(-30) scale(1.2)'/%3E%3Cuse href='%23l' fill='%235c8a52' transform='translate(66 160) rotate(-155) scale(1.1)'/%3E%3Cuse href='%23l' fill='%234f7a4a' transform='translate(76 124) rotate(-25) scale(1.05)'/%3E%3Cuse href='%23l' fill='%235c8a52' transform='translate(86 90) rotate(-160) scale(0.95)'/%3E%3Cuse href='%23l' fill='%234f7a4a' transform='translate(96 58) rotate(-35) scale(0.85)'/%3E%3Cuse href='%23l' fill='%235c8a52' transform='translate(104 30) rotate(-90) scale(0.7)'/%3E%3C/g%3E%3C/svg%3E") right -40px top 21% / 150px auto no-repeat,
+    radial-gradient(ellipse 75% 40% at 50% 54%, rgba(129,170,112,.10), transparent 72%);
+  --scene-top: #1f2a20;
+  --scene-bottom: #161f17;
+}
+
+.look-garden-glass { --prev-top: light-dark(#f1f5e8, #23291f); --prev-bottom: light-dark(#e1ead3, #191e16); }
+.look-garden-glass { --prev-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C10-13 30-13 40 0C30 13 10 13 0 0Z'/%3E%3Cpath d='M3 0H36M14 0l6-5M14 0l6 5M24 0l5-4M24 0l5 4' fill='none' stroke='%23f4f8e8' stroke-opacity='.45' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3C/defs%3E%3Cg fill-opacity='0.55'%3E%3Cuse href='%23l' fill='%238fb26a' transform='translate(22 36) rotate(-28) scale(1.1)'/%3E%3Cuse href='%23l' fill='%236f9a52' transform='translate(120 22) rotate(18) scale(0.9)'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(176 70) rotate(-62) scale(1.2)'/%3E%3Cuse href='%23l' fill='%237ea85d' transform='translate(70 92) rotate(40) scale(1.0)'/%3E%3Cuse href='%23l' fill='%238fb26a' transform='translate(150 140) rotate(-12) scale(1.15)'/%3E%3Cuse href='%23l' fill='%236f9a52' transform='translate(24 150) rotate(64) scale(0.95)'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(96 176) rotate(-40) scale(1.05)'/%3E%3Cuse href='%23l' fill='%237ea85d' transform='translate(186 196) rotate(24) scale(0.8)'/%3E%3Cuse href='%23l' fill='%238fb26a' transform='translate(60 30) rotate(82) scale(0.7)'/%3E%3Cuse href='%23l' fill='%236f9a52' transform='translate(124 96) rotate(-80) scale(0.75)'/%3E%3Cuse href='%23l' fill='%23a9c787' transform='translate(8 208) rotate(-8) scale(0.8)'/%3E%3C/g%3E%3C/svg%3E"); }
+:root[data-look='garden-glass'] {
+  --tw-primary: #436844;
+  --tw-on-primary: #ffffff;
+  --celebrate: #6f9a52;
+  --accent: #436844;
+}
+:root[data-theme='dark'][data-look='garden-glass'] {
+  --tw-primary: #b4d3a4;
+  --tw-on-primary: #203323;
+  --celebrate: #8fb26a;
+  --accent: #b4d3a4;
+}
+
+/* Common action colors, theme-specific scene artwork remains intact. */
+:root{--tw-primary:#285b53;--tw-on-primary:#fffdf7}
+:root[data-theme='dark']{--tw-primary:#b8ddce;--tw-on-primary:#142c35}
+:root[data-look='garden'],:root[data-look='garden-glass']{--tw-primary:#436844;--tw-on-primary:#fff}
+:root[data-theme='dark']:is([data-look='garden'],[data-look='garden-glass']){--tw-primary:#b4d3a4;--tw-on-primary:#203323}
+
+/* Match the collection's light appearance; keep settings scrolling vertical. */
+:root[data-theme='light']{--backdrop:radial-gradient(ellipse at 50% 25%,#dce8e4,#b3c9c7 90%)}
+.pane-bar{margin-inline:0}.settings-pane{overflow-x:hidden;scrollbar-color:var(--line) transparent}

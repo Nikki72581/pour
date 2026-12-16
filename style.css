@@ -102,3 +102,15 @@ body { font-variant-numeric: lining-nums; }
   min-height: 44px; padding: 0 16px; border: none; border-radius: 999px; cursor: pointer;
   background: var(--ink); color: var(--paper);
 }
+
+/* Twilight pilot: retain the original sizing, interaction and board layout. */
+:root .tool { letter-spacing: .005em; font-weight: 550; }
+:root .tool:not(:disabled) { box-shadow: 0 3px 12px rgba(0,0,0,.10); }
+:root .bar-fill { background: linear-gradient(90deg, #72b7ae, #e9b68b); }
+:root .hint,
+:root .sub,
+:root #pct { text-shadow: none; }
+
+:root .tool { font-weight: 550; letter-spacing: 0; border-radius: 12px; }
+:root #pct { color: var(--ink); font-weight: 600; }
+:root .tool:not(:disabled) { box-shadow: none; }

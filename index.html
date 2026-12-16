@@ -17,11 +17,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="shared.css?v=19" />
-  <link rel="stylesheet" href="style.css?v=19" />
-  <link rel="stylesheet" href="more-games.css?v=19" />
+  <link rel="stylesheet" href="shared.css?v=20" />
+  <link rel="stylesheet" href="style.css?v=20" />
+  <link rel="stylesheet" href="more-games.css?v=20" />
   <!-- Old address to new address, with the player's progress. Must run before anything reads the saves. -->
-  <script src="move-home.js?v=19"></script>
+  <script src="move-home.js?v=20"></script>
   <script>
     // Appearance, theme and text size, set before the first paint so nothing flashes.
     try {
@@ -106,7 +106,6 @@
         </label>
         <div class="menu-buttons">
           <button class="menu-btn primary" id="mContinue"><span id="mContinueLabel" data-ui-case>Play</span><small id="mContinueSub"></small></button>
-          <button class="menu-btn" id="mRestart" data-ui-case>Restart level</button>
           <button class="menu-btn" id="mStats" data-ui-case>My progress</button>
           <button class="menu-btn" id="mHelp" data-ui-case>How to play</button>
           <button class="menu-btn" id="mSettings" data-ui-case>Settings</button>
@@ -115,7 +114,10 @@
             <!-- Shown only when the game can be installed and isn't already -->
             <button class="menu-btn small" id="installBtn" hidden data-ui-case>Install app</button>
           </div>
-          <button class="menu-btn quiet" id="mNew" data-ui-case>New game</button>
+          <div class="menu-row menu-reset">
+            <button class="menu-btn quiet" id="mRestart" data-ui-case>Restart level</button>
+            <button class="menu-btn quiet" id="mNew" data-ui-case>New game</button>
+          </div>
         </div>
       </div>
 
@@ -249,8 +251,8 @@
         <h3 class="confirm-title" id="confirmTitle"></h3>
         <p class="confirm-text" id="confirmText"></p>
         <div class="menu-buttons">
-          <button class="menu-btn primary" id="confirmYes" data-ui-case>Yes</button>
-          <button class="menu-btn" data-back data-ui-case>Cancel</button>
+          <button class="menu-btn primary" data-back data-ui-case>Cancel</button>
+          <button class="menu-btn" id="confirmYes" data-ui-case>Yes</button>
         </div>
       </div>
     </section>
@@ -281,16 +283,16 @@
     </div>
   </div>
 
-  <script src="shared.js?v=19"></script>
-  <script src="puzzle.js?v=19"></script>
-  <script src="rewards.js?v=19"></script>
-  <script src="themes.js?v=19"></script>
-  <script src="art.js?v=19"></script>
-  <script src="effects.js?v=19"></script>
-  <script src="sound.js?v=19"></script>
-  <script src="board.js?v=19"></script>
-  <script src="game.js?v=19"></script>
-  <script src="more-games.js?v=19"></script>
-  <script src="pwa.js?v=19"></script>
+  <script src="shared.js?v=20"></script>
+  <script src="puzzle.js?v=20"></script>
+  <script src="rewards.js?v=20"></script>
+  <script src="themes.js?v=20"></script>
+  <script src="art.js?v=20"></script>
+  <script src="effects.js?v=20"></script>
+  <script src="sound.js?v=20"></script>
+  <script src="board.js?v=20"></script>
+  <script src="game.js?v=20"></script>
+  <script src="more-games.js?v=20"></script>
+  <script src="pwa.js?v=20"></script>
 </body>
 </html>

@@ -521,8 +521,10 @@
     if ($('keys').children[to]) $('keys').children[to].focus();
   });
 
+  const EXPLAIN_UNTIL = 5; // levels that say why a pour wasn't possible
   function tap(i) {
     const b = state.bottles[i];
+    let why = '';
     const no = () => { board.bump(i); SFX.bump(); buzz('blocked'); };
     if (state.sel < 0) {
       if (!b.length || isDone(b)) { no(); return; }
@@ -532,10 +534,12 @@
     } else if (canPour(state.sel, i)) {
       pour(state.sel, i);
     } else if (b.length && !isDone(b)) {
+      const from = state.bottles[state.sel], top = (x) => colorOf(x[x.length - 1]);
+      if (state.level <= EXPLAIN_UNTIL && state.mode !== 'daily') why = top(b) !== top(from) ? 'ONLY ONTO THE SAME COLOR' : 'THAT ONE IS FULL';
       state.sel = i; SFX.select(); buzz('hint'); board.stir(i, 1.1); // pick this one instead
     } else no();
     board.wake();
-    if (!state.complete && !state.hint) say(prompt());
+    if (!state.complete && !state.hint) { if (why) say(why, true); else say(prompt()); }
     describe();
     advanceGuide('tap');
   }

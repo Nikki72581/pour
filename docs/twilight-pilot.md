@@ -19,3 +19,11 @@ Manrope Variable is bundled from Google Fonts (SIL OFL 1.1). Twilight uses sente
 
 ## Garden Glass comparison
 A ninth optional theme uses Twilight's exact bottle geometry and optical glass skin with the original Garden scenery, moss shelves, daisy stoppers, leaf effects and Garden liquid palette. It shares the Manrope interface treatment. Garden and Twilight remain independently selectable; no saved preferences are migrated. Cache v14.
+
+## Garden Glass vines (v15)
+An optional `bottleDecoration: 'vine'` attaches a projected climbing stem and small leaves to the cached back and front bottle artwork. The decoration follows the existing silhouette, rotates with the bottle and stays clear of the mouth and the central symbols. Only Garden Glass opts in. No change to glass geometry, liquid paint or pouring behavior.
+
+## Cross-theme visual consistency
+- Shared: Manrope type hierarchy, controls, accessibility, interaction and layout rules; the optical-glass renderer and its lighting/quality conventions; cached rendering and unchanged liquid simulation.
+- Theme-specific: silhouette parameters where appropriate, glass tint, scene art, shelf and stopper materials, accent palette, and optional cached decorations (such as vines).
+- Validate shared changes on Twilight and Garden Glass first, then adopt across the original themes through small theme-specific reviews. Keep existing theme IDs and saves, and verify color separation, small screens, reduced motion, and offline behavior before release.

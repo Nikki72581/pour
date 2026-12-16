@@ -125,6 +125,7 @@ window.PourArt = (() => {
       oval(c, 0, -bh * 0.975, neck + wall * 0.7, Math.max(1.4, bw * 0.05)); c.fill();
       c.fillStyle = 'rgba(0,0,0,.28)';
       oval(c, 0, -bh * 0.972, neck - wall * 0.4, Math.max(1, bw * 0.032)); c.fill();
+      if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, false);
     });
 
     // Rounds the liquid: darker at the sides, light coming through on the left.
@@ -186,6 +187,7 @@ window.PourArt = (() => {
         oval(c,0,ly,lw*.82,lh*.66); c.fill();
         c.strokeStyle=white(.83); c.lineWidth=Math.max(.6,bw*.015);
         c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.12,Math.PI*.91); c.stroke();
+        if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, true);
         return;
       }
       // thicker glass seen at the edges
@@ -569,6 +571,64 @@ window.PourArt = (() => {
       case 10: lines([-1, -0.4, 1, -0.4], [-1, 0.4, 1, 0.4]); break;                          // equals
       default: [-1, 0, 1].forEach((k) => { disc(c, k * r * 0.8, 0, r * 0.26); c.fill(); });   // three dots
     }
+    c.restore();
+  }
+
+  // ---------- Optional bottle decorations ----------
+  // A single climbing vine projected around the existing bottle profile.
+  // Back and front halves are painted into their respective cached glass
+  // layers, so the vine really wraps around the glass instead of resembling
+  // a flat sticker. No changes to the liquid cavity, hit area or animation.
+  function wrappedVine(c, bw, bh, outlinePoints, dark, front) {
+    const right = outlinePoints.filter(([x]) => x >= 0);
+    function radius(y) {
+      for (let i = 1; i < right.length; i++) {
+        const [x0,y0] = right[i-1], [x1,y1] = right[i];
+        if (y <= y0 && y >= y1 && y0 !== y1) return x0 + (x1-x0)*(y-y0)/(y1-y0);
+      }
+      return bw*.28;
+    }
+    const point = t => {
+      // Two visible crossings (low on the body and near the shoulder).
+      // The long middle run is behind the liquid, keeping labels legible.
+      const y = -bh*(.065 + .86*t), angle = -Math.PI*.5 + Math.PI*3*t;
+      const r = radius(y) + bw*.015;
+      return {x:r*Math.sin(angle), y:y+bw*.036*Math.cos(angle), z:Math.cos(angle)};
+    };
+    const stem = dark ? '#638657' : '#527344';
+    const highlight = dark ? '#a3bf82' : '#a4bb79';
+    c.save(); c.lineCap='round'; c.lineJoin='round';
+    // Keep stems fine and quiet; leaves sit mainly on the outer thirds.
+    const segments=72;
+    for (let i=0;i<segments;i++) {
+      const a=point(i/segments), b=point((i+1)/segments);
+      if (((a.z+b.z)*.5 >= 0) !== front) continue;
+      c.strokeStyle = alpha(stem, front ? .98 : .68);
+      c.lineWidth = Math.max(.75,bw*.030);
+      c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke();
+      c.strokeStyle = alpha(highlight,front?.76:.38);
+      c.lineWidth = Math.max(.35,bw*.010);
+      c.beginPath(); c.moveTo(a.x-bw*.005,a.y-bw*.007); c.lineTo(b.x-bw*.005,b.y-bw*.007); c.stroke();
+    }
+    const leaves = [.055,.14,.265,.34,.43,.56,.66,.75,.88,.955];
+    leaves.forEach((t,i)=>{
+      const p=point(t);
+      if ((p.z>=0)!==front) return;
+      // No broad foliage over the center of the visible colored layers.
+      if (front && Math.abs(p.x)<bw*.20) return;
+      const len = bw*(i%3===0?.19:.15);
+      const side = p.x<0?-1:1;
+      const turn = side*(i%2===0?.80:1.45);
+      c.save(); c.translate(p.x,p.y); c.rotate(turn);
+      c.globalAlpha = front?1:.68;
+      const base = dark?'#456744':'#4f743d', tip=dark?'#9ab879':'#93b465';
+      c.fillStyle=gradient(c,-len*.3,0,len*.3,-len,[[0,base],[.52,tip],[1,base]]);
+      blade(c,len,len*.29);
+      c.strokeStyle=alpha(dark?'#c4d39b':'#cfdfad',.65);
+      c.lineWidth=Math.max(.35,len*.045);
+      c.beginPath(); c.moveTo(0,-len*.08); c.quadraticCurveTo(len*.055,-len*.48,0,-len*.87); c.stroke();
+      c.restore();
+    });
     c.restore();
   }
 

@@ -165,8 +165,8 @@
   };
   LOOKS.splice(LOOKS.indexOf(garden) + 1, 0, {
     ...garden, id: 'garden-glass', name: 'Garden Glass',
-    description: 'Twilight glass on a mossy ledge',
-    opticalGlass: true, shape: { ...twilight.shape },
+    description: 'Climbing vines and clear glass on a mossy ledge',
+    bottleDecoration: 'vine', opticalGlass: true, shape: { ...twilight.shape },
     light: opticalSkin('light'), dark: opticalSkin('dark'),
   });
 

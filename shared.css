@@ -716,75 +716,74 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   --tw-on-primary: #142c35;
 }
 .look-twilight { --prev-top: light-dark(#f1f5f2, #203b49); --prev-bottom: light-dark(#e1e9e8, #101d29); }
-:root:is([data-look='twilight'], [data-look='garden-glass']) body {
+:root body {
   font-family: "Cozy Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .card {
+:root .card {
   background: var(--scene-art), linear-gradient(160deg, var(--scene-top), var(--scene-bottom));
 }
-:root:is([data-look='twilight'], [data-look='garden-glass']) h1,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-title {
+:root h1,
+:root .menu-title {
   letter-spacing: -.035em; margin-right: 0; font-weight: 650;
 }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-title { font-size: 32px; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .sub,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-tag,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-eyebrow,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .eyebrow,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .hint { letter-spacing: .015em; font-weight: 500; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .seg button { letter-spacing: .005em; font-weight: 550; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn { background: var(--frame); }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn:hover { background: var(--hover); }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn.quiet { background: transparent; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn.primary,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .seg button.on,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .done-card button {
+:root .menu-title { font-size: 32px; }
+:root .sub,
+:root .menu-tag,
+:root .menu-eyebrow,
+:root .eyebrow,
+:root .hint { letter-spacing: .015em; font-weight: 500; }
+:root .menu-btn,
+:root .seg button { letter-spacing: .005em; font-weight: 550; }
+:root .menu-btn { background: var(--frame); }
+:root .menu-btn:hover { background: var(--hover); }
+:root .menu-btn.quiet { background: transparent; }
+:root .menu-btn.primary,
+:root .seg button.on,
+:root .done-card button {
   background: var(--tw-primary); color: var(--tw-on-primary); border-color: var(--tw-primary);
 }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn.primary small { color: var(--tw-on-primary); opacity: 1; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .look-choice.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .done-card { border: 1px solid var(--line); }
-:root:is([data-look='twilight'], [data-look='garden-glass']) :is(button, a, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root .menu-btn.primary small { color: var(--tw-on-primary); opacity: 1; }
+:root .look-choice.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+:root .done-card { border: 1px solid var(--line); }
+:root :is(button, a, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Contemporary product typography: close-set titles, crisp controls and
    legible numeric labels, with the existing large-text sizes preserved. */
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn small,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .done-card button,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .setting-group,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .guide-skip,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .game-link b,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .done-chip,
-:root:is([data-look='twilight'], [data-look='garden-glass']) .done-pips b { letter-spacing: .005em; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) :is(.done-card h2, .confirm-title, .stat-grid strong) {
+:root .menu-btn small,
+:root .done-card button,
+:root .setting-group,
+:root .guide-skip,
+:root .game-link b,
+:root .done-chip,
+:root .done-pips b { letter-spacing: .005em; }
+:root :is(.done-card h2, .confirm-title, .stat-grid strong) {
   font-weight: 600; letter-spacing: -.035em;
 }
-:root:is([data-look='twilight'], [data-look='garden-glass']) :is(.setting-label, .look-label strong, .palette-name) { font-weight: 550; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .mode-picker button { padding-inline: 6px; }
+:root :is(.setting-label, .look-label strong, .palette-name) { font-weight: 550; }
+:root .mode-picker button { padding-inline: 6px; }
 
 /* Original uppercase treatment in legacy themes; sentence case in Twilight. */
-:root:not(:is([data-look='twilight'], [data-look='garden-glass'])) [data-ui-case],
-:root:not(:is([data-look='twilight'], [data-look='garden-glass'])) :is(.done-chip, .done-pips b) { text-transform: uppercase; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) :is([data-ui-case], .done-chip, .done-pips b, .setting-group) { text-transform: none; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) :is(.menu-tag, .hint, .setting-note, .mode-description, .confirm-text, .done-text, .steps) {
+
+:root :is([data-ui-case], .done-chip, .done-pips b, .setting-group) { text-transform: none; }
+:root :is(.menu-tag, .hint, .setting-note, .mode-description, .confirm-text, .done-text, .steps) {
   font-weight: 400; letter-spacing: 0;
 }
-:root:is([data-look='twilight'], [data-look='garden-glass']) :is(.menu-eyebrow, .setting-group) {
+:root :is(.menu-eyebrow, .setting-group) {
   font-weight: 650; letter-spacing: .005em; color: var(--ink);
 }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .eyebrow { font-weight: 550; color: var(--muted); }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .sub { font-weight: 500; letter-spacing: 0; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn { background: transparent; font-weight: 500; letter-spacing: 0; border-radius: 12px; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn.primary {
+:root .eyebrow { font-weight: 550; color: var(--muted); }
+:root .sub { font-weight: 500; letter-spacing: 0; }
+:root .menu-btn { background: transparent; font-weight: 500; letter-spacing: 0; border-radius: 12px; }
+:root .menu-btn.primary {
   font-weight: 650; background: var(--tw-primary); color: var(--tw-on-primary);
 }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .menu-btn small { font-weight: 450; letter-spacing: 0; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .seg button { font-weight: 500; letter-spacing: 0; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .seg button.on { font-weight: 650; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) :is(.stat-grid strong, .done-card h2, .confirm-title) { font-weight: 650; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .stat-grid span { font-weight: 450; letter-spacing: 0; }
-:root:is([data-look='twilight'], [data-look='garden-glass']) .done-card button { font-weight: 650; border-radius: 12px; }
+:root .menu-btn small { font-weight: 450; letter-spacing: 0; }
+:root .seg button { font-weight: 500; letter-spacing: 0; }
+:root .seg button.on { font-weight: 650; }
+:root :is(.stat-grid strong, .done-card h2, .confirm-title) { font-weight: 650; }
+:root .stat-grid span { font-weight: 450; letter-spacing: 0; }
+:root .done-card button { font-weight: 650; border-radius: 12px; }
 
 /* Garden Glass: same botanical scenery and palette, with the optical glass UI. */
 :root[data-look='garden-glass'] {
@@ -818,3 +817,9 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   --celebrate: #8fb26a;
   --accent: #b4d3a4;
 }
+
+/* Common action colors, theme-specific scene artwork remains intact. */
+:root{--tw-primary:#285b53;--tw-on-primary:#fffdf7}
+:root[data-theme='dark']{--tw-primary:#b8ddce;--tw-on-primary:#142c35}
+:root[data-look='garden'],:root[data-look='garden-glass']{--tw-primary:#436844;--tw-on-primary:#fff}
+:root[data-theme='dark']:is([data-look='garden'],[data-look='garden-glass']){--tw-primary:#b4d3a4;--tw-on-primary:#203323}

@@ -170,6 +170,8 @@
     light: opticalSkin('light'), dark: opticalSkin('dark'),
   });
 
+  // The optical material is shared; neon retains its emissive renderer.
+  for (const look of LOOKS) if (!look.glow) look.opticalGlass = true;
   const lookById = (id) => LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === 'classic');
   // The palette to pour with: the player's pick, or the theme's own.
   const paletteFor = (id, look) => PALETTES.find((p) => p.id === (id === MATCH ? (look.id === 'twilight' ? 'winter' : look.id === 'garden-glass' ? 'garden' : look.id) : id)) || PALETTES[0];

@@ -27,3 +27,6 @@ An optional `bottleDecoration: 'vine'` attaches a projected climbing stem and sm
 - Shared: Manrope type hierarchy, controls, accessibility, interaction and layout rules; the optical-glass renderer and its lighting/quality conventions; cached rendering and unchanged liquid simulation.
 - Theme-specific: silhouette parameters where appropriate, glass tint, scene art, shelf and stopper materials, accent palette, and optional cached decorations (such as vines).
 - Validate shared changes on Twilight and Garden Glass first, then adopt across the original themes through small theme-specific reviews. Keep existing theme IDs and saves, and verify color separation, small screens, reduced motion, and offline behavior before release.
+
+## Collection modernization preview (v16)
+Manrope and refined controls across all looks. Shared optical glass on non-emissive themes, preserving each silhouette, skin colors, trim and scene; neon retains its existing emissive rendering. Both Garden variants remain for comparison. Original pilot branch remains intact. Review visual contrast and all theme details before merging.

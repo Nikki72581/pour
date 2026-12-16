@@ -166,6 +166,7 @@ window.PourArt = (() => {
         // Clear optical heel and a quiet reflected light under the liquid.
         c.fillStyle = gradient(c,0,-bw*.29,0,0,[[0,white(0)],[.54,alpha(skin.edge,.11)],[.76,white(.32)],[.9,alpha(skin.edge,.30)],[1,white(.12)]]);
         c.fillRect(-bw/2,-bw*.29,bw,bw*.29);
+        if (look.id === 'winter') frost(c);
         c.restore();
         // No heavy cartoon contour: thin contrasting edges with a few
         // concentrated glints and the darker far side of the glass.
@@ -178,6 +179,7 @@ window.PourArt = (() => {
         c.beginPath(); c.moveTo(-bw*.40,bodyTop+bh*.022);
         c.quadraticCurveTo(-bw*.37,bodyTop-bh*.038,-neck*1.04,-bh*(shape.collar-.012)); c.stroke();
         c.beginPath(); c.ellipse(0,-base*.64,half*.90,ry*.64,0,.16,Math.PI-.16); c.stroke();
+        trim(c); // preserve existing theme-specific neck and foot details
         // Thin polished glass lip with a dark elliptical aperture. Keep
         // the mouth center and height aligned with the existing pour stream.
         const lw=neck+wall*.65, ly=-bh*.975, lh=Math.max(1,bw*.042);

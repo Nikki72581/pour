@@ -21,7 +21,7 @@
   const HINT_REST = 3;           // seconds before you can ask again
   const { CAP, buildLevel, buildPractice, buildDaily, shortSolve } = PourPuzzle;
   const { LOOKS, PALETTES, MATCH, lookById, paletteFor } = PourThemes;
-  const { dailyDate, completedDates, dailyStats, Feedback } = CalmKit;
+  const { dailyDate, dayName, nextDailyTime, completedDates, dailyStats, Feedback } = CalmKit;
   const MODES = ['challenge', 'zen', 'daily', 'practice'];
   const TIERS = ['easy', 'medium', 'hard', 'expert', 'extreme'];
 
@@ -311,6 +311,11 @@
     const move = state.plan && state.plan[0];
     return move && canPour(move[0], move[1]) ? move : null;
   }
+  // While it rests the button says so. `disabled` would drop the keyboard focus.
+  function restHint(on) {
+    $('hintBtn').classList.toggle('cooling', on);
+    $('hintBtn').setAttribute('aria-disabled', String(on));
+  }
   function showHint() {
     if (state.complete || board.anims.length || $('hintBtn').classList.contains('cooling')) return;
     const move = nextPour();
@@ -327,8 +332,8 @@
       saveNow();
       updateHud();
     }
-    $('hintBtn').classList.add('cooling');
-    restTimer = setTimeout(() => $('hintBtn').classList.remove('cooling'), (HINT_SHOW + HINT_REST) * 1000);
+    restHint(true);
+    restTimer = setTimeout(() => restHint(false), (HINT_SHOW + HINT_REST) * 1000);
   }
   function endHint() {
     clearTimeout(hintTimer);
@@ -372,7 +377,7 @@
   // Only presentation labels; mode IDs and save data are unchanged.
   const uiCase = (s) => s.toLowerCase().replace(/(^|·\s+)([a-z])/g, (_, prefix, letter) => prefix + letter.toUpperCase()).replace(/\butc\b/gi, 'UTC');
   function levelLabel() {
-    const name = state.mode === 'daily' ? `Daily · ${state.day}` : state.mode === 'practice' ? `${cap(state.tier)} ${state.level}` : `${zen() ? 'Zen' : 'Level'} ${state.level}`;
+    const name = state.mode === 'daily' ? `Daily · ${dayName(state.day, true)}` : state.mode === 'practice' ? `${cap(state.tier)} ${state.level}` : `${zen() ? 'Zen' : 'Level'} ${state.level}`;
     return name + (state.spec.mystery !== 'none' ? ' · Mystery' : '');
   }
   const percent = () => Math.round((countDone() / state.spec.colors) * 100);
@@ -445,7 +450,7 @@
       store.set('daily.v1.completed', [...completed].sort());
       const streak = dailyStats([...completed]).current;
       eyebrow = 'DAILY · COMPLETE';
-      text = `Sorted in ${pours}. ${streak > 1 ? `That's ${streak} days in a row.` : 'A new puzzle arrives at midnight UTC.'}`;
+      text = `Sorted in ${pours}. ${streak > 1 ? `That's ${streak} days in a row.` : `The next puzzle arrives at ${nextDailyTime()}.`}`;
       label = 'BACK TO MENU';
       next = () => { loadProgress(); openMenu('title'); };
     } else {
@@ -693,7 +698,7 @@
   function refreshMain() {
     const { mode } = state, over = dailyDone(), started = inProgress();
     $('mContinueLabel').textContent = over ? 'Completed' : started || (state.level > 1 && mode !== 'daily') ? 'Continue' : 'Play';
-    $('mContinueSub').textContent = over ? 'A new puzzle at midnight UTC' : levelLabel() + (started && percent() ? ` · ${percent()}%` : '');
+    $('mContinueSub').textContent = over ? `Next puzzle at ${nextDailyTime()}` : levelLabel() + (started && percent() ? ` · ${percent()}%` : '');
     $('mContinue').disabled = $('guideStart').disabled = over;
     $('mRestart').hidden = !started;
     $('mNew').hidden = mode === 'daily' || (state.level === 1 && !started);
@@ -703,7 +708,7 @@
     $('modeDescription').textContent = {
       challenge: 'Five undos and an extra bottle per level. Finish without help to bank more.',
       zen: 'The same puzzles, with all the undos you like and two extra bottles.',
-      daily: 'One puzzle a day, the same for everyone. Try as often as you like.',
+      daily: `${dayName(state.day)} · One puzzle a day, the same for everyone. Try as often as you like. The next one arrives at ${nextDailyTime()}.`,
       practice: 'Pick a difficulty. Each one saves separately and banks its own extras.',
     }[mode];
   }
@@ -736,7 +741,7 @@
       const cell = document.createElement('span');
       cell.className = 'calendar-day' + (day.complete ? ' complete' : '') + (day.today ? ' today' : '');
       cell.textContent = day.date.slice(8);
-      cell.title = `${day.date} · ${day.complete ? 'Solved' : 'Not solved'}`;
+      cell.title = `${dayName(day.date)} · ${day.complete ? 'Solved' : 'Not solved'}`;
       cell.setAttribute('aria-label', cell.title + (day.today ? ' · Today' : ''));
       cell.setAttribute('role', 'listitem');
       return cell;

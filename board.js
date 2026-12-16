@@ -12,7 +12,7 @@ window.PourBoard = (() => {
   const { CAP } = PourPuzzle;
 
   // ---------- Tuning ----------
-  const WIDEST = 100;            // widest a bottle gets
+  const WIDEST = 124;            // widest a bottle gets
   const SLIM = 3.6, STOUT = 2.3; // tallest and shortest a bottle gets, in widths
   const REACH = 0.28, BACK = 0.32; // seconds to move over, and to return
   const BELOW = 46;              // how far the canvases reach below the board, so the last shelf's shadow can fade out
@@ -35,16 +35,23 @@ window.PourBoard = (() => {
 
     // ---------- Layout ----------
     // Tries each number of rows and keeps the one that gives the biggest bottles.
+    // The number of rows is settled once per level: it only changes when a bottle is
+    // added, the window changes size or the theme does. The walkthrough's card takes
+    // room from the board too, and the bottles shouldn't move when it closes.
+    let settled = { key: '', rows: 0 };
     function arrange(n, W, H) {
+      const key = [state.mode, state.tier, state.level, state.day, n, window.innerWidth, window.innerHeight, style.look.id].join();
       const head = style.look.tall ? 1.55 : 1.2; // room for the shelf and a stopper, in bottle widths
       let best = null;
       for (let rows = 1; rows <= 4 && rows <= n; rows++) {
+        if (key === settled.key && rows !== settled.rows) continue;
         const per = Math.ceil(n / rows), col = (W - 18) / Math.max(per, 2.9), each = H / rows;
         let bw = Math.min(col * 0.76, WIDEST), bh = Math.min(bw * SLIM, each - bw * head);
         if (bh < bw * STOUT) { bw = each / (STOUT + head); bh = bw * STOUT; }
         const size = bw ** 1.6 * bh;           // a wide bottle is easier to read and to tap than a tall one
         if (!best || size > best.size * 1.02) best = { size, rows, per, col, bw, bh, each };
       }
+      settled = { key, rows: best.rows };
       return best;
     }
 

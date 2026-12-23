@@ -801,6 +801,12 @@
   moveFocus = true;
   new ResizeObserver(() => board.layout()).observe($('stage'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => applyTheme());
+  PourArt.gardenAssetsReady.then(loaded => {
+    if (!loaded) return; // the procedural shelf works offline if decoding fails
+    pictured = '';
+    if (prefs.look.id === 'garden') board.layout();
+    refreshSettings();
+  });
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { board.wake(true); return; }

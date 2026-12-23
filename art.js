@@ -12,6 +12,15 @@
 window.PourArt = (() => {
   'use strict';
   const CAP = 4, TAU = Math.PI * 2;
+
+  // The shelf is a local transparent WebP. Keep a procedural fallback and
+  // redraw the cached shelf once the asset has loaded.
+  const gardenShelf = new Image();
+  const gardenAssetsReady = new Promise(resolve => {
+    gardenShelf.onload = () => resolve(true);
+    gardenShelf.onerror = () => resolve(false);
+    gardenShelf.src = './assets/garden/moss-shelf.webp';
+  });
   const FONT = '"Cormorant Garamond", Georgia, serif';
   const TWILIGHT_FONT = '"Cozy Manrope", system-ui, sans-serif';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -133,6 +142,8 @@ window.PourArt = (() => {
       c.save(); c.clip(inner.path);
       c.fillStyle = look.glow
         ? gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(10,0,40,.42)'], [0.16, 'rgba(10,0,40,.06)'], [0.32, 'rgba(255,255,255,.34)'], [0.5, 'rgba(255,255,255,.2)'], [0.72, 'rgba(255,255,255,.02)'], [0.9, 'rgba(10,0,40,.16)'], [1, 'rgba(10,0,40,.45)']])
+        : look.id === 'garden'
+          ? gradient(c,-bw/2,0,bw/2,0,[[0,'rgba(0,0,0,.43)'],[.08,'rgba(0,0,0,.17)'],[.20,'rgba(255,255,255,.19)'],[.36,'rgba(255,255,255,.04)'],[.68,'rgba(0,0,0,0)'],[.87,'rgba(0,0,0,.17)'],[.97,'rgba(255,255,255,.21)'],[1,'rgba(0,0,0,.38)']])
         : gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(0,0,0,.3)'], [0.1, 'rgba(0,0,0,.1)'], [0.2, 'rgba(255,255,255,.06)'], [0.29, 'rgba(255,255,255,.26)'], [0.42, 'rgba(255,255,255,.05)'], [0.66, 'rgba(0,0,0,.02)'], [0.82, 'rgba(0,0,0,.14)'], [0.92, 'rgba(255,255,255,.06)'], [1, 'rgba(0,0,0,.28)']]);
       c.fillRect(-bw / 2, -bh, bw, bh);
       c.fillStyle = gradient(c, 0, -bw * 0.5, 0, 0, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.2)']]);
@@ -173,6 +184,18 @@ window.PourArt = (() => {
         c.lineWidth = Math.max(.65,bw*.016);
         c.strokeStyle = gradient(c,-bw/2,-bh,bw/2,0,[[0,white(.82)],[.22,alpha(skin.edge,.54)],[.55,alpha(skin.edge,.24)],[.86,alpha(skin.edge,.65)],[1,white(.62)]]);
         c.stroke(outer.path);
+        if (look.id === 'garden') {
+          // Double glints on the thick rim, shoulder and polished glass heel.
+          c.save(); c.clip(outer.path);
+          c.fillStyle = gradient(c,-bw/2,0,bw/2,0,[[0,white(0)],[.065,white(.62)],[.084,white(.77)],[.105,white(0)],[.85,white(0)],[.92,white(.53)],[.945,white(.1)],[1,white(0)]]);
+          c.fillRect(-bw/2,-bh,bw,bh);
+          c.restore();
+          c.lineWidth = Math.max(.7, bw*.018);
+          c.strokeStyle = white(.75);
+          c.beginPath(); c.ellipse(0,-base*.9,half*.97,ry*.65,0,.05,Math.PI-.05); c.stroke();
+          c.strokeStyle = alpha(skin.edge,.65);
+          c.beginPath(); c.ellipse(0,-base*.38,half*.94,ry*.57,0,.1,Math.PI-.1); c.stroke();
+        }
         c.strokeStyle=white(.28); c.lineWidth=Math.max(.5,bw*.011);
         c.stroke(outline(shape,bw,bh,wall*.62).path);
         c.strokeStyle=white(.64); c.lineWidth=Math.max(.6,bw*.018);
@@ -189,6 +212,10 @@ window.PourArt = (() => {
         oval(c,0,ly,lw*.82,lh*.66); c.fill();
         c.strokeStyle=white(.83); c.lineWidth=Math.max(.6,bw*.015);
         c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.12,Math.PI*.91); c.stroke();
+        if (look.id === 'garden') {
+          c.strokeStyle = white(.94); c.lineWidth = Math.max(.65,bw*.018);
+          c.beginPath(); c.ellipse(0,ly,lw*.96,lh*.86,0,Math.PI*1.03,Math.PI*1.90); c.stroke();
+        }
         if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, true);
         return;
       }
@@ -260,11 +287,16 @@ window.PourArt = (() => {
           c.beginPath(); c.moveTo(bx, by); c.bezierCurveTo(bx + m * bw * 0.16, by - bw * 0.12, bx + m * bw * 0.2, by + bw * 0.06, bx, by); c.stroke();
           c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + m * bw * 0.06, by + bw * 0.08, bx + m * bw * 0.07, by + bw * 0.17); c.stroke();
         }
-      } else if (look.id === 'garden') {             // a tendril with two leaves
-        c.strokeStyle = dark ? '#6f9a52' : '#5f8f3f'; c.lineWidth = Math.max(1, bw * 0.034);
-        c.beginPath(); c.moveTo(-neck * 1.05, co + bh * 0.004); c.quadraticCurveTo(0, co + bw * 0.1, neck * 1.05, co - bw * 0.02); c.stroke();
-        leaf(c, neck * 0.98, co, bw * 0.24, 0.75, dark ? '#7fae5e' : '#78a94f');
-        leaf(c, neck * 0.5, co + bw * 0.055, bw * 0.19, 1.9, dark ? '#5f8a47' : '#5f9440');
+      } else if (look.id === 'garden') {
+        // A stem hugs the neck, with small glossy leaves outside the liquid.
+        c.lineCap = 'round';
+        const stemY = co + bh*.012, stemWidth = Math.max(1.1, bw*.043);
+        c.strokeStyle = dark ? '#425b1d' : '#40591f'; c.lineWidth = stemWidth;
+        c.beginPath(); c.moveTo(-neck*1.05,stemY); c.quadraticCurveTo(0,stemY+bw*.12,neck*1.08,stemY-bw*.025); c.stroke();
+        c.strokeStyle = '#a6bf58'; c.lineWidth = stemWidth*.42;
+        c.beginPath(); c.moveTo(-neck*1.05,stemY-stemWidth*.24); c.quadraticCurveTo(0,stemY+bw*.105,neck*1.08,stemY-bw*.025); c.stroke();
+        botanicalLeaf(c,neck*.97,stemY,bw*.24,.94,dark);
+        botanicalLeaf(c,neck*.65,stemY+bw*.035,bw*.22,1.78,dark);
       } else if (look.id === 'zen') {                // a porcelain collar and foot
         const fh = bw * 0.2, porcelain = gradient(c, -neck, 0, neck, 0, [[0, skin.lip[0]], [0.35, skin.lip[1]], [1, skin.lip[0]]]);
         c.fillStyle = porcelain; c.strokeStyle = alpha(skin.edge, 0.7); c.lineWidth = Math.max(0.8, wall * 0.3);
@@ -638,6 +670,19 @@ window.PourArt = (() => {
   function blade(c, len, w) {
     c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(w, -len * 0.3, w, -len * 0.75, 0, -len); c.bezierCurveTo(-w, -len * 0.75, -w, -len * 0.3, 0, 0); c.fill();
   }
+  function botanicalLeaf(c, x, y, len, turn, dark) {
+    c.save(); c.translate(x,y); c.rotate(turn);
+    c.fillStyle = gradient(c,-len*.32,0,len*.34,-len,[[0,'#304d16'],[.43,dark?'#718d28':'#89a83d'],[.52,'#bbce68'],[.59,'#5e801f'],[1,'#2c4b15']]);
+    blade(c,len,len*.35);
+    c.strokeStyle = '#bcd57a'; c.lineWidth = Math.max(.35,len*.036);
+    c.beginPath(); c.moveTo(0,-len*.06); c.quadraticCurveTo(len*.025,-len*.53,0,-len*.92); c.stroke();
+    c.strokeStyle = 'rgba(207,229,151,.55)'; c.lineWidth = Math.max(.25,len*.025);
+    for (const t of [.28,.47,.66]) {
+      c.beginPath(); c.moveTo(0,-len*t); c.lineTo(len*.18,-len*(t+.14));
+      c.moveTo(0,-len*t); c.lineTo(-len*.18,-len*(t+.13)); c.stroke();
+    }
+    c.restore();
+  }
   function leaf(c, x, y, len, turn, color) {
     c.save(); c.translate(x, y); c.rotate(turn); c.fillStyle = color; blade(c, len, len * 0.36);
     c.strokeStyle = 'rgba(255,255,240,.45)'; c.lineWidth = Math.max(0.5, len * 0.05);
@@ -784,6 +829,24 @@ window.PourArt = (() => {
     const rand = PourPuzzle.rng(seed * 977 + 5);
     const top = y - d * 0.5, lip = y + d * 0.42, face = d * 0.52, low = lip + face;
     const far = W + 40, at = -20;
+
+    if (look.id === 'garden' && gardenShelf.complete && gardenShelf.naturalWidth > 0) {
+      const inset = Math.min(7, W*.018), width = W-2*inset;
+      const h = Math.min(width*gardenShelf.naturalHeight/gardenShelf.naturalWidth*1.42, d*2.45);
+      const topY = y-h*.34, woodBottom = topY+h*.65;
+      c.save();
+      c.translate(W/2,woodBottom+d*.10);
+      c.scale(width/2,d*.60);
+      const shadow = c.createRadialGradient(0,0,0,0,0,1);
+      shadow.addColorStop(0,alphaOfCss(skin.shadow,.85));
+      shadow.addColorStop(.7,alphaOfCss(skin.shadow,.36));
+      shadow.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=shadow; c.fillRect(-1,-1,2,2);
+      c.restore(); c.save();
+      c.drawImage(gardenShelf,inset,topY,width,h);
+      c.restore();
+      return;
+    }
 
     // the shadow under it, on the wall
     if (!look.glow) {
@@ -947,5 +1010,5 @@ window.PourArt = (() => {
     });
   }
 
-  return { kit, shelf, preview, picture, put, PIECES, alpha, lighter, darker, mix };
+  return { kit, shelf, preview, picture, put, PIECES, alpha, lighter, darker, mix, gardenAssetsReady };
 })();

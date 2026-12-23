@@ -135,3 +135,38 @@ body { font-variant-numeric: lining-nums; }
 }
 /* Restart and New game share the last row, which keeps its height when they're hidden, so nothing above it moves. */
 .menu-reset { min-height: 44px; }
+
+/* Garden graphics preview: localized here so the shared stylesheet remains
+   identical to the other games. The quiet backdrop leaves the board legible. */
+:root[data-look='garden'] {
+  --paper: #e9eddb; --paper-2: #dce4cc; --ink: #243023; --muted: #52604b;
+  --line: #b4c1a6; --bar: #8f9b7f; --frame: #edf0e2;
+  --btn-line: #a4b198; --veil: rgba(233,237,219,.95);
+  --scene-top: #dce4ca; --scene-bottom: #cbd6b6;
+  --scene-art: radial-gradient(ellipse at 15% 10%,rgba(255,255,236,.52),transparent 51%),
+      radial-gradient(ellipse at 88% 91%,rgba(62,94,42,.16),transparent 47%);
+}
+:root[data-look='garden'][data-theme='dark'] {
+  --paper: #1b2c1c; --paper-2: #152418; --ink: #f1f0df; --muted: #c1c9b5;
+  --line: #4c6348; --bar: #68765e; --frame: #263d27;
+  --btn-line: #6e845e; --veil: rgba(20,36,24,.96);
+  --scene-top: #223a22; --scene-bottom: #0f2114;
+  --scene-art: radial-gradient(ellipse at 18% 12%,rgba(126,159,83,.18),transparent 49%),
+      radial-gradient(ellipse at 76% 72%,rgba(0,0,0,.19),transparent 54%);
+}
+:root[data-look='garden'] .card { isolation: isolate; overflow: hidden; }
+:root[data-look='garden'] .card::before,
+:root[data-look='garden'] .card::after {
+  content: ''; position: absolute; pointer-events: none; z-index: -1;
+  background: url('./assets/garden/sprig.webp') center / contain no-repeat;
+  width: 26%; height: 37%;
+}
+:root[data-look='garden'] .card::before {
+  top: 19%; right: -9%; transform: rotate(-13deg); opacity: .65;
+}
+:root[data-look='garden'] .card::after {
+  bottom: 13%; left: -10%; transform: scaleX(-1) rotate(-8deg); opacity: .56;
+}
+:root[data-look='garden'][data-theme='dark'] .card::before,
+:root[data-look='garden'][data-theme='dark'] .card::after { opacity: .8; }
+:root[data-look='garden'] .look-garden { --prev-art: none; --prev-top: light-dark(#dce4ca,#223a22); --prev-bottom: light-dark(#cbd6b6,#0f2114); }

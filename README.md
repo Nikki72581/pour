@@ -89,3 +89,19 @@ Run `npx serve .` (or `python3 -m http.server`) from this folder and open the ad
 
 ## Deploy to Vercel
 Run `npx vercel --prod` from this folder, or import the repo at vercel.com/new with the "Other" preset and no build command.
+
+### Garden graphics preview
+
+Garden uses two original, optimized transparent WebP assets in `assets/garden/`:
+a 1600×180 moss and walnut shelf and a 400×600 botanical sprig. Both appearances
+share these assets and use separate lighting and UI colors. The glass, liquid,
+pours, shadows and neck decoration remain dynamic canvas layers. Shelf images
+are drawn into the existing cached shelf canvas after decoding, with a
+procedural fallback. Asset paths are relative for the Capacitor build and
+included in the web service worker's offline cache.
+
+The former Garden Glass theme ID maps to Garden, so saved theme selections
+and the Garden palette continue to work. Puzzle generation, game rules and save
+formats are unchanged. Review both appearances at phone and tablet sizes,
+including in-progress pours, mystery layers, color symbols and completed bottles,
+before merging.

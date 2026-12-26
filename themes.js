@@ -155,26 +155,18 @@
     },
   ];
 
-  // A comparison look: the original Garden environment and liquids, with
-  // exactly the same bottle profile and optical glass as Twilight.
+  // One Garden theme replaces the old Garden Glass comparison. Keep the
+  // original Garden bottle profile and palette, with polished optical glass.
   const garden = LOOKS.find((l) => l.id === 'garden');
-  const twilight = LOOKS.find((l) => l.id === 'twilight');
-  const opticalSkin = (mode) => {
-    const { glass, edge, rim, spec, lip } = twilight[mode];
-    return { ...garden[mode], glass, edge, rim, spec, lip };
-  };
-  LOOKS.splice(LOOKS.indexOf(garden) + 1, 0, {
-    ...garden, id: 'garden-glass', name: 'Garden Glass',
-    description: 'Climbing vines and clear glass on a mossy ledge',
-    bottleDecoration: 'vine', opticalGlass: true, shape: { ...twilight.shape },
-    light: opticalSkin('light'), dark: opticalSkin('dark'),
-  });
+  garden.description = 'Clear glass and living moss on walnut';
+  garden.light = { ...garden.light, glass: ['rgba(241,248,222,.065)', 'rgba(178,205,157,.12)'], edge: '#62784f', rim: 'rgba(255,255,240,.92)', spec: .92, lip: ['#74835d', '#f4f8dd'] };
+  garden.dark = { ...garden.dark, glass: ['rgba(225,247,215,.06)', 'rgba(146,186,125,.10)'], edge: '#92b17b', rim: 'rgba(242,255,226,.88)', spec: .96, lip: ['#60774f', '#e8f5cc'] };
 
   // The optical material is shared; neon retains its emissive renderer.
   for (const look of LOOKS) if (!look.glow) look.opticalGlass = true;
-  const lookById = (id) => LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === 'classic');
+  const lookById = (id) => LOOKS.find((l) => l.id === (id === 'garden-glass' ? 'garden' : id)) || LOOKS.find((l) => l.id === 'classic');
   // The palette to pour with: the player's pick, or the theme's own.
-  const paletteFor = (id, look) => PALETTES.find((p) => p.id === (id === MATCH ? (look.id === 'twilight' ? 'winter' : look.id === 'garden-glass' ? 'garden' : look.id) : id)) || PALETTES[0];
+  const paletteFor = (id, look) => PALETTES.find((p) => p.id === (id === MATCH ? (look.id === 'twilight' ? 'winter' : look.id) : id)) || PALETTES[0];
 
   const api = { LOOKS, PALETTES, MATCH, lookById, paletteFor };
   root.PourThemes = api;

@@ -448,6 +448,7 @@
       for (const date of completedDates(store.get('daily.v1.completed', []))) completed.add(date);
       completed.add(state.day);
       store.set('daily.v1.completed', [...completed].sort());
+      if (window.Cozy) window.Cozy.levelDone(0, { mode: 'daily' });
       const streak = dailyStats([...completed]).current;
       eyebrow = 'DAILY · COMPLETE';
       text = `Sorted in ${pours}. ${streak > 1 ? `That's ${streak} days in a row.` : `The next puzzle arrives at ${nextDailyTime()}.`}`;
@@ -456,7 +457,7 @@
     } else {
       store.set(run() + 'level', state.level + 1);
       if (state.mode === 'challenge') store.set('best', Math.max(store.get('best', 0) || 0, state.level));
-      if (window.Cozy) window.Cozy.levelDone(state.level, { mode: state.mode });
+      if (window.Cozy) window.Cozy.levelDone(state.level, { mode: state.mode, tier: state.tier });
       eyebrow = state.mode === 'practice' ? `${state.tier.toUpperCase()} · COMPLETE` : zen() ? 'ZEN · COMPLETE' : 'LEVEL COMPLETE';
       title = `Level ${state.level}`;
       text = `Sorted in ${pours}${perfect && !isRewarded() ? ', with no help' : ''}.`;

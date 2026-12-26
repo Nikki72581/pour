@@ -86,6 +86,7 @@ window.PourBoard = (() => {
       if (moved || resized || !kit) buildKit();
       drawShelves();
       placeKeys();
+      if (moved) draw();   // resizing emptied the canvas: draw now, or the bottles would vanish for a frame
       B.wake(true);
     };
     const kitReady = () => !!style.look;

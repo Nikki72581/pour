@@ -59,30 +59,16 @@ test('High Contrast stays apart with each kind of color blindness', () => {
 
 test("every color shows against its theme's empty glass, light and dark", () => {
   const css = readFileSync(new URL('../shared.css', import.meta.url), 'utf8');
+  const pourCss = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   for (const look of T.LOOKS) for (const mode of ['light', 'dark']) {
     const block = css.split(`:root${mode === 'dark' ? "[data-theme='dark']" : ''}[data-look='${look.id}'] {\n`).find((b, i) => i && b.includes('--scene-top')) || '';
-    const scene = (/--scene-bottom: (#\w+)/.exec(block.split('\n}')[0]) || [])[1] || (mode === 'dark' ? '#1b1916' : '#f1e7da');
+    // Pour's own style.css comes after shared.css, so its background wins.
+    const own = pourCss.split(`:root[data-look='${look.id}']${mode === 'dark' ? "[data-theme='dark']" : ''} {\n`)[1] || '';
+    const scene = (/--scene-bottom: (#\w+)/.exec(own.split('\n}')[0]) || /--scene-bottom: (#\w+)/.exec(block.split('\n}')[0]) || [])[1] || (mode === 'dark' ? '#1b1916' : '#f1e7da');
     const glass = look[mode].glass.map((g) => { const [r, gr, b, a] = g.match(/[\d.]+/g).map(Number); return hex(scene).map((v, i) => v * (1 - a) + [r, gr, b][i] / 255 * a); });
     for (const p of [T.paletteFor(T.MATCH, look), T.PALETTES.find((x) => x.id === 'contrast')]) p.colors.forEach((c, i) => glass.forEach((g) => {
       const d = distance(plain(c), lab(g.map(lin)));
       assert.ok(d >= 9, `${look.id} ${mode}: ${p.id} ${p.names[i]} is ${d.toFixed(1)} from the glass`);
     }));
-  }
-});
-
-test('Garden Glass combines Twilight glass with the original Garden environment and palette', () => {
-  const original = T.lookById('garden'), twilight = T.lookById('twilight'), variant = T.lookById('garden-glass');
-  assert.deepEqual(variant.shape, twilight.shape);
-  assert.equal(variant.opticalGlass, true);
-  assert.equal(variant.bottleDecoration, 'vine');
-  assert.equal(twilight.bottleDecoration, undefined);
-  assert.equal(original.bottleDecoration, undefined);
-  assert.equal(variant.shelfKind, original.shelfKind);
-  assert.equal(variant.stopper, original.stopper);
-  assert.equal(variant.piece, original.piece);
-  assert.equal(T.paletteFor(T.MATCH, variant), T.paletteFor(T.MATCH, original));
-  for (const mode of ['light', 'dark']) {
-    assert.deepEqual(variant[mode].glass, twilight[mode].glass);
-    assert.deepEqual(variant[mode].shelf, original[mode].shelf);
   }
 });

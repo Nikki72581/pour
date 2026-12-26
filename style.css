@@ -124,6 +124,11 @@ body { font-variant-numeric: lining-nums; }
 :root :is(.sub, .menu-tag, .eyebrow, .menu-btn small, .stat-grid span) { font-size: 13px; }
 :root .eyebrow { letter-spacing: 0.04em; }
 :root[data-text='large'] .hint { font-size: 17px; letter-spacing: 0; }
+/* The message under the board always has the same height, with room for two lines (one when the phone is
+   sideways, where there's width to spare). If it grew with a longer message, the board would resize each time. */
+:root { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:root .hint { flex: none; box-sizing: border-box; height: calc(2.6em + 2px); min-height: 0; padding-block: 0; display: grid; place-items: center stretch; text-wrap: balance; }
+@media (min-width: 600px) and (max-height: 620px) { :root .hint { height: 32px; } }
 :root[data-text='large'] :is(.sub, .menu-tag, .eyebrow, .menu-btn small, .stat-grid span) { font-size: 15px; }
 @media (max-width: 350px) {
   :root .top { grid-template-columns: 80px 1fr 80px; }
@@ -140,7 +145,7 @@ body { font-variant-numeric: lining-nums; }
    identical to the other games. The quiet backdrop leaves the board legible. */
 :root[data-look='garden'] {
   --paper: #e9eddb; --paper-2: #dce4cc; --ink: #243023; --muted: #52604b;
-  --line: #b4c1a6; --bar: #8f9b7f; --frame: #edf0e2;
+  --line: #b4c1a6; --bar: #c3cfae; --frame: #edf0e2;
   --btn-line: #a4b198; --veil: rgba(233,237,219,.95);
   --scene-top: #dce4ca; --scene-bottom: #cbd6b6;
   --scene-art: radial-gradient(ellipse at 15% 10%,rgba(255,255,236,.52),transparent 51%),
@@ -148,7 +153,7 @@ body { font-variant-numeric: lining-nums; }
 }
 :root[data-look='garden'][data-theme='dark'] {
   --paper: #1b2c1c; --paper-2: #152418; --ink: #f1f0df; --muted: #c1c9b5;
-  --line: #4c6348; --bar: #68765e; --frame: #263d27;
+  --line: #4c6348; --bar: #3d5239; --frame: #263d27;
   --btn-line: #6e845e; --veil: rgba(20,36,24,.96);
   --scene-top: #223a22; --scene-bottom: #0f2114;
   --scene-art: radial-gradient(ellipse at 18% 12%,rgba(126,159,83,.18),transparent 49%),

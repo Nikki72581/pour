@@ -129,12 +129,14 @@ window.PourArt = (() => {
       c.strokeStyle = `rgba(255,255,255,${0.75 * skin.spec})`; c.lineWidth = Math.max(0.8, bw * 0.02);
       c.beginPath(); c.ellipse(0, -base - ry * 0.25, half * 0.86, ry * 0.8, 0, 0.15, Math.PI * 0.62); c.stroke();
       c.restore();
-      // the far side of the mouth
+      if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, false);
+    });
+    // The far side of the mouth. A clear bottle's is hidden once a stopper is in.
+    const backLip = pic((c) => {
       c.fillStyle = skin.lip[0];
       oval(c, 0, -bh * 0.975, neck + wall * 0.7, Math.max(1.4, bw * 0.05)); c.fill();
       c.fillStyle = 'rgba(0,0,0,.28)';
       oval(c, 0, -bh * 0.972, neck - wall * 0.4, Math.max(1, bw * 0.032)); c.fill();
-      if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, false);
     });
 
     // Rounds the liquid: darker at the sides, light coming through on the left.
@@ -181,9 +183,15 @@ window.PourArt = (() => {
         c.restore();
         // No heavy cartoon contour: thin contrasting edges with a few
         // concentrated glints and the darker far side of the glass.
+        // The neck is open at the top, so its outline isn't drawn across there.
+        const sides = (path) => {
+          const under = Math.max(-bh*.975+bw*.07, -bh*.955+bw*.011); // just below the lip
+          c.save(); c.beginPath(); c.rect(-bw,under,bw*2,bh*1.2); c.clip();
+          c.stroke(path); c.restore();
+        };
         c.lineWidth = Math.max(.65,bw*.016);
         c.strokeStyle = gradient(c,-bw/2,-bh,bw/2,0,[[0,white(.82)],[.22,alpha(skin.edge,.54)],[.55,alpha(skin.edge,.24)],[.86,alpha(skin.edge,.65)],[1,white(.62)]]);
-        c.stroke(outer.path);
+        sides(outer.path);
         if (look.id === 'garden') {
           // Double glints on the thick rim, shoulder and polished glass heel.
           c.save(); c.clip(outer.path);
@@ -197,25 +205,12 @@ window.PourArt = (() => {
           c.beginPath(); c.ellipse(0,-base*.38,half*.94,ry*.57,0,.1,Math.PI-.1); c.stroke();
         }
         c.strokeStyle=white(.28); c.lineWidth=Math.max(.5,bw*.011);
-        c.stroke(outline(shape,bw,bh,wall*.62).path);
+        sides(outline(shape,bw,bh,wall*.62).path);
         c.strokeStyle=white(.64); c.lineWidth=Math.max(.6,bw*.018);
         c.beginPath(); c.moveTo(-bw*.40,bodyTop+bh*.022);
         c.quadraticCurveTo(-bw*.37,bodyTop-bh*.038,-neck*1.04,-bh*(shape.collar-.012)); c.stroke();
         c.beginPath(); c.ellipse(0,-base*.64,half*.90,ry*.64,0,.16,Math.PI-.16); c.stroke();
         trim(c); // preserve existing theme-specific neck and foot details
-        // Thin polished glass lip with a dark elliptical aperture. Keep
-        // the mouth center and height aligned with the existing pour stream.
-        const lw=neck+wall*.65, ly=-bh*.975, lh=Math.max(1,bw*.042);
-        c.fillStyle=gradient(c,-lw,0,lw,0,[[0,alpha(skin.edge,.82)],[.20,white(.76)],[.44,alpha(skin.edge,.35)],[.82,white(.37)],[1,alpha(skin.edge,.76)]]);
-        oval(c,0,ly+lh*.6,lw,lh*1.15); c.fill();
-        c.fillStyle=gradient(c,0,ly-lh,0,ly+lh,[[0,alpha(skin.edge,.6)],[1,dark?'rgba(12,24,32,.82)':'rgba(77,109,115,.43)']]);
-        oval(c,0,ly,lw*.82,lh*.66); c.fill();
-        c.strokeStyle=white(.83); c.lineWidth=Math.max(.6,bw*.015);
-        c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.12,Math.PI*.91); c.stroke();
-        if (look.id === 'garden') {
-          c.strokeStyle = white(.94); c.lineWidth = Math.max(.65,bw*.018);
-          c.beginPath(); c.ellipse(0,ly,lw*.96,lh*.86,0,Math.PI*1.03,Math.PI*1.90); c.stroke();
-        }
         if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, true);
         return;
       }
@@ -266,6 +261,38 @@ window.PourArt = (() => {
         c.quadraticCurveTo(lw * 0.1, ly + lh * 0.45, -lw * 0.06, ly + lh * 0.4);
         c.quadraticCurveTo(-lw * 0.2, ly + lh * 0.85, -lw * 0.3, ly + lh * 0.5); c.closePath(); c.fill();
       }
+    });
+
+    // The mouth of a clear bottle, in two pictures so a stopper can sit between
+    // them: the opening with its far edge, and the near lip that crosses in front.
+    // Together they make an open mouth, level with the existing pour stream.
+    const lw = neck + wall * .65, ly = -bh * .975, lh = Math.max(1, bw * .042);
+    const lipWhite = (a) => `rgba(${dark ? '224,247,250' : '255,255,255'},${a})`;
+    const lipGlass = (c) => gradient(c,-lw,0,lw,0,[[0,alpha(skin.edge,.82)],[.20,lipWhite(.76)],[.44,alpha(skin.edge,.35)],[.82,lipWhite(.37)],[1,alpha(skin.edge,.76)]]);
+    const mouthFar = look.opticalGlass && pic((c) => {
+      c.lineCap = 'round';
+      c.fillStyle=lipGlass(c);
+      oval(c,0,ly+lh*.6,lw,lh*1.15); c.fill();
+      c.fillStyle=gradient(c,0,ly-lh,0,ly+lh,[[0,alpha(skin.edge,.6)],[1,dark?'rgba(12,24,32,.82)':'rgba(77,109,115,.43)']]);
+      oval(c,0,ly,lw*.82,lh*.66); c.fill();
+      if (look.id === 'garden') {
+        c.strokeStyle = lipWhite(.94); c.lineWidth = Math.max(.65,bw*.018);
+        c.beginPath(); c.ellipse(0,ly,lw*.96,lh*.86,0,Math.PI*1.03,Math.PI*1.90); c.stroke();
+      }
+    });
+    const mouthNear = look.opticalGlass && pic((c) => {
+      c.lineCap = 'round';
+      c.strokeStyle=lipWhite(.83); c.lineWidth=Math.max(.6,bw*.015);
+      c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.12,Math.PI*.91); c.stroke();
+    });
+    // With a stopper in, the near lip is a band of glass wrapped around the front of it.
+    const mouthClosed = look.opticalGlass && pic((c) => {
+      c.lineCap = 'round';
+      c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI,0,true);
+      c.ellipse(0,ly+lh*.6,lw,lh*1.15,0,0,Math.PI); c.closePath();
+      c.fillStyle=lipGlass(c); c.fill();
+      c.strokeStyle=lipWhite(.9); c.lineWidth=Math.max(.7,bw*.018);
+      c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.02,Math.PI*.98); c.stroke();
     });
 
     // What each theme adds to the glass around the neck and foot.
@@ -465,7 +492,9 @@ window.PourArt = (() => {
       c.translate(x, y); c.rotate(ang); c.translate(0, bh);
       if (sx !== 1 || sy !== 1) c.scale(sx, sy);
       if (look.glow && layers.length && Math.abs(ang) < 0.35) glow(c, layers);
+      const seated = look.opticalGlass && stopper >= 0.5;
       put(c, back);
+      if (!seated) put(c, backLip);
       if (layers.length) {
         c.save(); c.clip(inner.path);
         c.translate(0, -bh); c.rotate(-ang);         // level again, however the bottle is turned
@@ -483,8 +512,16 @@ window.PourArt = (() => {
         c.restore();
       }
       if (inside) inside(c);
-      if (stopper > 0) drawStopper(c, stopper);
-      put(c, front);
+      // The far edge of the mouth goes behind the stopper and the near lip in front of it.
+      if (stopper > 0) {
+        if (mouthFar && !seated) put(c, mouthFar);
+        drawStopper(c, stopper);
+        put(c, front);
+        if (mouthFar) put(c, mouthClosed);
+      } else {
+        put(c, front);
+        if (mouthFar) { put(c, mouthFar); put(c, mouthNear); }
+      }
       if (glint > 0) {                               // a sheen sweeps across a bottle that's just been closed
         c.save(); c.clip(outer.path);
         const gx = bw * (1.5 - 3 * glint);
@@ -739,7 +776,7 @@ window.PourArt = (() => {
     cork(c, n, skin, dark) {
       const h = n * 1.5, a = dark ? '#c39a6c' : '#d8ae7e', b = dark ? '#7a5433' : '#a1754a';
       c.fillStyle = gradient(c, -n, 0, n, 0, [[0, b], [0.3, lighter(a, 0.12)], [0.6, a], [1, b]]);
-      c.beginPath(); c.moveTo(-n * 1.06, -h * 0.72); c.lineTo(n * 1.06, -h * 0.72); c.lineTo(n * 0.92, h * 0.45); c.lineTo(-n * 0.92, h * 0.45); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-n * 1.06, -h * 0.72); c.lineTo(n * 1.06, -h * 0.72); c.lineTo(n * 0.92, h * 0.42); c.ellipse(0, h * 0.42, n * 0.92, n * 0.13, 0, 0, Math.PI); c.closePath(); c.fill();
       c.fillStyle = lighter(a, 0.22); oval(c, 0, -h * 0.72, n * 1.06, n * 0.26); c.fill();
       c.strokeStyle = alpha(b, 0.7); c.lineWidth = Math.max(0.6, n * 0.05); c.stroke();
       c.fillStyle = alpha(b, 0.6);

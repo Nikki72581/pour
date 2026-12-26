@@ -175,3 +175,6 @@ body { font-variant-numeric: lining-nums; }
 :root[data-look='garden'][data-theme='dark'] .card::before,
 :root[data-look='garden'][data-theme='dark'] .card::after { opacity: .8; }
 :root[data-look='garden'] .look-garden { --prev-art: none; --prev-top: light-dark(#dce4ca,#223a22); --prev-bottom: light-dark(#cbd6b6,#0f2114); }
+/* The empty progress bar is pale here, so a resting tool's count gets its own circle. */
+:root[data-look='garden'] .tool:disabled .count { background: #a9b993; }
+:root[data-look='garden'][data-theme='dark'] .tool:disabled .count { background: #5b7053; }

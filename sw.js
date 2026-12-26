@@ -10,13 +10,13 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v26';
+const VERSION = 'v27';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/move-home.js?v=26', '/shared.css?v=26', '/style.css?v=26',
-  '/shared.js?v=26', '/puzzle.js?v=26', '/rewards.js?v=26', '/themes.js?v=26', '/art.js?v=26', '/effects.js?v=26',
-  '/sound.js?v=26', '/board.js?v=26', '/game.js?v=26', '/more-games.js?v=26', '/more-games.css?v=26', '/pwa.js?v=26',
-  '/assets/garden/moss-shelf.webp', '/assets/garden/sprig.webp', '/assets/garden/daisy-cork.webp',
+  '/', '/index.html', '/move-home.js?v=27', '/shared.css?v=27', '/style.css?v=27',
+  '/shared.js?v=27', '/puzzle.js?v=27', '/rewards.js?v=27', '/themes.js?v=27', '/art.js?v=27', '/effects.js?v=27',
+  '/sound.js?v=27', '/board.js?v=27', '/game.js?v=27', '/more-games.js?v=27', '/more-games.css?v=27', '/pwa.js?v=27',
+  '/assets/garden/moss-shelf.webp', '/assets/garden/sprig.webp', '/assets/garden/daisy-cork.webp', '/assets/garden/neck-vine.webp',
   '/manifest.webmanifest', '/favicon.svg', '/fonts/ManropeVariable.ttf',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/icon.svg',
   '/icons/games/untangle.svg', '/icons/games/sandfall.svg', '/icons/games/kindred.svg', '/icons/games/spheresweeper.svg',

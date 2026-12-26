@@ -13,15 +13,16 @@ window.PourArt = (() => {
   'use strict';
   const CAP = 4, TAU = Math.PI * 2;
 
-  // The shelf and the daisy cork are local transparent WebPs. Each has a drawn
+  // The shelf, the daisy cork and the vine on the neck are local transparent WebPs. Each has a drawn
   // fallback, and the board is laid out again once they have loaded.
-  const gardenShelf = new Image(), gardenCork = new Image();
+  const gardenShelf = new Image(), gardenCork = new Image(), gardenVine = new Image();
   const loaded = (img, src) => new Promise((resolve) => {
     img.onload = () => resolve(true); img.onerror = () => resolve(false); img.src = src;
   });
   const gardenAssetsReady = Promise.all([
     loaded(gardenShelf, './assets/garden/moss-shelf.webp'),
     loaded(gardenCork, './assets/garden/daisy-cork.webp'),
+    loaded(gardenVine, './assets/garden/neck-vine.webp'),
   ]).then((ok) => ok.some(Boolean));
   const FONT = '"Cormorant Garamond", Georgia, serif';
   const TWILIGHT_FONT = '"Cozy Manrope", system-ui, sans-serif';
@@ -187,7 +188,7 @@ window.PourArt = (() => {
         // concentrated glints and the darker far side of the glass.
         // The neck is open at the top, so its outline isn't drawn across there.
         const sides = (path) => {
-          const under = Math.max(-bh*.975+bw*.07, -bh*.955+bw*.011); // just below the lip
+          const under = Math.max(-bh*.975+bw*.12, -bh*.955+bw*.011); // just below the lip
           c.save(); c.beginPath(); c.rect(-bw,under,bw*2,bh*1.2); c.clip();
           c.stroke(path); c.restore();
         };
@@ -265,36 +266,53 @@ window.PourArt = (() => {
       }
     });
 
-    // The mouth of a clear bottle, in two pictures so a stopper can sit between
-    // them: the opening with its far edge, and the near lip that crosses in front.
-    // Together they make an open mouth, level with the existing pour stream.
-    const lw = neck + wall * .65, ly = -bh * .975, lh = Math.max(1, bw * .042);
+    // The mouth of a clear bottle: a thick, rounded ring of glass, in two pictures
+    // so a stopper can sit between them. `mouthFar` is the opening and the far half
+    // of the ring, `mouthNear` the half that crosses in front. The top edge stays
+    // level with the existing pour stream.
+    const lw = neck + wall * .85, ly = -bh * .975, lh = Math.max(1, bw * .046), lt = Math.max(2, bw * .078);
     const lipWhite = (a) => `rgba(${dark ? '224,247,250' : '255,255,255'},${a})`;
-    const lipGlass = (c) => gradient(c,-lw,0,lw,0,[[0,alpha(skin.edge,.82)],[.20,lipWhite(.76)],[.44,alpha(skin.edge,.35)],[.82,lipWhite(.37)],[1,alpha(skin.edge,.76)]]);
+    const lipDark = (a) => alpha(darker(skin.edge, dark ? .1 : .34), a);
+    const arc = (c, y, k, from, to, width, style) => {
+      c.strokeStyle = style; c.lineWidth = Math.max(.5, width);
+      c.beginPath(); c.ellipse(0, y, lw * k, lh * k, 0, Math.PI * from, Math.PI * to); c.stroke();
+    };
     const mouthFar = look.opticalGlass && pic((c) => {
       c.lineCap = 'round';
-      c.fillStyle=lipGlass(c);
-      oval(c,0,ly+lh*.6,lw,lh*1.15); c.fill();
-      c.fillStyle=gradient(c,0,ly-lh,0,ly+lh,[[0,alpha(skin.edge,.6)],[1,dark?'rgba(12,24,32,.82)':'rgba(77,109,115,.43)']]);
-      oval(c,0,ly,lw*.82,lh*.66); c.fill();
-      if (look.id === 'garden') {
-        c.strokeStyle = lipWhite(.94); c.lineWidth = Math.max(.65,bw*.018);
-        c.beginPath(); c.ellipse(0,ly,lw*.96,lh*.86,0,Math.PI*1.03,Math.PI*1.90); c.stroke();
-      }
+      c.fillStyle = gradient(c, -lw, 0, lw, 0, [[0, lipDark(.5)], [.14, lipWhite(.7)], [.3, alpha(skin.edge, .3)], [.7, alpha(skin.edge, .22)], [.88, lipWhite(.62)], [1, lipDark(.5)]]);
+      oval(c, 0, ly, lw, lh); c.fill();
+      // looking down into the neck
+      c.fillStyle = gradient(c, 0, ly - lh, 0, ly + lh, [[0, lipDark(dark ? .7 : .62)], [1, dark ? 'rgba(12,24,32,.6)' : alpha(skin.edge, .3)]]);
+      oval(c, 0, ly + lh * .06, lw * .84, lh * .66); c.fill();
+      arc(c, ly, 1, 1.02, 1.98, bw * .012, lipDark(.6));
+      arc(c, ly + lh * .1, .93, 1.08, 1.9, bw * .016, lipWhite(.85));
     });
     const mouthNear = look.opticalGlass && pic((c) => {
+      const low = ly + lt;
       c.lineCap = 'round';
-      c.strokeStyle=lipWhite(.83); c.lineWidth=Math.max(.6,bw*.015);
-      c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.12,Math.PI*.91); c.stroke();
-    });
-    // With a stopper in, the near lip is a band of glass wrapped around the front of it.
-    const mouthClosed = look.opticalGlass && pic((c) => {
-      c.lineCap = 'round';
-      c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI,0,true);
-      c.ellipse(0,ly+lh*.6,lw,lh*1.15,0,0,Math.PI); c.closePath();
-      c.fillStyle=lipGlass(c); c.fill();
-      c.strokeStyle=lipWhite(.9); c.lineWidth=Math.max(.7,bw*.018);
-      c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.02,Math.PI*.98); c.stroke();
+      // the ring's front face, bulging a little at both ends
+      const face = new Path2D();
+      const turn = Math.PI * .09, ex = lw * Math.cos(turn), ey = ly + lh * Math.sin(turn); // where the top edge rounds off
+      face.moveTo(-ex, ey);
+      face.quadraticCurveTo(-lw - lt * .02, ly - lt * .06, -lw - lt * .09, ly + lt * .3);
+      face.bezierCurveTo(-lw - lt * .16, ly + lt * .55, -lw - lt * .12, low - lt * .1, -lw * .965, low);
+      face.ellipse(0, low, lw * .965, lh * 1.05, 0, Math.PI, 0, true);
+      face.bezierCurveTo(lw + lt * .12, low - lt * .1, lw + lt * .16, ly + lt * .55, lw + lt * .09, ly + lt * .3);
+      face.quadraticCurveTo(lw + lt * .02, ly - lt * .06, ex, ey);
+      face.ellipse(0, ly, lw, lh, 0, turn, Math.PI - turn); face.closePath();
+      c.fillStyle = gradient(c, -lw, 0, lw, 0, [[0, lipDark(.52)], [.05, lipWhite(.5)], [.13, lipWhite(.62)], [.24, alpha(skin.edge, .2)], [.5, lipWhite(.16)], [.76, alpha(skin.edge, .2)], [.89, lipWhite(.5)], [.96, lipWhite(.25)], [1, lipDark(.55)]]);
+      c.fill(face);
+      c.save(); c.clip(face);
+      // the curve of the glass: shade under the top edge, light bouncing back up below
+      arc(c, ly + lt * .34, 1, 0, 1, lt * .22, lipDark(.17));
+      arc(c, ly + lt * .66, 1, .04, .96, lt * .3, lipWhite(.26));
+      arc(c, ly + lt * .93, .98, .02, .98, lt * .2, lipDark(.3));
+      c.restore();
+      c.strokeStyle = lipDark(dark ? .55 : .5); c.lineWidth = Math.max(.5, bw * .011); c.stroke(face);
+      // a bright top edge, with the window's glint on the left and a smaller one on the right
+      arc(c, ly + bw * .006, .985, .09, .91, bw * .018, lipWhite(.82));
+      arc(c, ly + lt * .42, .97, .66, .86, bw * .024, lipWhite(.92));
+      arc(c, ly + lt * .5, .97, .13, .22, bw * .018, lipWhite(.75));
     });
 
     // What each theme adds to the glass around the neck and foot.
@@ -316,6 +334,11 @@ window.PourArt = (() => {
           c.beginPath(); c.moveTo(bx, by); c.bezierCurveTo(bx + m * bw * 0.16, by - bw * 0.12, bx + m * bw * 0.2, by + bw * 0.06, bx, by); c.stroke();
           c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + m * bw * 0.06, by + bw * 0.08, bx + m * bw * 0.07, by + bw * 0.17); c.stroke();
         }
+      } else if (look.id === 'garden' && gardenVine.complete && gardenVine.naturalWidth > 0) {
+        // Rendered 3.6 neck radii wide, with the middle of the ring at its centre.
+        const w = neck * 3.6, h = w * gardenVine.naturalHeight / gardenVine.naturalWidth;
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(gardenVine, -w / 2, co - bw * .005 - h / 2, w, h);
       } else if (look.id === 'garden') {
         // A stem hugs the neck, with small glossy leaves outside the liquid.
         c.lineCap = 'round';
@@ -519,7 +542,7 @@ window.PourArt = (() => {
         if (mouthFar && !seated) put(c, mouthFar);
         drawStopper(c, stopper);
         put(c, front);
-        if (mouthFar) put(c, mouthClosed);
+        if (mouthFar) put(c, mouthNear);
       } else {
         put(c, front);
         if (mouthFar) { put(c, mouthFar); put(c, mouthNear); }

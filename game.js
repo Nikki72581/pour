@@ -132,8 +132,9 @@
   // ---------- Levels ----------
   // Inside the Cozy Hill app (window.Cozy), a level past the free ones opens the
   // app's paywall as play is about to start: when the menu closes or the next
-  // level loads. On the web there is no window.Cozy, and every level plays.
-  const cozyGate = () => !window.Cozy || window.Cozy.gate(state.level, state.mode, state.tier);
+  // level loads. On the web, web-limit.js points
+  // to the app instead.
+  const cozyGate = () => { const limit = window.Cozy || window.CozyWeb; return !limit || limit.gate(state.level, state.mode, state.tier); };
 
   function loadLevel(level, resume) {
     hideGuide();

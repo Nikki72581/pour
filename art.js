@@ -12,6 +12,17 @@
 window.PourArt = (() => {
   'use strict';
   const CAP = 4, TAU = Math.PI * 2;
+
+  // The shelf and the daisy cork are local transparent WebPs. Each has a drawn
+  // fallback, and the board is laid out again once they have loaded.
+  const gardenShelf = new Image(), gardenCork = new Image();
+  const loaded = (img, src) => new Promise((resolve) => {
+    img.onload = () => resolve(true); img.onerror = () => resolve(false); img.src = src;
+  });
+  const gardenAssetsReady = Promise.all([
+    loaded(gardenShelf, './assets/garden/moss-shelf.webp'),
+    loaded(gardenCork, './assets/garden/daisy-cork.webp'),
+  ]).then((ok) => ok.some(Boolean));
   const FONT = '"Cormorant Garamond", Georgia, serif';
   const TWILIGHT_FONT = '"Cozy Manrope", system-ui, sans-serif';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -120,12 +131,14 @@ window.PourArt = (() => {
       c.strokeStyle = `rgba(255,255,255,${0.75 * skin.spec})`; c.lineWidth = Math.max(0.8, bw * 0.02);
       c.beginPath(); c.ellipse(0, -base - ry * 0.25, half * 0.86, ry * 0.8, 0, 0.15, Math.PI * 0.62); c.stroke();
       c.restore();
-      // the far side of the mouth
+      if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, false);
+    });
+    // The far side of the mouth. A clear bottle's is hidden once a stopper is in.
+    const backLip = pic((c) => {
       c.fillStyle = skin.lip[0];
       oval(c, 0, -bh * 0.975, neck + wall * 0.7, Math.max(1.4, bw * 0.05)); c.fill();
       c.fillStyle = 'rgba(0,0,0,.28)';
       oval(c, 0, -bh * 0.972, neck - wall * 0.4, Math.max(1, bw * 0.032)); c.fill();
-      if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, false);
     });
 
     // Rounds the liquid: darker at the sides, light coming through on the left.
@@ -133,6 +146,8 @@ window.PourArt = (() => {
       c.save(); c.clip(inner.path);
       c.fillStyle = look.glow
         ? gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(10,0,40,.42)'], [0.16, 'rgba(10,0,40,.06)'], [0.32, 'rgba(255,255,255,.34)'], [0.5, 'rgba(255,255,255,.2)'], [0.72, 'rgba(255,255,255,.02)'], [0.9, 'rgba(10,0,40,.16)'], [1, 'rgba(10,0,40,.45)']])
+        : look.id === 'garden'
+          ? gradient(c,-bw/2,0,bw/2,0,[[0,'rgba(0,0,0,.43)'],[.08,'rgba(0,0,0,.17)'],[.20,'rgba(255,255,255,.19)'],[.36,'rgba(255,255,255,.04)'],[.68,'rgba(0,0,0,0)'],[.87,'rgba(0,0,0,.17)'],[.97,'rgba(255,255,255,.21)'],[1,'rgba(0,0,0,.38)']])
         : gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(0,0,0,.3)'], [0.1, 'rgba(0,0,0,.1)'], [0.2, 'rgba(255,255,255,.06)'], [0.29, 'rgba(255,255,255,.26)'], [0.42, 'rgba(255,255,255,.05)'], [0.66, 'rgba(0,0,0,.02)'], [0.82, 'rgba(0,0,0,.14)'], [0.92, 'rgba(255,255,255,.06)'], [1, 'rgba(0,0,0,.28)']]);
       c.fillRect(-bw / 2, -bh, bw, bh);
       c.fillStyle = gradient(c, 0, -bw * 0.5, 0, 0, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.2)']]);
@@ -170,25 +185,34 @@ window.PourArt = (() => {
         c.restore();
         // No heavy cartoon contour: thin contrasting edges with a few
         // concentrated glints and the darker far side of the glass.
+        // The neck is open at the top, so its outline isn't drawn across there.
+        const sides = (path) => {
+          const under = Math.max(-bh*.975+bw*.07, -bh*.955+bw*.011); // just below the lip
+          c.save(); c.beginPath(); c.rect(-bw,under,bw*2,bh*1.2); c.clip();
+          c.stroke(path); c.restore();
+        };
         c.lineWidth = Math.max(.65,bw*.016);
         c.strokeStyle = gradient(c,-bw/2,-bh,bw/2,0,[[0,white(.82)],[.22,alpha(skin.edge,.54)],[.55,alpha(skin.edge,.24)],[.86,alpha(skin.edge,.65)],[1,white(.62)]]);
-        c.stroke(outer.path);
+        sides(outer.path);
+        if (look.id === 'garden') {
+          // Double glints on the thick rim, shoulder and polished glass heel.
+          c.save(); c.clip(outer.path);
+          c.fillStyle = gradient(c,-bw/2,0,bw/2,0,[[0,white(0)],[.065,white(.62)],[.084,white(.77)],[.105,white(0)],[.85,white(0)],[.92,white(.53)],[.945,white(.1)],[1,white(0)]]);
+          c.fillRect(-bw/2,-bh,bw,bh);
+          c.restore();
+          c.lineWidth = Math.max(.7, bw*.018);
+          c.strokeStyle = white(.75);
+          c.beginPath(); c.ellipse(0,-base*.9,half*.97,ry*.65,0,.05,Math.PI-.05); c.stroke();
+          c.strokeStyle = alpha(skin.edge,.65);
+          c.beginPath(); c.ellipse(0,-base*.38,half*.94,ry*.57,0,.1,Math.PI-.1); c.stroke();
+        }
         c.strokeStyle=white(.28); c.lineWidth=Math.max(.5,bw*.011);
-        c.stroke(outline(shape,bw,bh,wall*.62).path);
+        sides(outline(shape,bw,bh,wall*.62).path);
         c.strokeStyle=white(.64); c.lineWidth=Math.max(.6,bw*.018);
         c.beginPath(); c.moveTo(-bw*.40,bodyTop+bh*.022);
         c.quadraticCurveTo(-bw*.37,bodyTop-bh*.038,-neck*1.04,-bh*(shape.collar-.012)); c.stroke();
         c.beginPath(); c.ellipse(0,-base*.64,half*.90,ry*.64,0,.16,Math.PI-.16); c.stroke();
         trim(c); // preserve existing theme-specific neck and foot details
-        // Thin polished glass lip with a dark elliptical aperture. Keep
-        // the mouth center and height aligned with the existing pour stream.
-        const lw=neck+wall*.65, ly=-bh*.975, lh=Math.max(1,bw*.042);
-        c.fillStyle=gradient(c,-lw,0,lw,0,[[0,alpha(skin.edge,.82)],[.20,white(.76)],[.44,alpha(skin.edge,.35)],[.82,white(.37)],[1,alpha(skin.edge,.76)]]);
-        oval(c,0,ly+lh*.6,lw,lh*1.15); c.fill();
-        c.fillStyle=gradient(c,0,ly-lh,0,ly+lh,[[0,alpha(skin.edge,.6)],[1,dark?'rgba(12,24,32,.82)':'rgba(77,109,115,.43)']]);
-        oval(c,0,ly,lw*.82,lh*.66); c.fill();
-        c.strokeStyle=white(.83); c.lineWidth=Math.max(.6,bw*.015);
-        c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.12,Math.PI*.91); c.stroke();
         if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, true);
         return;
       }
@@ -241,6 +265,38 @@ window.PourArt = (() => {
       }
     });
 
+    // The mouth of a clear bottle, in two pictures so a stopper can sit between
+    // them: the opening with its far edge, and the near lip that crosses in front.
+    // Together they make an open mouth, level with the existing pour stream.
+    const lw = neck + wall * .65, ly = -bh * .975, lh = Math.max(1, bw * .042);
+    const lipWhite = (a) => `rgba(${dark ? '224,247,250' : '255,255,255'},${a})`;
+    const lipGlass = (c) => gradient(c,-lw,0,lw,0,[[0,alpha(skin.edge,.82)],[.20,lipWhite(.76)],[.44,alpha(skin.edge,.35)],[.82,lipWhite(.37)],[1,alpha(skin.edge,.76)]]);
+    const mouthFar = look.opticalGlass && pic((c) => {
+      c.lineCap = 'round';
+      c.fillStyle=lipGlass(c);
+      oval(c,0,ly+lh*.6,lw,lh*1.15); c.fill();
+      c.fillStyle=gradient(c,0,ly-lh,0,ly+lh,[[0,alpha(skin.edge,.6)],[1,dark?'rgba(12,24,32,.82)':'rgba(77,109,115,.43)']]);
+      oval(c,0,ly,lw*.82,lh*.66); c.fill();
+      if (look.id === 'garden') {
+        c.strokeStyle = lipWhite(.94); c.lineWidth = Math.max(.65,bw*.018);
+        c.beginPath(); c.ellipse(0,ly,lw*.96,lh*.86,0,Math.PI*1.03,Math.PI*1.90); c.stroke();
+      }
+    });
+    const mouthNear = look.opticalGlass && pic((c) => {
+      c.lineCap = 'round';
+      c.strokeStyle=lipWhite(.83); c.lineWidth=Math.max(.6,bw*.015);
+      c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.12,Math.PI*.91); c.stroke();
+    });
+    // With a stopper in, the near lip is a band of glass wrapped around the front of it.
+    const mouthClosed = look.opticalGlass && pic((c) => {
+      c.lineCap = 'round';
+      c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI,0,true);
+      c.ellipse(0,ly+lh*.6,lw,lh*1.15,0,0,Math.PI); c.closePath();
+      c.fillStyle=lipGlass(c); c.fill();
+      c.strokeStyle=lipWhite(.9); c.lineWidth=Math.max(.7,bw*.018);
+      c.beginPath(); c.ellipse(0,ly,lw,lh,0,Math.PI*.02,Math.PI*.98); c.stroke();
+    });
+
     // What each theme adds to the glass around the neck and foot.
     function trim(c) {
       const co = -bh * shape.collar;
@@ -260,11 +316,16 @@ window.PourArt = (() => {
           c.beginPath(); c.moveTo(bx, by); c.bezierCurveTo(bx + m * bw * 0.16, by - bw * 0.12, bx + m * bw * 0.2, by + bw * 0.06, bx, by); c.stroke();
           c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + m * bw * 0.06, by + bw * 0.08, bx + m * bw * 0.07, by + bw * 0.17); c.stroke();
         }
-      } else if (look.id === 'garden') {             // a tendril with two leaves
-        c.strokeStyle = dark ? '#6f9a52' : '#5f8f3f'; c.lineWidth = Math.max(1, bw * 0.034);
-        c.beginPath(); c.moveTo(-neck * 1.05, co + bh * 0.004); c.quadraticCurveTo(0, co + bw * 0.1, neck * 1.05, co - bw * 0.02); c.stroke();
-        leaf(c, neck * 0.98, co, bw * 0.24, 0.75, dark ? '#7fae5e' : '#78a94f');
-        leaf(c, neck * 0.5, co + bw * 0.055, bw * 0.19, 1.9, dark ? '#5f8a47' : '#5f9440');
+      } else if (look.id === 'garden') {
+        // A stem hugs the neck, with small glossy leaves outside the liquid.
+        c.lineCap = 'round';
+        const stemY = co + bh*.012, stemWidth = Math.max(1.1, bw*.043);
+        c.strokeStyle = dark ? '#425b1d' : '#40591f'; c.lineWidth = stemWidth;
+        c.beginPath(); c.moveTo(-neck*1.05,stemY); c.quadraticCurveTo(0,stemY+bw*.12,neck*1.08,stemY-bw*.025); c.stroke();
+        c.strokeStyle = '#a6bf58'; c.lineWidth = stemWidth*.42;
+        c.beginPath(); c.moveTo(-neck*1.05,stemY-stemWidth*.24); c.quadraticCurveTo(0,stemY+bw*.105,neck*1.08,stemY-bw*.025); c.stroke();
+        botanicalLeaf(c,neck*.97,stemY,bw*.24,.94,dark);
+        botanicalLeaf(c,neck*.65,stemY+bw*.035,bw*.22,1.78,dark);
       } else if (look.id === 'zen') {                // a porcelain collar and foot
         const fh = bw * 0.2, porcelain = gradient(c, -neck, 0, neck, 0, [[0, skin.lip[0]], [0.35, skin.lip[1]], [1, skin.lip[0]]]);
         c.fillStyle = porcelain; c.strokeStyle = alpha(skin.edge, 0.7); c.lineWidth = Math.max(0.8, wall * 0.3);
@@ -433,7 +494,9 @@ window.PourArt = (() => {
       c.translate(x, y); c.rotate(ang); c.translate(0, bh);
       if (sx !== 1 || sy !== 1) c.scale(sx, sy);
       if (look.glow && layers.length && Math.abs(ang) < 0.35) glow(c, layers);
+      const seated = look.opticalGlass && stopper >= 0.5;
       put(c, back);
+      if (!seated) put(c, backLip);
       if (layers.length) {
         c.save(); c.clip(inner.path);
         c.translate(0, -bh); c.rotate(-ang);         // level again, however the bottle is turned
@@ -451,8 +514,16 @@ window.PourArt = (() => {
         c.restore();
       }
       if (inside) inside(c);
-      if (stopper > 0) drawStopper(c, stopper);
-      put(c, front);
+      // The far edge of the mouth goes behind the stopper and the near lip in front of it.
+      if (stopper > 0) {
+        if (mouthFar && !seated) put(c, mouthFar);
+        drawStopper(c, stopper);
+        put(c, front);
+        if (mouthFar) put(c, mouthClosed);
+      } else {
+        put(c, front);
+        if (mouthFar) { put(c, mouthFar); put(c, mouthNear); }
+      }
       if (glint > 0) {                               // a sheen sweeps across a bottle that's just been closed
         c.save(); c.clip(outer.path);
         const gx = bw * (1.5 - 3 * glint);
@@ -638,6 +709,19 @@ window.PourArt = (() => {
   function blade(c, len, w) {
     c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(w, -len * 0.3, w, -len * 0.75, 0, -len); c.bezierCurveTo(-w, -len * 0.75, -w, -len * 0.3, 0, 0); c.fill();
   }
+  function botanicalLeaf(c, x, y, len, turn, dark) {
+    c.save(); c.translate(x,y); c.rotate(turn);
+    c.fillStyle = gradient(c,-len*.32,0,len*.34,-len,[[0,'#304d16'],[.43,dark?'#718d28':'#89a83d'],[.52,'#bbce68'],[.59,'#5e801f'],[1,'#2c4b15']]);
+    blade(c,len,len*.35);
+    c.strokeStyle = '#bcd57a'; c.lineWidth = Math.max(.35,len*.036);
+    c.beginPath(); c.moveTo(0,-len*.06); c.quadraticCurveTo(len*.025,-len*.53,0,-len*.92); c.stroke();
+    c.strokeStyle = 'rgba(207,229,151,.55)'; c.lineWidth = Math.max(.25,len*.025);
+    for (const t of [.28,.47,.66]) {
+      c.beginPath(); c.moveTo(0,-len*t); c.lineTo(len*.18,-len*(t+.14));
+      c.moveTo(0,-len*t); c.lineTo(-len*.18,-len*(t+.13)); c.stroke();
+    }
+    c.restore();
+  }
   function leaf(c, x, y, len, turn, color) {
     c.save(); c.translate(x, y); c.rotate(turn); c.fillStyle = color; blade(c, len, len * 0.36);
     c.strokeStyle = 'rgba(255,255,240,.45)'; c.lineWidth = Math.max(0.5, len * 0.05);
@@ -694,7 +778,7 @@ window.PourArt = (() => {
     cork(c, n, skin, dark) {
       const h = n * 1.5, a = dark ? '#c39a6c' : '#d8ae7e', b = dark ? '#7a5433' : '#a1754a';
       c.fillStyle = gradient(c, -n, 0, n, 0, [[0, b], [0.3, lighter(a, 0.12)], [0.6, a], [1, b]]);
-      c.beginPath(); c.moveTo(-n * 1.06, -h * 0.72); c.lineTo(n * 1.06, -h * 0.72); c.lineTo(n * 0.92, h * 0.45); c.lineTo(-n * 0.92, h * 0.45); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-n * 1.06, -h * 0.72); c.lineTo(n * 1.06, -h * 0.72); c.lineTo(n * 0.92, h * 0.42); c.ellipse(0, h * 0.42, n * 0.92, n * 0.13, 0, 0, Math.PI); c.closePath(); c.fill();
       c.fillStyle = lighter(a, 0.22); oval(c, 0, -h * 0.72, n * 1.06, n * 0.26); c.fill();
       c.strokeStyle = alpha(b, 0.7); c.lineWidth = Math.max(0.6, n * 0.05); c.stroke();
       c.fillStyle = alpha(b, 0.6);
@@ -702,6 +786,13 @@ window.PourArt = (() => {
       [[-0.4, -0.75], [0.35, -0.7], [0, -0.68]].forEach(([x, y]) => { oval(c, x * n, y * h, n * 0.07, n * 0.03); c.fill(); });
     },
     daisy(c, n, skin, dark) {
+      if (gardenCork.complete && gardenCork.naturalWidth > 0) {
+        // Rendered 3 neck radii wide, with the mouth 0.77 below its middle.
+        const w = n * 3.1, h = w * gardenCork.naturalHeight / gardenCork.naturalWidth;
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(gardenCork, -w / 2, -h / 2 - w / 3 * 0.77, w, h);
+        return;
+      }
       STOPPERS.cork(c, n, skin, dark);
       c.translate(0, -n * 1.3);
       leaf(c, -n * 0.2, n * 0.15, n * 1.35, -1.35, '#6f9a52'); leaf(c, n * 0.2, n * 0.15, n * 1.35, 1.35, '#7fae5e');
@@ -784,6 +875,24 @@ window.PourArt = (() => {
     const rand = PourPuzzle.rng(seed * 977 + 5);
     const top = y - d * 0.5, lip = y + d * 0.42, face = d * 0.52, low = lip + face;
     const far = W + 40, at = -20;
+
+    if (look.id === 'garden' && gardenShelf.complete && gardenShelf.naturalWidth > 0) {
+      const inset = Math.min(7, W*.018), width = W-2*inset;
+      const h = Math.min(width*gardenShelf.naturalHeight/gardenShelf.naturalWidth*1.42, d*2.45);
+      const topY = y-h*.34, woodBottom = topY+h*.65;
+      c.save();
+      c.translate(W/2,woodBottom+d*.10);
+      c.scale(width/2,d*.60);
+      const shadow = c.createRadialGradient(0,0,0,0,0,1);
+      shadow.addColorStop(0,alphaOfCss(skin.shadow,.85));
+      shadow.addColorStop(.7,alphaOfCss(skin.shadow,.36));
+      shadow.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=shadow; c.fillRect(-1,-1,2,2);
+      c.restore(); c.save();
+      c.drawImage(gardenShelf,inset,topY,width,h);
+      c.restore();
+      return;
+    }
 
     // the shadow under it, on the wall
     if (!look.glow) {
@@ -947,5 +1056,5 @@ window.PourArt = (() => {
     });
   }
 
-  return { kit, shelf, preview, picture, put, PIECES, alpha, lighter, darker, mix };
+  return { kit, shelf, preview, picture, put, PIECES, alpha, lighter, darker, mix, gardenAssetsReady };
 })();

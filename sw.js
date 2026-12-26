@@ -10,12 +10,13 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v22';
+const VERSION = 'v26';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/move-home.js?v=22', '/shared.css?v=22', '/style.css?v=22',
-  '/shared.js?v=22', '/puzzle.js?v=22', '/rewards.js?v=22', '/themes.js?v=22', '/art.js?v=22', '/effects.js?v=22',
-  '/sound.js?v=22', '/board.js?v=22', '/game.js?v=22', '/more-games.js?v=22', '/more-games.css?v=22', '/pwa.js?v=22',
+  '/', '/index.html', '/move-home.js?v=26', '/shared.css?v=26', '/style.css?v=26',
+  '/shared.js?v=26', '/puzzle.js?v=26', '/rewards.js?v=26', '/themes.js?v=26', '/art.js?v=26', '/effects.js?v=26',
+  '/sound.js?v=26', '/board.js?v=26', '/game.js?v=26', '/more-games.js?v=26', '/more-games.css?v=26', '/pwa.js?v=26',
+  '/assets/garden/moss-shelf.webp', '/assets/garden/sprig.webp', '/assets/garden/daisy-cork.webp',
   '/manifest.webmanifest', '/favicon.svg', '/fonts/ManropeVariable.ttf',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/icon.svg',
   '/icons/games/untangle.svg', '/icons/games/sandfall.svg', '/icons/games/kindred.svg', '/icons/games/spheresweeper.svg',

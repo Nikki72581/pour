@@ -13,10 +13,10 @@ test('Garden Glass saves keep their Garden appearance and palette', () => {
   assert.notDeepEqual(garden.light, garden.dark);
 });
 
-test('the two Garden assets are local WebP files in the offline cache', () => {
+test('the Garden assets are local WebP files in the offline cache', () => {
   const root = path.join(__dirname, '..');
   const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  for (const name of ['moss-shelf.webp', 'sprig.webp']) {
+  for (const name of ['moss-shelf.webp', 'sprig.webp', 'daisy-cork.webp']) {
     const asset = 'assets/garden/' + name;
     const bytes = fs.readFileSync(path.join(root, asset));
     assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');

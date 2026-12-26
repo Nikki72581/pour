@@ -13,14 +13,16 @@ window.PourArt = (() => {
   'use strict';
   const CAP = 4, TAU = Math.PI * 2;
 
-  // The shelf is a local transparent WebP. Keep a procedural fallback and
-  // redraw the cached shelf once the asset has loaded.
-  const gardenShelf = new Image();
-  const gardenAssetsReady = new Promise(resolve => {
-    gardenShelf.onload = () => resolve(true);
-    gardenShelf.onerror = () => resolve(false);
-    gardenShelf.src = './assets/garden/moss-shelf.webp';
+  // The shelf and the daisy cork are local transparent WebPs. Each has a drawn
+  // fallback, and the board is laid out again once they have loaded.
+  const gardenShelf = new Image(), gardenCork = new Image();
+  const loaded = (img, src) => new Promise((resolve) => {
+    img.onload = () => resolve(true); img.onerror = () => resolve(false); img.src = src;
   });
+  const gardenAssetsReady = Promise.all([
+    loaded(gardenShelf, './assets/garden/moss-shelf.webp'),
+    loaded(gardenCork, './assets/garden/daisy-cork.webp'),
+  ]).then((ok) => ok.some(Boolean));
   const FONT = '"Cormorant Garamond", Georgia, serif';
   const TWILIGHT_FONT = '"Cozy Manrope", system-ui, sans-serif';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -784,6 +786,13 @@ window.PourArt = (() => {
       [[-0.4, -0.75], [0.35, -0.7], [0, -0.68]].forEach(([x, y]) => { oval(c, x * n, y * h, n * 0.07, n * 0.03); c.fill(); });
     },
     daisy(c, n, skin, dark) {
+      if (gardenCork.complete && gardenCork.naturalWidth > 0) {
+        // Rendered 3 neck radii wide, with the mouth 0.77 below its middle.
+        const w = n * 3.1, h = w * gardenCork.naturalHeight / gardenCork.naturalWidth;
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(gardenCork, -w / 2, -h / 2 - w / 3 * 0.77, w, h);
+        return;
+      }
       STOPPERS.cork(c, n, skin, dark);
       c.translate(0, -n * 1.3);
       leaf(c, -n * 0.2, n * 0.15, n * 1.35, -1.35, '#6f9a52'); leaf(c, n * 0.2, n * 0.15, n * 1.35, 1.35, '#7fae5e');

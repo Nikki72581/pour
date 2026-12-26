@@ -92,11 +92,12 @@ Run `npx vercel --prod` from this folder, or import the repo at vercel.com/new w
 
 ### Garden graphics preview
 
-Garden uses two original, optimized transparent WebP assets in `assets/garden/`:
-a 1600×180 moss and walnut shelf and a 400×600 botanical sprig. Both appearances
+Garden uses three original, optimized transparent WebP assets in `assets/garden/`:
+a 1600×180 moss and walnut shelf, a 400×600 botanical sprig and a 540×630 daisy
+cork (a 3D render; its source is `docs/art/daisy-cork.py`, for Blender). Both appearances
 share these assets and use separate lighting and UI colors. The glass, liquid,
-pours, shadows and neck decoration remain dynamic canvas layers. Shelf images
-are drawn into the existing cached shelf canvas after decoding, with a
+pours, shadows and neck decoration remain dynamic canvas layers. The shelf and cork
+are drawn into the existing cached pictures after decoding, with a
 procedural fallback. Asset paths are relative for the Capacitor build and
 included in the web service worker's offline cache.
 

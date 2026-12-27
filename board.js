@@ -333,7 +333,7 @@ window.PourBoard = (() => {
         const v = vis[i], a = B.anims.find((x) => x.from === i);
         if (a && a.t > REACH * 0.4 && a.t < REACH + a.dur + BACK * 0.6) return;  // it's in the air
         const low = layersFor(i)[0], lit = low && !low.hidden && low.amt > 0.2 ? low : null;
-        kit.shadow(c, v.x, v.y, clamp(v.lift + (v.hop > 0 ? 0.6 : 0) + (a ? 0.8 : 0), 0, 1.4), lit ? lit.c : undefined);
+        kit.shadow(c, v.x, v.y, clamp(v.lift + (v.hop > 0 ? 0.6 : 0) + (a ? 0.8 : 0), 0, 1.4), lit ? lit.c : undefined, L.W);
       });
       if (marker) [marker.from, marker.to].forEach((i) => { if (i >= 0) drawRing(i); });
       const moving = new Set(B.anims.map((a) => a.from)), getting = new Set(B.anims.map((a) => a.to));

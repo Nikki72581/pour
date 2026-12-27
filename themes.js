@@ -158,9 +158,18 @@
   // One Garden theme replaces the old Garden Glass comparison. Keep the
   // original Garden bottle profile and palette, with polished optical glass.
   const garden = LOOKS.find((l) => l.id === 'garden');
+  garden.polished = true;
   garden.description = 'Clear glass and living moss on walnut';
   garden.light = { ...garden.light, glass: ['rgba(241,248,222,.065)', 'rgba(178,205,157,.12)'], edge: '#62784f', rim: 'rgba(255,255,240,.92)', spec: .92, lip: ['#74835d', '#f4f8dd'] };
   garden.dark = { ...garden.dark, glass: ['rgba(225,247,215,.06)', 'rgba(146,186,125,.10)'], edge: '#92b17b', rim: 'rgba(242,255,226,.88)', spec: .96, lip: ['#60774f', '#e8f5cc'] };
+
+  // Woodland Cabin's glass is just as clear, with a warm edge.
+  const cabin = LOOKS.find((l) => l.id === 'cabin');
+  cabin.polished = true;
+  cabin.glint = '255,240,220';          // the light on the glass in dark mode
+  cabin.description = 'Clear glass, twine and acorns on walnut';
+  cabin.light = { ...cabin.light, glass: ['rgba(255,246,230,.07)', 'rgba(214,180,136,.13)'], edge: '#7b5c3c', rim: 'rgba(255,250,238,.92)', spec: .92, lip: ['#96754f', '#fbf0dc'] };
+  cabin.dark = { ...cabin.dark, glass: ['rgba(255,236,206,.05)', 'rgba(196,152,100,.10)'], edge: '#c0a07a', rim: 'rgba(255,240,216,.88)', spec: .92, lip: ['#7b5f42', '#f4e2c6'] };
 
   // The optical material is shared; neon retains its emissive renderer.
   for (const look of LOOKS) if (!look.glow) look.opticalGlass = true;

@@ -594,6 +594,13 @@
     b.setAttribute(b.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', String(on));
   }
   let pictured = '';
+  // Themes with finished artwork: lay the board out again once it has loaded.
+  // The drawn version stays if it can't.
+  function drawnWithArt() {
+    const { id } = prefs.look;
+    PourArt.load(id).then((ok) => { if (ok && prefs.look.id === id) board.layout(); });
+  }
+  let previewsWithArt = false;
   function refreshSettings() {
     const dark = isDark();
     const now = {
@@ -613,6 +620,10 @@
     // The pictures are only drawn when the pane is open and something changed.
     const id = `${dark} ${prefs.palette} ${prefs.look.id}`;
     if ($('menuSettings').hidden || pictured === id) return;
+    if (!previewsWithArt) {                  // the theme pictures show every theme's artwork
+      previewsWithArt = true;
+      Promise.all(PourThemes.LOOKS.map((l) => PourArt.load(l.id))).then(() => { pictured = ''; refreshSettings(); });
+    }
     if (!pictured.startsWith(`${dark} ${prefs.palette} `)) buttons('lookList').forEach((b) => { const look = lookById(b.dataset.id); PourArt.preview(b.querySelector('canvas'), look, dark, paletteFor(prefs.palette, look).colors); });
     pictured = id;
     buttons('paletteList').forEach((b) => b.querySelector('.palette-dots').replaceChildren(...paletteFor(b.dataset.id, prefs.look).colors.map((color) => Object.assign(document.createElement('i'), { style: `background:${color}` }))));
@@ -622,7 +633,7 @@
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'look-choice'; b.dataset.id = look.id; b.setAttribute('role', 'radio');
     b.innerHTML = `<span class="look-preview look-${look.id}" aria-hidden="true"><canvas width="390" height="228"></canvas></span><span class="look-label"><strong>${look.name}</strong><small>${look.description}</small></span>`;
-    b.addEventListener('click', () => { prefs.look = look; store.set('look', look.id); applyTheme(); });
+    b.addEventListener('click', () => { prefs.look = look; store.set('look', look.id); applyTheme(); drawnWithArt(); });
     return b;
   }));
   $('paletteList').replaceChildren(...[{ id: MATCH, name: 'Match theme' }, ...PALETTES].map((p) => {
@@ -802,12 +813,7 @@
   moveFocus = true;
   new ResizeObserver(() => board.layout()).observe($('stage'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => applyTheme());
-  PourArt.gardenAssetsReady.then(loaded => {
-    if (!loaded) return; // the procedural shelf works offline if decoding fails
-    pictured = '';
-    if (prefs.look.id === 'garden') board.layout();
-    refreshSettings();
-  });
+  drawnWithArt();
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { board.wake(true); return; }

@@ -178,3 +178,35 @@ body { font-variant-numeric: lining-nums; }
 /* The empty progress bar is pale here, so a resting tool's count gets its own circle. */
 :root[data-look='garden'] .tool:disabled .count { background: #a9b993; }
 :root[data-look='garden'][data-theme='dark'] .tool:disabled .count { background: #5b7053; }
+
+/* Woodland Cabin: a plain warm wall with the shadow of a maple branch across it.
+   The shadow is one small mask, colored here for each mode. */
+:root[data-look='cabin'] {
+  --paper: #ecdac2; --paper-2: #dcc3a2; --ink: #2a1c12; --muted: #3f2c1d;
+  --line: #c3a582; --bar: #c4a786; --frame: #f3e6d3;
+  --btn-line: #b0906c; --veil: rgba(236,218,194,.95);
+  --scene-top: #e5cfb1; --scene-bottom: #d2b692; --leaf-shadow: rgba(92,54,24,.32);
+  --scene-art: radial-gradient(ellipse at 78% 16%,rgba(255,246,228,.55),transparent 58%),
+      radial-gradient(ellipse at 90% 96%,rgba(96,58,26,.16),transparent 50%);
+}
+:root[data-look='cabin'][data-theme='dark'] {
+  --paper: #2a1a11; --paper-2: #1e120b; --ink: #f6e8d3; --muted: #cdb497;
+  --line: #5c4330; --bar: #4d3726; --frame: #38251a;
+  --btn-line: #80624a; --veil: rgba(32,20,13,.96);
+  --scene-top: #2e1c12; --scene-bottom: #170d07; --leaf-shadow: rgba(168,88,40,.34);
+  --scene-art: radial-gradient(ellipse at 20% 10%,rgba(150,86,42,.20),transparent 52%),
+      radial-gradient(ellipse at 76% 72%,rgba(0,0,0,.22),transparent 54%);
+}
+:root[data-look='cabin'] .card { isolation: isolate; overflow: hidden; }
+:root[data-look='cabin'] .card::before,
+:root[data-look='cabin'] .card::after {
+  content: ''; position: absolute; pointer-events: none; z-index: -1; aspect-ratio: 1;
+  background: var(--leaf-shadow);
+  -webkit-mask: url('./assets/cabin/maple-shadow.webp') center / contain no-repeat;
+  mask: url('./assets/cabin/maple-shadow.webp') center / contain no-repeat;
+}
+:root[data-look='cabin'] .card::before { top: -6%; left: -12%; width: 74%; transform: scaleX(-1); }
+:root[data-look='cabin'] .card::after { bottom: -9%; right: -16%; width: 62%; transform: scaleY(-1); }
+.look-cabin { --prev-art: none; --prev-top: light-dark(#e5cfb1,#2e1c12); --prev-bottom: light-dark(#d2b692,#170d07); }
+:root[data-look='cabin'] .tool:disabled .count { background: #b99a76; }
+:root[data-look='cabin'][data-theme='dark'] .tool:disabled .count { background: #6b4f39; }

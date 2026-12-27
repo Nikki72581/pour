@@ -102,6 +102,13 @@ are drawn into the existing cached pictures after decoding, with a
 procedural fallback. Asset paths are relative for the Capacitor build and
 included in the web service worker's offline cache.
 
+Woodland Cabin works the same way, with four assets in `assets/cabin/`: a
+walnut shelf, a twine neck wrap and an acorn stopper, rendered with
+`docs/art/cabin.py`, and a maple leaf shadow for the wall, made with
+`docs/art/leaf-shadow.py`. A theme's pictures load when it is chosen, or when
+the theme list opens. To add another theme's pictures, list them in `FILES` in
+`art.js` and in the offline list in `sw.js`.
+
 The former Garden Glass theme ID maps to Garden, so saved theme selections
 and the Garden palette continue to work. Puzzle generation, game rules and save
 formats are unchanged. Review both appearances at phone and tablet sizes,

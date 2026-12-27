@@ -13,17 +13,24 @@ window.PourArt = (() => {
   'use strict';
   const CAP = 4, TAU = Math.PI * 2;
 
-  // The shelf, the daisy cork and the vine on the neck are local transparent WebPs. Each has a drawn
-  // fallback, and the board is laid out again once they have loaded.
-  const gardenShelf = new Image(), gardenCork = new Image(), gardenVine = new Image();
-  const loaded = (img, src) => new Promise((resolve) => {
-    img.onload = () => resolve(true); img.onerror = () => resolve(false); img.src = src;
-  });
-  const gardenAssetsReady = Promise.all([
-    loaded(gardenShelf, './assets/garden/moss-shelf.webp'),
-    loaded(gardenCork, './assets/garden/daisy-cork.webp'),
-    loaded(gardenVine, './assets/garden/neck-vine.webp'),
-  ]).then((ok) => ok.some(Boolean));
+  // Some themes have finished artwork: transparent WebPs in assets/<theme>. A theme's are
+  // fetched the first time it's shown. Until then, and if one can't load, everything has a
+  // drawn version, so the board is simply laid out again once load() has answered.
+  const FILES = {
+    garden: { shelf: 'moss-shelf', stopper: 'daisy-cork', neck: 'neck-vine' },
+    cabin: { shelf: 'walnut-shelf', stopper: 'acorn-stopper', neck: 'twine' },
+  };
+  const art = {}, loading = {};
+  /** Resolves to true if this theme has artwork that has loaded. */
+  function load(id) {
+    return loading[id] || (loading[id] = Promise.all(Object.entries(FILES[id] || {}).map(([part, name]) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => { (art[id] || (art[id] = {}))[part] = img; resolve(true); };
+      img.onerror = () => resolve(false);
+      img.src = `./assets/${id}/${name}.webp`;
+    }))).then((ok) => ok.some(Boolean)));
+  }
+  const artOf = (look, part) => (art[look.id] || {})[part];
   const FONT = '"Cormorant Garamond", Georgia, serif';
   const TWILIGHT_FONT = '"Cozy Manrope", system-ui, sans-serif';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -147,7 +154,7 @@ window.PourArt = (() => {
       c.save(); c.clip(inner.path);
       c.fillStyle = look.glow
         ? gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(10,0,40,.42)'], [0.16, 'rgba(10,0,40,.06)'], [0.32, 'rgba(255,255,255,.34)'], [0.5, 'rgba(255,255,255,.2)'], [0.72, 'rgba(255,255,255,.02)'], [0.9, 'rgba(10,0,40,.16)'], [1, 'rgba(10,0,40,.45)']])
-        : look.id === 'garden'
+        : look.polished
           ? gradient(c,-bw/2,0,bw/2,0,[[0,'rgba(0,0,0,.43)'],[.08,'rgba(0,0,0,.17)'],[.20,'rgba(255,255,255,.19)'],[.36,'rgba(255,255,255,.04)'],[.68,'rgba(0,0,0,0)'],[.87,'rgba(0,0,0,.17)'],[.97,'rgba(255,255,255,.21)'],[1,'rgba(0,0,0,.38)']])
         : gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(0,0,0,.3)'], [0.1, 'rgba(0,0,0,.1)'], [0.2, 'rgba(255,255,255,.06)'], [0.29, 'rgba(255,255,255,.26)'], [0.42, 'rgba(255,255,255,.05)'], [0.66, 'rgba(0,0,0,.02)'], [0.82, 'rgba(0,0,0,.14)'], [0.92, 'rgba(255,255,255,.06)'], [1, 'rgba(0,0,0,.28)']]);
       c.fillRect(-bw / 2, -bh, bw, bh);
@@ -163,7 +170,7 @@ window.PourArt = (() => {
         // Studio-glass treatment, drawn once into the cached front layer.
         // Asymmetric softbox reflections, delicate Fresnel edges and a clear
         // polished heel. Geometry and the liquid cavity are unchanged.
-        const rgb = dark ? '224,247,250' : '255,255,255';
+        const rgb = dark ? look.glint || '224,247,250' : '255,255,255';
         const white = (a) => `rgba(${rgb},${a})`;
         c.save(); c.clip(outer.path);
         c.fillStyle = gradient(c, -bw/2, 0, bw/2, 0, [
@@ -195,7 +202,7 @@ window.PourArt = (() => {
         c.lineWidth = Math.max(.65,bw*.016);
         c.strokeStyle = gradient(c,-bw/2,-bh,bw/2,0,[[0,white(.82)],[.22,alpha(skin.edge,.54)],[.55,alpha(skin.edge,.24)],[.86,alpha(skin.edge,.65)],[1,white(.62)]]);
         sides(outer.path);
-        if (look.id === 'garden') {
+        if (look.polished) {
           // Double glints on the thick rim, shoulder and polished glass heel.
           c.save(); c.clip(outer.path);
           c.fillStyle = gradient(c,-bw/2,0,bw/2,0,[[0,white(0)],[.065,white(.62)],[.084,white(.77)],[.105,white(0)],[.85,white(0)],[.92,white(.53)],[.945,white(.1)],[1,white(0)]]);
@@ -271,7 +278,7 @@ window.PourArt = (() => {
     // of the ring, `mouthNear` the half that crosses in front. The top edge stays
     // level with the existing pour stream.
     const lw = neck + wall * .85, ly = -bh * .975, lh = Math.max(1, bw * .046), lt = Math.max(2, bw * .078);
-    const lipWhite = (a) => `rgba(${dark ? '224,247,250' : '255,255,255'},${a})`;
+    const lipWhite = (a) => `rgba(${dark ? look.glint || '224,247,250' : '255,255,255'},${a})`;
     const lipDark = (a) => alpha(darker(skin.edge, dark ? .1 : .34), a);
     const arc = (c, y, k, from, to, width, style) => {
       c.strokeStyle = style; c.lineWidth = Math.max(.5, width);
@@ -318,7 +325,13 @@ window.PourArt = (() => {
     // What each theme adds to the glass around the neck and foot.
     function trim(c) {
       const co = -bh * shape.collar;
-      if (look.id === 'cabin') {                     // twine, wound twice, with a small bow
+      const wrap = artOf(look, 'neck');
+      if (wrap) {
+        // Rendered 3.6 neck radii wide, with the middle of the ring at its centre (the twine's is a little lower).
+        const w = neck * 3.6, h = w * wrap.naturalHeight / wrap.naturalWidth;
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(wrap, -w / 2, co - bw * .005 - h / 2 + (look.id === 'cabin' ? neck * .03 : 0), w, h);
+      } else if (look.id === 'cabin') {              // twine, wound twice, with a small bow
         const y = -bh * 0.905;
         c.lineWidth = Math.max(1.2, bw * 0.045);
         for (const dy of [0, 0.058]) {
@@ -334,11 +347,6 @@ window.PourArt = (() => {
           c.beginPath(); c.moveTo(bx, by); c.bezierCurveTo(bx + m * bw * 0.16, by - bw * 0.12, bx + m * bw * 0.2, by + bw * 0.06, bx, by); c.stroke();
           c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + m * bw * 0.06, by + bw * 0.08, bx + m * bw * 0.07, by + bw * 0.17); c.stroke();
         }
-      } else if (look.id === 'garden' && gardenVine.complete && gardenVine.naturalWidth > 0) {
-        // Rendered 3.6 neck radii wide, with the middle of the ring at its centre.
-        const w = neck * 3.6, h = w * gardenVine.naturalHeight / gardenVine.naturalWidth;
-        c.imageSmoothingQuality = 'high';
-        c.drawImage(gardenVine, -w / 2, co - bw * .005 - h / 2, w, h);
       } else if (look.id === 'garden') {
         // A stem hugs the neck, with small glossy leaves outside the liquid.
         c.lineCap = 'round';
@@ -558,7 +566,7 @@ window.PourArt = (() => {
       c.restore();
     };
 
-    const stopperPic = () => K._stopper || (K._stopper = pic((c) => { c.translate(0, -bh * 0.975); STOPPERS[look.stopper](c, neck - wall * 0.35, skin, dark, dpr); }));
+    const stopperPic = () => K._stopper || (K._stopper = pic((c) => { c.translate(0, -bh * 0.975); const n = neck - wall * 0.35, img = artOf(look, 'stopper'); if (img) stopperImage(c, img, n, STOPPER_VIEW[look.id]); else STOPPERS[look.stopper](c, n, skin, dark, dpr); }));
     function drawStopper(c, t) {
       let dy = 0, turn = 0;
       c.save();
@@ -591,7 +599,7 @@ window.PourArt = (() => {
       c.fillStyle = skin.shadow; oval(c, 0, -bw * 0.01, bw * 0.4, bw * 0.05); c.fill();
     });
     const lights = new Map();
-    K.shadow = (c, x, y, lift, colorIndex) => {
+    K.shadow = (c, x, y, lift, colorIndex, right) => {
       c.globalAlpha = 1 - lift * 0.45;
       put(c, shadowPic, x + lift * bw * 0.06, y);
       if (colorIndex !== undefined) {
@@ -602,7 +610,10 @@ window.PourArt = (() => {
           g.addColorStop(0, alpha(hex, k)); g.addColorStop(1, alpha(hex, 0));
           p.fillStyle = g; p.fillRect(-bw, -bw * 1.4, bw * 2.6, bw * 2.8);
         }));
+        c.save();
+        if (look.polished && right) { c.beginPath(); c.rect(0, y - bw, right - Math.min(7, right * 0.018), bw * 2); c.clip(); } // colored light stops where the shelf does
         put(c, lights.get(hex), x + (look.glow ? -bw * 0.4 : 0), y);
+        c.restore();
       }
       c.globalAlpha = 1;
     };
@@ -797,6 +808,14 @@ window.PourArt = (() => {
 
   // ---------- Stoppers ----------
   // 0,0 is the middle of the mouth; n is half the width of the neck.
+  // A rendered stopper is 3 units wide, a unit being just over the mouth's radius. This is how far
+  // above the mouth the middle of each picture is, in the same units (the last number docs/art renders with).
+  const STOPPER_VIEW = { garden: 0.77, cabin: 0.35 };
+  function stopperImage(c, img, n, view) {
+    const w = n * 3.1, h = w * img.naturalHeight / img.naturalWidth;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(img, -w / 2, -h / 2 - w / 3 * view, w, h);
+  }
   const STOPPERS = {
     cork(c, n, skin, dark) {
       const h = n * 1.5, a = dark ? '#c39a6c' : '#d8ae7e', b = dark ? '#7a5433' : '#a1754a';
@@ -809,13 +828,6 @@ window.PourArt = (() => {
       [[-0.4, -0.75], [0.35, -0.7], [0, -0.68]].forEach(([x, y]) => { oval(c, x * n, y * h, n * 0.07, n * 0.03); c.fill(); });
     },
     daisy(c, n, skin, dark) {
-      if (gardenCork.complete && gardenCork.naturalWidth > 0) {
-        // Rendered 3 neck radii wide, with the mouth 0.77 below its middle.
-        const w = n * 3.1, h = w * gardenCork.naturalHeight / gardenCork.naturalWidth;
-        c.imageSmoothingQuality = 'high';
-        c.drawImage(gardenCork, -w / 2, -h / 2 - w / 3 * 0.77, w, h);
-        return;
-      }
       STOPPERS.cork(c, n, skin, dark);
       c.translate(0, -n * 1.3);
       leaf(c, -n * 0.2, n * 0.15, n * 1.35, -1.35, '#6f9a52'); leaf(c, n * 0.2, n * 0.15, n * 1.35, 1.35, '#7fae5e');
@@ -899,21 +911,24 @@ window.PourArt = (() => {
     const top = y - d * 0.5, lip = y + d * 0.42, face = d * 0.52, low = lip + face;
     const far = W + 40, at = -20;
 
-    if (look.id === 'garden' && gardenShelf.complete && gardenShelf.naturalWidth > 0) {
-      const inset = Math.min(7, W*.018), width = W-2*inset;
-      const h = Math.min(width*gardenShelf.naturalHeight/gardenShelf.naturalWidth*1.42, d*2.45);
-      const topY = y-h*.34, woodBottom = topY+h*.65;
+    const board = artOf(look, 'shelf');
+    if (board) {
+      const inset = Math.min(7, W * .018), width = W - 2 * inset, natural = width * board.naturalHeight / board.naturalWidth;
+      // How tall to draw it, how much of it is above where the bottles stand, and where the wood ends.
+      const [h, above, foot] = look.id === 'garden' ? [Math.min(natural * 1.42, d * 2.45), .34, .65] : [clamp(natural * 1.3, d * 1.05, d * 1.5), .30, 1];
+      const topY = y - h * above, woodBottom = topY + h * foot;
       c.save();
-      c.translate(W/2,woodBottom+d*.10);
-      c.scale(width/2,d*.60);
-      const shadow = c.createRadialGradient(0,0,0,0,0,1);
-      shadow.addColorStop(0,alphaOfCss(skin.shadow,.85));
-      shadow.addColorStop(.7,alphaOfCss(skin.shadow,.36));
-      shadow.addColorStop(1,'rgba(0,0,0,0)');
-      c.fillStyle=shadow; c.fillRect(-1,-1,2,2);
-      c.restore(); c.save();
-      c.drawImage(gardenShelf,inset,topY,width,h);
+      c.translate(W / 2, woodBottom + d * .10);
+      c.scale(width / 2, d * .60);
+      const shadow = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+      shadow.addColorStop(0, alphaOfCss(skin.shadow, .85));
+      shadow.addColorStop(.7, alphaOfCss(skin.shadow, .36));
+      shadow.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = shadow; c.fillRect(-1, -1, 2, 2);
       c.restore();
+      c.imageSmoothingQuality = 'high';
+      if (look.id !== 'garden' && seed % 2 === 0) { c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(board, inset, topY, width, h); c.restore(); } // turned round, so the knots don't line up
+      else c.drawImage(board, inset, topY, width, h);
       return;
     }
 
@@ -1079,5 +1094,5 @@ window.PourArt = (() => {
     });
   }
 
-  return { kit, shelf, preview, picture, put, PIECES, alpha, lighter, darker, mix, gardenAssetsReady };
+  return { kit, shelf, preview, picture, put, PIECES, alpha, lighter, darker, mix, load };
 })();

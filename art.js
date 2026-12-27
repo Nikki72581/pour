@@ -20,6 +20,7 @@ window.PourArt = (() => {
     garden: { shelf: 'moss-shelf', stopper: 'daisy-cork', neck: 'neck-vine' },
     cabin: { shelf: 'walnut-shelf', stopper: 'acorn-stopper', neck: 'twine' },
     winter: { shelf: 'ice-shelf', stopper: 'crystal-stopper', rim: 'snow-rim', shoulder: 'frost-shoulder', foot: 'frost-foot' },
+    zen: { shelf: 'sand-shelf', stopper: 'pebble-stopper', neck: 'stone-collar', base: 'stone-foot', rings: 'sand-rings', stones: 'end-pebbles' },
   };
   const art = {}, loading = {};
   /** Resolves to true if this theme has artwork that has loaded. */
@@ -385,6 +386,8 @@ window.PourArt = (() => {
         const w = neck * 3.6, h = w * wrap.naturalHeight / wrap.naturalWidth;
         c.imageSmoothingQuality = 'high';
         c.drawImage(wrap, -w / 2, co - bw * .005 - h / 2 + (look.id === 'cabin' ? neck * .03 : 0), w, h);
+        const dish = artOf(look, 'base');            // the dish the bottle stands in, 2.6 of its own radii wide
+        if (dish) { const dw = bw * .385 * 2.6, dh = dw * dish.naturalHeight / dish.naturalWidth; c.drawImage(dish, -dw / 2, -bw * .075 - dh / 2, dw, dh); }
       } else if (look.id === 'cabin') {              // twine, wound twice, with a small bow
         const y = -bh * 0.905;
         c.lineWidth = Math.max(1.2, bw * 0.045);
@@ -659,7 +662,7 @@ window.PourArt = (() => {
       const g = c.createRadialGradient(bw * 0.12, 0, bw * 0.1, bw * 0.12, 0, bw * 0.82);
       g.addColorStop(0, skin.shadow); g.addColorStop(0.5, skin.shadow); g.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = g; c.fillRect(-bw, -bw * 1.2, bw * 2.4, bw * 2.4); c.restore();
-      c.fillStyle = skin.shadow; oval(c, 0, -bw * (clear ? 0.035 : 0.01), bw * 0.4, bw * 0.05); c.fill();
+      c.fillStyle = skin.shadow; oval(c, 0, artOf(look, 'base') ? bw * 0.035 : -bw * (clear ? 0.035 : 0.01), bw * (artOf(look, 'base') ? 0.36 : 0.4), bw * 0.05); c.fill();
     });
     const lights = new Map();
     K.shadow = (c, x, y, lift, colorIndex, right) => {
@@ -669,7 +672,7 @@ window.PourArt = (() => {
         const hex = colors[colorIndex];
         if (!lights.has(hex)) lights.set(hex, picture(bw * 2.2, bw * 0.7, bw * 0.8, bw * 0.35, dpr, (p) => {
           p.scale(1, 0.26);
-          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.75 : look.id === 'winter' ? 0.2 : dark ? 0.3 : 0.4;
+          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.75 : look.id === 'winter' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
           g.addColorStop(0, alpha(hex, k)); g.addColorStop(1, alpha(hex, 0));
           p.fillStyle = g; p.fillRect(-bw, -bw * 1.4, bw * 2.6, bw * 2.8);
         }));
@@ -873,7 +876,7 @@ window.PourArt = (() => {
   // 0,0 is the middle of the mouth; n is half the width of the neck.
   // A rendered stopper is 3 units wide, a unit being just over the mouth's radius. This is how far
   // above the mouth the middle of each picture is, in the same units (the last number docs/art renders with).
-  const STOPPER_VIEW = { garden: 0.77, cabin: 0.35, winter: 0.95 };
+  const STOPPER_VIEW = { garden: 0.77, cabin: 0.35, winter: 0.95, zen: 0.95 };
   function stopperImage(c, img, n, view) {
     const w = n * 3.1, h = w * img.naturalHeight / img.naturalWidth;
     c.imageSmoothingQuality = 'high';
@@ -979,7 +982,8 @@ window.PourArt = (() => {
       const inset = Math.min(7, W * .018), width = W - 2 * inset, natural = width * board.naturalHeight / board.naturalWidth;
       // How tall to draw it, how much of it is above where the bottles stand, and where the wood ends.
       const [h, above, foot] = look.id === 'garden' ? [Math.min(natural * 1.42, d * 2.45), .34, .65]
-        : look.id === 'winter' ? [clamp(natural * 1.25, d * 1.7, d * 2.5), .27, .64] : [clamp(natural * 1.3, d * 1.05, d * 1.5), .30, 1];
+        : look.id === 'winter' ? [clamp(natural * 1.25, d * 1.7, d * 2.5), .27, .64]
+        : look.id === 'zen' ? [clamp(natural * 1.45, d * 1.45, d * 2.1), .37, 1] : [clamp(natural * 1.3, d * 1.05, d * 1.5), .30, 1];
       const topY = y - h * above, woodBottom = topY + h * foot;
       c.save();
       c.translate(W / 2, woodBottom + d * .10);
@@ -991,8 +995,24 @@ window.PourArt = (() => {
       c.fillStyle = shadow; c.fillRect(-1, -1, 2, 2);
       c.restore();
       c.imageSmoothingQuality = 'high';
+      const rings = artOf(look, 'rings');
       if (look.id !== 'garden' && seed % 2 === 0) { c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(board, inset, topY, width, h); c.restore(); } // turned round, so the knots don't line up
       else c.drawImage(board, inset, topY, width, h);
+      if (rings) {                                   // the sand is raked in circles around each bottle
+        const back = topY + h * .03, front = topY + h * .50, side = width * .02;
+        c.save();
+        c.beginPath(); c.moveTo(inset + side * 1.1, back); c.lineTo(W - inset - side * 1.1, back); c.lineTo(W - inset - side * .35, front); c.lineTo(inset + side * .35, front); c.closePath(); c.clip();
+        const rw = Math.min(bw * 1.62, spots.length > 1 ? (spots[1] - spots[0]) * 1.12 : 1e9), rh = (front - back) * 1.5;
+        for (const x of spots) c.drawImage(rings, x - rw / 2, y - rh * .5, rw, rh);
+        c.restore();
+        const stones = artOf(look, 'stones');        // a pair of pebbles in each front corner, mirrored
+        if (stones) for (const m of [1, -1]) {
+          const w = Math.min(bw * .34, (spots[0] - inset - bw * .385) * .95), sh = w * stones.naturalHeight / stones.naturalWidth;
+          c.save(); c.translate(m > 0 ? inset + side * .5 : W - inset - side * .5, front + h * .02); c.scale(m, 1);
+          c.fillStyle = alphaOfCss(skin.shadow, .8); oval(c, w * .5, -sh * .06, w * .46, sh * .12); c.fill();
+          c.drawImage(stones, 0, -sh, w, sh); c.restore();
+        }
+      }
       return;
     }
 

@@ -92,13 +92,6 @@ window.PourArt = (() => {
       [ax, ay, bx, by, n, co],
       [n, top],
     ];
-    if (shape.cut) {                                 // cut glass: flat facets at the shoulder and the foot
-      const k = w * shape.cut, hollow = inset > bw * 0.06;
-      right.length = 0;
-      if (hollow) right.push([0, bottom], [w - r * 0.4, bottom, w, bottom - r * 0.42, w, bottom - r]);   // the hollow stays round
-      else right.push([0, bottom], [(w - k) * 0.6, bottom, (w - k) * 0.9, bottom - bw * 0.006, w - k, bottom - bw * 0.022], [w, bottom - k * 1.25]);
-      right.push([w, sh], [n, co], [n, top]);
-    }
     const pts = [];
     let [px, py] = right[0];
     pts.push([px, py]);
@@ -115,7 +108,6 @@ window.PourArt = (() => {
     const half = (m) => right.slice(1).forEach((s) => (s.length === 2 ? path.lineTo(m * s[0], s[1]) : path.bezierCurveTo(m * s[0], s[1], m * s[2], s[3], m * s[4], s[5])));
     path.moveTo(0, bottom); half(1);
     // back down the left side, by way of the sampled points' mirror
-    if (shape.cut) { left.forEach(([x, y]) => path.lineTo(x, y)); path.closePath(); return { path, pts: pts.concat(left) }; }
     path.lineTo(-n, top); path.lineTo(-n, co);
     path.bezierCurveTo(-bx, by, -ax, ay, -w, sh);
     path.lineTo(-w, bottom - r);
@@ -145,6 +137,7 @@ window.PourArt = (() => {
     const line = (a) => (dark ? `rgba(0,0,0,${a})` : alpha(darker(skin.edge, .42), a));
     const edge = (a) => (dark ? alpha(lighter(skin.edge, .3), a) : line(a));
     const back = pic((c) => {
+      if (look.glow) tube(c, true);
       c.fillStyle = gradient(c, 0, -bh, 0, 0, [[0, skin.glass[0]], [1, skin.glass[1]]]);
       c.fill(outer.path);
       c.save(); c.clip(outer.path);
@@ -276,7 +269,6 @@ window.PourArt = (() => {
         ? [[0, light(.1)], [.07, light(.2)], [.2, light(.07)], [.8, light(.07)], [.93, light(.2)], [1, light(.1)]]
         : [[0, light(.1)], [.07, light(.24)], [.2, light(.1)], [.8, light(.1)], [.93, light(.22)], [1, light(.1)]]);
       c.fill(wallRing, 'evenodd');
-      if (shape.cut && !dark) { c.fillStyle = line(.36); c.fill(wallRing, 'evenodd'); }   // smoky edges
 
       // the thick base: shade under the hollow, light gathered at the bottom, a glint at each end
       c.save(); c.clip(wallRing, 'evenodd'); below(-bw * .34);
@@ -319,27 +311,30 @@ window.PourArt = (() => {
       c.fillStyle = ends(.5 * s); c.fillRect(neck * .62, under, neck * .1, neckLow - under);
       c.restore();
       if (look.id === 'winter') { c.save(); c.clip(outer.path); frost(c); c.restore(); }
-      if (shape.cut) facets(c, line, light, edge, w);
+      if (look.glow) tube(c, false);
     }
 
-    // Cut glass: a bright plane on each shoulder, and the little faces at the foot.
-    function facets(c, line, light, edge, w) {
-      const half_ = bw / 2, k = half_ * shape.cut, sh = -bh * shape.shoulder, co = -bh * shape.collar, tint = (a) => `rgba(${dark ? '120,214,255' : '176,226,255'},${a})`;
-      const plane = (pts, style) => { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fillStyle = style; c.fill(); };
-      c.lineJoin = c.lineCap = 'round';
-      for (const m of [-1, 1]) {
-        const a = [m * (half_ - bw * .105), sh + bw * .02], b = [m * (neck - bw * .03), co + bw * .05], d = m < 0 ? .1 : .075;
-        plane([a, b, [b[0] - m * bw * d, b[1] + bw * .045], [a[0] - m * bw * d, a[1] + bw * .045]], gradient(c, a[0], a[1], b[0], b[1], [[0, m < 0 ? light(.85) : tint(.8)], [.55, m < 0 ? light(.5) : tint(.42)], [1, light(.04)]]));
-        // the foot: where the upright edge meets the slanted one
-        const top = [m * half_, -k * 1.25], low = [m * (half_ - k), -bw * .022], mid = [m * (half_ - bw * .10), -base * 1.15 - bw * .06], in_ = [m * (half_ - k - bw * .05), -base * .86];
-        plane([top, mid, in_, low], gradient(c, top[0], top[1], low[0], low[1], [[0, line(dark ? .34 : .3)], [.55, light(dark ? .14 : .28)], [1, line(dark ? .3 : .22)]]));
-        c.strokeStyle = dark ? edge(.5) : light(.6); c.lineWidth = w(.010);
-        c.beginPath(); c.moveTo(...top); c.lineTo(...mid); c.lineTo(...in_); c.lineTo(...low); c.stroke();
-        c.strokeStyle = dark ? line(.5) : line(.4); c.lineWidth = w(.008);
-        c.beginPath(); c.moveTo(top[0] - m * bw * .012, top[1] - bw * .012); c.lineTo(mid[0], mid[1] - bw * .014); c.stroke();
-        c.strokeStyle = light(dark ? .5 : .8); c.lineWidth = w(.010);             // corners catch the light
-        c.beginPath(); c.moveTo(m * half_ * .985, sh - bw * .004); c.lineTo(m * (half_ - bw * .085), sh + bw * .022); c.stroke();
+    // A soft glow: many thin layers, each a little narrower than the last, so no edge shows.
+    function haze(c, lit, widest, strength, stroke) {
+      const N = 26;
+      for (let k = 0; k < N; k++) { const t = 1 - k / N; c.strokeStyle = lit((strength * 2.6 / N) * (1 - t) ** 1.5 + .004); stroke(widest * t * t + 1); }
+    }
+
+    // Neon: a lit tube bent around the bottle, pink on one side and cyan on the other. Its glow is drawn
+    // behind the liquid and the tube itself in front, so the colors being sorted stay clean.
+    function tube(c, glowing) {
+      const under = -bh * .975 + bw * .1;
+      const lit = (a) => gradient(c, -bw / 2, -bh * .55, bw / 2, -bh * .35, [[0, `rgba(255,52,176,${a})`], [.34, `rgba(206,64,255,${a})`], [.66, `rgba(96,110,255,${a})`], [1, `rgba(24,226,255,${a})`]]);
+      c.save(); c.lineJoin = c.lineCap = 'round';
+      if (glowing) {
+        haze(c, lit, bw * .66, 1.05, (w) => { c.lineWidth = w; c.stroke(outer.path); });
+      } else {
+        c.beginPath(); c.rect(-bw, under, bw * 2, bh * 1.3); c.clip();
+        const path = outline(shape, bw, bh, bw * .012).path;
+        c.lineWidth = Math.max(1.6, bw * .042); c.strokeStyle = lit(1); c.stroke(path);
+        c.lineWidth = Math.max(.6, bw * .014); c.strokeStyle = 'rgba(255,255,255,.82)'; c.stroke(path);
       }
+      c.restore();
     }
 
     // The mouth of a clear bottle: a thick, rounded ring of glass, in two pictures
@@ -404,7 +399,12 @@ window.PourArt = (() => {
       arc(c, ly + lt * .46, 1.0, .14, .235, lt * .42, light(dark ? .56 : .8));
       c.restore();
       c.lineCap = 'round';
-      c.strokeStyle = edge(.76); c.lineWidth = Math.max(.55, bw * .013); c.stroke(face);
+      if (look.glow) {                               // the rim is lit too
+        const lit = (a) => gradient(c, -lw, 0, lw, 0, [[0, `rgba(255,52,176,${a})`], [.4, `rgba(190,70,255,${a})`], [1, `rgba(24,226,255,${a})`]]);
+        haze(c, lit, bw * .26, .5, (w) => { c.lineWidth = w; c.stroke(face); });
+        c.lineWidth = Math.max(1.4, bw * .034); c.strokeStyle = lit(1); c.stroke(face);
+        c.lineWidth = Math.max(.5, bw * .011); c.strokeStyle = 'rgba(255,255,255,.8)'; c.stroke(face);
+      } else { c.strokeStyle = edge(.76); c.lineWidth = Math.max(.55, bw * .013); c.stroke(face); }
       arc(c, ly + lh * .04, .86, .02, .98, bw * .011, dark ? edge(.6) : line(.55));   // the near edge of the opening
       arc(c, ly + lh * .02, .93, .56, .9, bw * .013, light(.92));
       snowRim(c, true);
@@ -606,7 +606,7 @@ window.PourArt = (() => {
         if (L.hidden || h < 2) continue;
         const hex = colors[L.c];
         if (!glows.has(hex)) glows.set(hex, picture(bw + m * 2, unit + m * 2, bw / 2 + m, m, Math.min(dpr, 1.5), (p) => {
-          p.shadowColor = alpha(hex, dark ? 0.62 : 0.42); p.shadowBlur = bw * 0.3 * Math.min(dpr, 1.5); p.fillStyle = hex;
+          p.shadowColor = alpha(hex, dark ? 0.9 : 0.7); p.shadowBlur = bw * 0.32 * Math.min(dpr, 1.5); p.fillStyle = hex;
           roundRect(p, -half * 0.86, 1, half * 1.72, unit - 2, bw * 0.08); p.fill();
         }));
         c.save(); c.translate(0, y); c.scale(1, (h + m * 2) / (unit + m * 2)); put(c, glows.get(hex), 0, 0); c.restore();
@@ -705,7 +705,7 @@ window.PourArt = (() => {
         const hex = colors[colorIndex];
         if (!lights.has(hex)) lights.set(hex, picture(bw * 2.2, bw * 0.7, bw * 0.8, bw * 0.35, dpr, (p) => {
           p.scale(1, 0.26);
-          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.6 : look.id === 'winter' || look.id === 'classic' || look.id === 'candy' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
+          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.8 : look.id === 'winter' || look.id === 'classic' || look.id === 'candy' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
           g.addColorStop(0, alpha(hex, k)); g.addColorStop(1, alpha(hex, 0));
           p.fillStyle = g; p.fillRect(-bw, -bw * 1.4, bw * 2.6, bw * 2.8);
         }));

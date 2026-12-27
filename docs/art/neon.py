@@ -16,7 +16,7 @@ def area(loc,size,e,col,at=(0,0,.4)):
     l=bpy.data.lights.new('a','AREA');l.size=size;l.energy=e;l.color=col;o=bpy.data.objects.new('a',l);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(at)-Vector(loc)).to_track_quat('-Z','Y').to_euler();return o
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;bg=w.node_tree.nodes['Background'];bg.inputs[0].default_value=(.62,.74,1,1)
 cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co
-STOPS=[(0,'#b43cf5'),(.22,'#a436f0'),(.42,'#5a3cf5'),(.60,'#1f6bff'),(.80,'#17b4f0'),(1,'#22e0ea')]
+STOPS=[(0,'#ff2fb0'),(.20,'#e83cf0'),(.42,'#8a44ff'),(.62,'#2f6bff'),(.82,'#12c4f5'),(1,'#18ecff')]
 if PART=='orb':
     g=graphite();N=128
     def lathe(prof):
@@ -31,7 +31,7 @@ if PART=='orb':
     mr=n.nodes.new('ShaderNodeMapRange');mr.inputs[1].default_value=-.56;mr.inputs[2].default_value=.56;L(sp.outputs[2],mr.inputs[0])
     r=ramp(n,[(0,hx('#7df7f4')),(.30,hx('#1fd0dc')),(.62,hx('#087f9a')),(1,hx('#1aa6bf'))]);L(mr.outputs[0],r.inputs[0])
     e=ramp(n,[(.0,(0,0,0)),(.62,(.02,.05,.06)),(.86,(.75,1,1))]);L(lw.outputs['Facing'],e.inputs[0]);ad=n.nodes.new('ShaderNodeMixRGB');ad.blend_type='SCREEN';ad.inputs[0].default_value=1;L(r.outputs[0],ad.inputs[1]);L(e.outputs[0],ad.inputs[2])
-    b.inputs['Base Color'].default_value=(*hx('#0a7f92'),1);L(ad.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=.82;b.inputs['Roughness'].default_value=.05;b.inputs['Coat Weight'].default_value=1;b.inputs['Coat Roughness'].default_value=.02
+    b.inputs['Base Color'].default_value=(*hx('#0a7f92'),1);L(ad.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=1.05;b.inputs['Roughness'].default_value=.05;b.inputs['Coat Weight'].default_value=1;b.inputs['Coat Roughness'].default_value=.02
     bpy.ops.mesh.primitive_uv_sphere_add(segments=96,ring_count=64,radius=.56,location=(0,0,1.06));o=bpy.context.object;o.data.materials.append(m)
     for p in o.data.polygons:p.use_smooth=True
     bg.inputs[1].default_value=.35
@@ -50,7 +50,7 @@ else:
     m,n,b=mat('light');L=n.links.new;tc=node(n,'ShaderNodeTexCoord');sp=n.nodes.new('ShaderNodeSeparateXYZ');L(tc.outputs['Object'],sp.inputs[0])
     mr=n.nodes.new('ShaderNodeMapRange');mr.inputs[1].default_value=-X/2;mr.inputs[2].default_value=X/2;L(sp.outputs[0],mr.inputs[0]);r=ramp(n,[(p,hx(c)) for p,c in STOPS]);L(mr.outputs[0],r.inputs[0])
     b.inputs['Base Color'].default_value=(0,0,0,1);L(r.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=3.2
-    c=bpy.data.curves.new('v','CURVE');c.dimensions='3D';c.bevel_depth=.020;c.bevel_resolution=6;c.use_fill_caps=True;s=c.splines.new('POLY');s.points.add(200)
+    c=bpy.data.curves.new('v','CURVE');c.dimensions='3D';c.bevel_depth=.030;c.bevel_resolution=6;c.use_fill_caps=True;s=c.splines.new('POLY');s.points.add(200)
     for i,p in enumerate(s.points):p.co=((i/200-.5)*(X-.42),-D/2+.022,-.172,1)
     o=bpy.data.objects.new('v',c);sc.collection.objects.link(o);c.materials.append(m)
     bg.inputs[1].default_value=.30
@@ -64,13 +64,13 @@ sc.render.filepath=os.path.abspath(out);bpy.ops.render.render(write_still=True)
 # --- the glow: the bright parts blurred, over the object as light and around it as a colored haze
 im=cv2.imread(out,cv2.IMREAD_UNCHANGED).astype(np.float32)/255;a=im[...,3:];rgb=im[...,:3]*a;Y,Xx=np.mgrid[0:H,0:W].astype(np.float32)
 if PART=='orb':
-    u=W/3.0;cy=H/2-(1.06-.48)*u*math.cos(tilt);src_=(np.hypot(Xx-W/2,Y-cy)<.57*u).astype(np.float32);col=np.zeros((H,W,3),np.float32)+np.array([.93,.85,.12],np.float32);sig=[(.10*u,.40),(.26*u,.75)]
+    u=W/3.0;cy=H/2-(1.06-.48)*u*math.cos(tilt);src_=(np.hypot(Xx-W/2,Y-cy)<.57*u).astype(np.float32);col=np.zeros((H,W,3),np.float32)+np.array([.93,.85,.12],np.float32);sig=[(.12*u,.55),(.34*u,1.5)]
 else:
     lit=(rgb.max(-1)>.80)&(rgb.max(-1)-rgb.min(-1)>.35);rows=np.where(lit.mean(1)>.3)[0];y0,y1=rows[0],rows[-1];src_=np.zeros((H,W),np.float32);src_[y0:y1+1,int(W*.035):int(W*.965)]=1
-    f=np.linspace(-.02,1.02,W);C=np.array([[int(c[k:k+2],16)/255 for k in(5,3,1)] for _,c in STOPS]);col=np.stack([np.interp(f,[p for p,_ in STOPS],C[:,k]) for k in range(3)],-1)[None].repeat(H,0).astype(np.float32);sig=[(5,1.),(16,2.4),(40,4.2)]
+    f=np.linspace(-.02,1.02,W);C=np.array([[int(c[k:k+2],16)/255 for k in(5,3,1)] for _,c in STOPS]);col=np.stack([np.interp(f,[p for p,_ in STOPS],C[:,k]) for k in range(3)],-1)[None].repeat(H,0).astype(np.float32);sig=[(6,1.3),(20,3.6),(48,7.)]
     core=np.exp(-((Y-(y0+y1)/2)/((y1-y0)*.26+.6))**2)[...,None]*src_[...,None];rgb=rgb*(1-core*.75)+core*.75*a
-haze=sum(cv2.GaussianBlur(src_,(0,0),s_)*k for s_,k in sig);haze=np.clip(haze,0,.85)[...,None]
+haze=sum(cv2.GaussianBlur(src_,(0,0),s_)*k for s_,k in sig);haze=np.clip(haze,0,.92)[...,None]
 rgb=1-(1-rgb)*(1-haze*col*.55*(a>.5)) if PART!='orb' else rgb
-A=a+(1-a)*haze*(.62 if PART=='orb' else .55);P=rgb+(1-a)*haze*(.62 if PART=='orb' else .55)*col
+A=a+(1-a)*haze*(.80 if PART=='orb' else .76);P=rgb+(1-a)*haze*(.80 if PART=='orb' else .76)*col
 edge=np.minimum(np.minimum(Xx,W-1-Xx),np.minimum(Y,H-1-Y))[...,None];fade=np.clip(edge/26,0,1);A=np.maximum(a,A*fade);P=np.where(a>.5,P,P*fade)
 o_=np.concatenate([P/np.maximum(A,1e-4),A],-1);cv2.imwrite(out,(np.clip(o_,0,1)*255).round().astype(np.uint8))

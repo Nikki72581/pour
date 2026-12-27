@@ -20,7 +20,7 @@ test('every picture a theme uses is a local WebP file in the offline cache', () 
   const files = /const FILES = (\{[\s\S]*?\n  \});/.exec(read('art.js'))[1];
   for (const [id, parts] of Object.entries(new Function(`return ${files}`)())) {
     assert.ok(T.LOOKS.some((l) => l.id === id), id);
-    for (const name of Object.values(parts)) used.add(`assets/${id}/${name}.webp`);
+    for (const name of Object.values(parts)) used.add(`assets/${name.includes('/') ? name : `${id}/${name}`}.webp`);
   }
   assert.ok(used.size >= 8);
   for (const asset of used) {

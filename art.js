@@ -18,6 +18,7 @@ window.PourArt = (() => {
   // drawn version, so the board is simply laid out again once load() has answered.
   const FILES = {
     classic: { shelf: 'linen-shelf', stopper: 'cork' },
+    twilight: { shelf: 'stone-shelf', stopper: 'classic/cork' },      // the same cork as Classic Paper's
     neon: { shelf: 'light-shelf', stopper: 'orb-stopper' },
     candy: { shelf: 'biscuit-shelf', stopper: 'rainbow-lollipop', neck: 'candy-twist' },
     garden: { shelf: 'moss-shelf', stopper: 'daisy-cork', neck: 'neck-vine' },
@@ -32,7 +33,7 @@ window.PourArt = (() => {
       const img = new Image();
       img.onload = () => { (art[id] || (art[id] = {}))[part] = img; resolve(true); };
       img.onerror = () => resolve(false);
-      img.src = `./assets/${id}/${name}.webp`;
+      img.src = `./assets/${name.includes('/') ? name : id + '/' + name}.webp`;
     }))).then((ok) => ok.some(Boolean)));
   }
   const artOf = (look, part) => (art[look.id] || {})[part];
@@ -705,7 +706,7 @@ window.PourArt = (() => {
         const hex = colors[colorIndex];
         if (!lights.has(hex)) lights.set(hex, picture(bw * 2.2, bw * 0.7, bw * 0.8, bw * 0.35, dpr, (p) => {
           p.scale(1, 0.26);
-          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.8 : look.id === 'winter' || look.id === 'classic' || look.id === 'candy' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
+          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.8 : look.id === 'winter' || look.id === 'classic' || look.id === 'twilight' || look.id === 'candy' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
           g.addColorStop(0, alpha(hex, k)); g.addColorStop(1, alpha(hex, 0));
           p.fillStyle = g; p.fillRect(-bw, -bw * 1.4, bw * 2.6, bw * 2.8);
         }));
@@ -909,7 +910,7 @@ window.PourArt = (() => {
   // 0,0 is the middle of the mouth; n is half the width of the neck.
   // A rendered stopper is 3 units wide, a unit being just over the mouth's radius. This is how far
   // above the mouth the middle of each picture is, in the same units (the last number docs/art renders with).
-  const STOPPER_VIEW = { classic: 0, candy: 0.97, neon: 0.48, garden: 0.77, cabin: 0.35, winter: 0.95, zen: 0.95 };
+  const STOPPER_VIEW = { classic: 0, candy: 0.97, neon: 0.48, twilight: 0, garden: 0.77, cabin: 0.35, winter: 0.95, zen: 0.95 };
   function stopperImage(c, img, n, view) {
     const w = n * 3.1, h = w * img.naturalHeight / img.naturalWidth;
     c.imageSmoothingQuality = 'high';
@@ -1030,7 +1031,7 @@ window.PourArt = (() => {
       // How tall to draw it, how much of it is above where the bottles stand, and where the wood ends.
       const [h, above, foot] = look.id === 'garden' ? [Math.min(natural * 1.42, d * 2.45), .34, .65]
         : look.id === 'winter' ? [clamp(natural * 1.25, d * 1.7, d * 2.5), .27, .64]
-        : look.id === 'classic' ? [clamp(natural * 1.3, d * 1.1, d * 1.6), .32, 1]
+        : look.id === 'classic' || look.id === 'twilight' ? [clamp(natural * 1.3, d * 1.1, d * 1.6), .32, 1]
         : look.id === 'neon' ? [clamp(natural * 1.25, d * 2.4, d * 3.6), .33, .56]
         : look.id === 'candy' ? [clamp(natural * 1.35, d * 1.35, d * 2.1), .30, .86]
         : look.id === 'zen' ? [clamp(natural * 1.45, d * 1.45, d * 2.1), .37, 1] : [clamp(natural * 1.3, d * 1.05, d * 1.5), .30, 1];

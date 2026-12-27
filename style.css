@@ -211,6 +211,31 @@ body { font-variant-numeric: lining-nums; }
 :root[data-look='cabin'] .tool:disabled .count { background: #b99a76; }
 :root[data-look='cabin'][data-theme='dark'] .tool:disabled .count { background: #6b4f39; }
 
+/* Classic Paper: handmade paper. The texture is only light and shade, so one tile works in both modes. */
+:root[data-look='classic'] {
+  --paper: #f3ebdf; --paper-2: #e8ddce; --ink: #2b2622; --muted: #4e453b;
+  --line: #cdbda8; --bar: #c4b39d; --frame: #faf4ea;
+  --btn-line: #b8a68f; --veil: rgba(243,235,223,.95);
+  --scene-top: #efe6d9; --scene-bottom: #e6dac9;
+  --scene-art: radial-gradient(ellipse at 22% 12%,rgba(255,252,246,.6),transparent 58%),
+      radial-gradient(ellipse at 88% 100%,rgba(120,96,66,.12),transparent 54%);
+}
+:root[data-look='classic'][data-theme='dark'] {
+  --paper: #2d2622; --paper-2: #211c19; --ink: #f4ebdf; --muted: #c8baa9;
+  --line: #5a4d43; --bar: #4a3f37; --frame: #3a312b;
+  --btn-line: #7d6d60; --veil: rgba(35,30,26,.96);
+  --scene-top: #322a25; --scene-bottom: #231d1a;
+  --scene-art: radial-gradient(ellipse at 24% 10%,rgba(150,124,100,.14),transparent 56%);
+}
+:root[data-look='classic'] .card { isolation: isolate; overflow: hidden; }
+:root[data-look='classic'] .card::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  background: url('./assets/classic/paper.webp') 0 0 / 213px;
+}
+.look-classic { --prev-top: light-dark(#efe6d9,#322a25); --prev-bottom: light-dark(#e6dac9,#231d1a); }
+:root[data-look='classic'] .tool:disabled .count { background: #b5a48d; }
+:root[data-look='classic'][data-theme='dark'] .tool:disabled .count { background: #66574b; }
+
 /* Zen Stone: a plaster wall with the shadow of bamboo leaves, drawn the same way as the cabin's maple. */
 :root[data-look='zen'] {
   --paper: #efe2d0; --paper-2: #dfceb7; --ink: #2a221a; --muted: #43372a;

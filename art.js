@@ -17,6 +17,7 @@ window.PourArt = (() => {
   // fetched the first time it's shown. Until then, and if one can't load, everything has a
   // drawn version, so the board is simply laid out again once load() has answered.
   const FILES = {
+    classic: { shelf: 'linen-shelf', stopper: 'cork' },
     garden: { shelf: 'moss-shelf', stopper: 'daisy-cork', neck: 'neck-vine' },
     cabin: { shelf: 'walnut-shelf', stopper: 'acorn-stopper', neck: 'twine' },
     winter: { shelf: 'ice-shelf', stopper: 'crystal-stopper', rim: 'snow-rim', shoulder: 'frost-shoulder', foot: 'frost-foot' },
@@ -672,7 +673,7 @@ window.PourArt = (() => {
         const hex = colors[colorIndex];
         if (!lights.has(hex)) lights.set(hex, picture(bw * 2.2, bw * 0.7, bw * 0.8, bw * 0.35, dpr, (p) => {
           p.scale(1, 0.26);
-          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.75 : look.id === 'winter' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
+          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.75 : look.id === 'winter' || look.id === 'classic' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
           g.addColorStop(0, alpha(hex, k)); g.addColorStop(1, alpha(hex, 0));
           p.fillStyle = g; p.fillRect(-bw, -bw * 1.4, bw * 2.6, bw * 2.8);
         }));
@@ -876,7 +877,7 @@ window.PourArt = (() => {
   // 0,0 is the middle of the mouth; n is half the width of the neck.
   // A rendered stopper is 3 units wide, a unit being just over the mouth's radius. This is how far
   // above the mouth the middle of each picture is, in the same units (the last number docs/art renders with).
-  const STOPPER_VIEW = { garden: 0.77, cabin: 0.35, winter: 0.95, zen: 0.95 };
+  const STOPPER_VIEW = { classic: 0, garden: 0.77, cabin: 0.35, winter: 0.95, zen: 0.95 };
   function stopperImage(c, img, n, view) {
     const w = n * 3.1, h = w * img.naturalHeight / img.naturalWidth;
     c.imageSmoothingQuality = 'high';
@@ -969,6 +970,19 @@ window.PourArt = (() => {
   };
 
   // ---------- Shelves ----------
+  // The same picture in a darker color: dyed, then cut back to its own outline.
+  const dyed = new Map();
+  function tinted(img, color) {
+    if (!dyed.has(img)) {
+      const el = document.createElement('canvas'), c = el.getContext('2d');
+      el.width = el.naturalWidth = img.naturalWidth; el.height = el.naturalHeight = img.naturalHeight;
+      c.drawImage(img, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = color; c.fillRect(0, 0, el.width, el.height);
+      c.globalCompositeOperation = 'destination-in'; c.drawImage(img, 0, 0);
+      dyed.set(img, el);
+    }
+    return dyed.get(img);
+  }
+
   /* One shelf, right across the board. `y` is where bottles stand and `d` how deep it looks.
    * spots are the bottles' middles (Zen rakes its sand around them). */
   function shelf(c, look, dark, W, y, d, spots, bw, seed, dpr) {
@@ -977,12 +991,14 @@ window.PourArt = (() => {
     const top = y - d * 0.5, lip = y + d * 0.42, face = d * 0.52, low = lip + face;
     const far = W + 40, at = -20;
 
-    const board = artOf(look, 'shelf');
+    let board = artOf(look, 'shelf');
     if (board) {
+      if (dark && look.darkShelf) board = tinted(board, look.darkShelf);
       const inset = Math.min(7, W * .018), width = W - 2 * inset, natural = width * board.naturalHeight / board.naturalWidth;
       // How tall to draw it, how much of it is above where the bottles stand, and where the wood ends.
       const [h, above, foot] = look.id === 'garden' ? [Math.min(natural * 1.42, d * 2.45), .34, .65]
         : look.id === 'winter' ? [clamp(natural * 1.25, d * 1.7, d * 2.5), .27, .64]
+        : look.id === 'classic' ? [clamp(natural * 1.3, d * 1.1, d * 1.6), .32, 1]
         : look.id === 'zen' ? [clamp(natural * 1.45, d * 1.45, d * 2.1), .37, 1] : [clamp(natural * 1.3, d * 1.05, d * 1.5), .30, 1];
       const topY = y - h * above, woodBottom = topY + h * foot;
       c.save();

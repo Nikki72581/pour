@@ -178,6 +178,15 @@
   winter.light = { ...winter.light, glass: ['rgba(246,250,253,.24)', 'rgba(238,245,249,.24)'], edge: '#4f7898', rim: 'rgba(255,255,255,.95)', spec: .95, motes: '#ffffff', shadow: 'rgba(38,92,142,.24)' };
   winter.dark = { ...winter.dark, glass: ['rgba(206,232,250,.05)', 'rgba(130,180,215,.10)'], edge: '#9cc6e2', rim: 'rgba(235,248,255,.9)', spec: .95, shadow: 'rgba(6,34,62,.42)' };
 
+  // Classic Paper: plain clear glass and natural corks on linen, against handmade paper.
+  const classic = LOOKS.find((l) => l.id === 'classic');
+  classic.polished = true;
+  classic.glint = '255,248,238';
+  classic.darkShelf = '#a3958a';
+  classic.shape = { ...classic.shape, shoulder: 0.785, square: 0.35, base: 0.52 };
+  classic.light = { ...classic.light, glass: ['rgba(255,252,246,.07)', 'rgba(224,214,200,.11)'], edge: '#77695a', rim: 'rgba(255,253,248,.92)', spec: .92, lip: ['#a89a88', '#fbf6ee'], shadow: 'rgba(76,58,38,.24)' };
+  classic.dark = { ...classic.dark, glass: ['rgba(255,248,238,.045)', 'rgba(186,170,150,.09)'], edge: '#c2b4a2', rim: 'rgba(255,248,236,.88)', spec: .92, lip: ['#75695c', '#eee4d6'] };
+
   // Zen Stone: clear glass standing in speckled stoneware, on raked sand.
   const zen = LOOKS.find((l) => l.id === 'zen');
   zen.polished = true;

@@ -107,7 +107,10 @@ walnut shelf, a twine neck wrap and an acorn stopper, rendered with
 `docs/art/cabin.py`, and a maple leaf shadow for the wall, made with
 `docs/art/leaf-shadow.py`. Winter Frost has six in `assets/winter/`: an ice
 shelf, a crystal stopper and the snow on the rim (`docs/art/winter.py`), and the
-frost on the glass and the wall's snowflakes (`docs/art/frost.py`). A theme's pictures load when it is chosen, or when
+frost on the glass and the wall's snowflakes (`docs/art/frost.py`). Zen Stone has
+seven in `assets/zen/`: a sand shelf, the raked circles laid over it at each
+bottle, end pebbles, a pebble stopper, and a stoneware collar and foot
+(`docs/art/zen.py`), plus a bamboo shadow (`docs/art/bamboo-shadow.py`). A theme's pictures load when it is chosen, or when
 the theme list opens. To add another theme's pictures, list them in `FILES` in
 `art.js` and in the offline list in `sw.js`.
 

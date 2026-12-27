@@ -178,6 +178,14 @@
   winter.light = { ...winter.light, glass: ['rgba(246,250,253,.24)', 'rgba(238,245,249,.24)'], edge: '#4f7898', rim: 'rgba(255,255,255,.95)', spec: .95, motes: '#ffffff', shadow: 'rgba(38,92,142,.24)' };
   winter.dark = { ...winter.dark, glass: ['rgba(206,232,250,.05)', 'rgba(130,180,215,.10)'], edge: '#9cc6e2', rim: 'rgba(235,248,255,.9)', spec: .95, shadow: 'rgba(6,34,62,.42)' };
 
+  // Zen Stone: clear glass standing in speckled stoneware, on raked sand.
+  const zen = LOOKS.find((l) => l.id === 'zen');
+  zen.polished = true;
+  zen.glint = '255,246,232';
+  zen.description = 'Stoneware and pebbles on raked sand';
+  zen.light = { ...zen.light, glass: ['rgba(255,250,240,.07)', 'rgba(222,206,180,.12)'], edge: '#7d6a52', rim: 'rgba(255,252,244,.92)', spec: .92, shadow: 'rgba(84,58,30,.24)' };
+  zen.dark = { ...zen.dark, glass: ['rgba(255,244,226,.05)', 'rgba(190,170,140,.10)'], edge: '#c4b190', rim: 'rgba(255,246,228,.88)', spec: .92 };
+
   // The optical material is shared; neon retains its emissive renderer.
   // Its shoulder flows out of the neck, and the glass itself is nearly invisible: `thin` lowers the tint.
   const thin = (css, k) => css.replace(/([\d.]+)\)$/, (_, a) => `${+(a * k).toFixed(3)})`);

@@ -113,7 +113,9 @@ bottle, end pebbles, a pebble stopper, and a stoneware collar and foot
 (`docs/art/zen.py`), plus a bamboo shadow (`docs/art/bamboo-shadow.py`). Classic
 Paper has three in `assets/classic/`: a linen shelf, dyed darker by `art.js` in
 dark mode, and a cork (`docs/art/paper.py`), plus a repeating paper texture
-(`docs/art/paper-texture.py`). A theme's pictures load when it is chosen, or when
+(`docs/art/paper-texture.py`). Candy Shop has three in `assets/candy/`: an iced
+biscuit shelf, a rainbow lollipop and a candy twist (`docs/art/candy.py`). Its
+rainbows are plain CSS. A theme's pictures load when it is chosen, or when
 the theme list opens. To add another theme's pictures, list them in `FILES` in
 `art.js` and in the offline list in `sw.js`.
 

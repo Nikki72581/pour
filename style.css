@@ -211,6 +211,33 @@ body { font-variant-numeric: lining-nums; }
 :root[data-look='cabin'] .tool:disabled .count { background: #b99a76; }
 :root[data-look='cabin'][data-theme='dark'] .tool:disabled .count { background: #6b4f39; }
 
+/* Candy Shop: cream by day, a deep blue night, and a soft rainbow bending around two corners. */
+:root[data-look='candy'] {
+  --paper: #fbecd9; --paper-2: #f2ddc4; --ink: #2f241d; --muted: #554437;
+  --line: #d9bfa2; --bar: #cfb193; --frame: #fff6ea;
+  --btn-line: #c4a486; --veil: rgba(251,236,217,.95);
+  --scene-top: #fbecd8; --scene-bottom: #f4dfc6; --bow: .25;
+  --scene-art: radial-gradient(ellipse at 50% 40%,rgba(255,252,246,.6),transparent 62%);
+}
+:root[data-look='candy'][data-theme='dark'] {
+  --paper: #18204a; --paper-2: #10173a; --ink: #f8f1e8; --muted: #c3c7e2;
+  --line: #3b4680; --bar: #323c72; --frame: #222b5c;
+  --btn-line: #6470ac; --veil: rgba(18,25,60,.96);
+  --scene-top: #17204b; --scene-bottom: #0d1331; --bow: .28;
+  --scene-art: radial-gradient(ellipse at 50% 46%,rgba(70,86,170,.22),transparent 62%);
+}
+:root[data-look='candy'] .card { isolation: isolate; overflow: hidden; }
+:root[data-look='candy'] .card::before,
+:root[data-look='candy'] .card::after {
+  content: ''; position: absolute; width: min(92%, 78vh); aspect-ratio: 1; pointer-events: none; z-index: -1; opacity: var(--bow);
+  background: radial-gradient(closest-side,transparent 44%,#9a5fe0 56%,#3f9fee 64%,#4fcf8a 71%,#ffe04a 78%,#ff9a3d 85%,#ff5f86 90%,transparent 100%);
+}
+:root[data-look='candy'] .card::before { top: 0; left: 0; transform: translate(-62%,-52%); }
+:root[data-look='candy'] .card::after { right: 0; bottom: 0; transform: translate(60%,56%); }
+.look-candy { --prev-art: none; --prev-top: light-dark(#fbecd8,#17204b); --prev-bottom: light-dark(#f4dfc6,#0d1331); }
+:root[data-look='candy'] .tool:disabled .count { background: #c2a283; }
+:root[data-look='candy'][data-theme='dark'] .tool:disabled .count { background: #4d5894; }
+
 /* Classic Paper: handmade paper. The texture is only light and shade, so one tile works in both modes. */
 :root[data-look='classic'] {
   --paper: #f3ebdf; --paper-2: #e8ddce; --ink: #2b2622; --muted: #4e453b;

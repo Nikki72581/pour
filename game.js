@@ -448,7 +448,8 @@
       for (const date of completedDates(store.get('daily.v1.completed', []))) completed.add(date);
       completed.add(state.day);
       store.set('daily.v1.completed', [...completed].sort());
-      if (window.Cozy) window.Cozy.levelDone(0, { mode: 'daily' });
+      // For the app's daily leaderboard: fewest pours is best. Not ranked with an undo, a bottle or a hint.
+      if (window.Cozy) window.Cozy.levelDone(0, { mode: 'daily', day: state.day, score: state.helped ? null : state.moves });
       const streak = dailyStats([...completed]).current;
       eyebrow = 'DAILY · COMPLETE';
       text = `Sorted in ${pours}. ${streak > 1 ? `That's ${streak} days in a row.` : `The next puzzle arrives at ${nextDailyTime()}.`}`;

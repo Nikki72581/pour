@@ -210,3 +210,29 @@ body { font-variant-numeric: lining-nums; }
 .look-cabin { --prev-art: none; --prev-top: light-dark(#e5cfb1,#2e1c12); --prev-bottom: light-dark(#d2b692,#170d07); }
 :root[data-look='cabin'] .tool:disabled .count { background: #b99a76; }
 :root[data-look='cabin'][data-theme='dark'] .tool:disabled .count { background: #6b4f39; }
+
+/* Winter Frost: cold light falling across a pale blue wall, or a night sky, with a few snowflakes. */
+:root[data-look='winter'] {
+  --paper: #dcebf6; --paper-2: #c3dbec; --ink: #10222f; --muted: #29404f;
+  --line: #8fb2ca; --bar: #90b2ca; --frame: #ecf5fb;
+  --btn-line: #7ea4be; --veil: rgba(220,235,246,.95);
+  --scene-top: #cadfee; --scene-bottom: #b4cbdb; --beam: rgba(255,255,255,.34);
+  --scene-art: radial-gradient(ellipse at 50% 52%,rgba(240,249,255,.5),transparent 62%);
+}
+:root[data-look='winter'][data-theme='dark'] {
+  --paper: #112a40; --paper-2: #0c2033; --ink: #eef7fd; --muted: #b7cfe0;
+  --line: #34566f; --bar: #2b4b64; --frame: #193850;
+  --btn-line: #5d86a3; --veil: rgba(13,34,53,.96);
+  --scene-top: #14304a; --scene-bottom: #091a2b; --beam: rgba(130,184,222,.10);
+  --scene-art: radial-gradient(ellipse at 50% 46%,rgba(58,106,146,.26),transparent 62%);
+}
+:root[data-look='winter'] .card { isolation: isolate; overflow: hidden; }
+:root[data-look='winter'] .card::before,
+:root[data-look='winter'] .card::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+:root[data-look='winter'] .card::before {
+  background: linear-gradient(118deg,transparent 12%,var(--beam) 22%,transparent 31%,transparent 37%,var(--beam) 45%,transparent 60%);
+}
+:root[data-look='winter'] .card::after { background: url('./assets/winter/snowflakes.webp') center / cover no-repeat; }
+.look-winter { --prev-art: none; --prev-top: light-dark(#cadfee,#14304a); --prev-bottom: light-dark(#b4cbdb,#091a2b); }
+:root[data-look='winter'] .tool:disabled .count { background: #86a9c1; }
+:root[data-look='winter'][data-theme='dark'] .tool:disabled .count { background: #44677f; }

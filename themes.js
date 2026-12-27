@@ -22,7 +22,7 @@
     { id: 'garden', name: 'Garden', colors: '#d6443e #7ac0e1 #f2cc4a #7eb14b #b284ce #f08b40 #375eb1 #f6a9bd #2d6a45 #8a5a34 #a63b72 #f8ecd6' },
     { id: 'candy', name: 'Candy', colors: '#e6345d #49b4df #ffd140 #5cc08a #9973da #ff943d #324fbe #fd9ec3 #1c7b70 #7d3f28 #b52a95 #fdf4d7' },
     { id: 'cabin', name: 'Autumn', colors: '#ad2f1c #8fb8bd #eec14c #899937 #8d6a9b #e86f06 #36516a #edab97 #34523a #6d4715 #7d2440 #eae8fc', last: 'Frost' },
-    { id: 'winter', name: 'Winter Berry', colors: '#bb3e5c #8fcbea #f1da8b #5da890 #a69be6 #df956b #2b4f96 #ed99c2 #246067 #6b5966 #7f3296 #ffe8f0' },
+    { id: 'winter', name: 'Winter Berry', colors: '#bb3e5c #5cb0e6 #f1da8b #5da890 #a69be6 #df956b #2b4f96 #ed99c2 #246067 #6b5966 #7f3296 #ffe8f0' },
     { id: 'zen', name: 'River Stone', colors: '#c6442f #90b9c4 #d5ab35 #8fa06f #a68eba #df8c58 #435879 #e8b0b1 #376150 #70503c #8c425f #c5eecb', last: 'Jade' },
     { id: 'neon', name: 'Neon', colors: '#fc2260 #28ceee #fed826 #2de06a #a874f8 #fa8a22 #195ee5 #fd9bd8 #088a7a #b5521f #d015a9 #e4effe', last: 'White' },
     // Chosen to stay apart with the common types of color blindness.
@@ -171,8 +171,22 @@
   cabin.light = { ...cabin.light, glass: ['rgba(255,246,230,.07)', 'rgba(214,180,136,.13)'], edge: '#7b5c3c', rim: 'rgba(255,250,238,.92)', spec: .92, lip: ['#96754f', '#fbf0dc'] };
   cabin.dark = { ...cabin.dark, glass: ['rgba(255,236,206,.05)', 'rgba(196,152,100,.10)'], edge: '#c0a07a', rim: 'rgba(255,240,216,.88)', spec: .92, lip: ['#7b5f42', '#f4e2c6'] };
 
+  // Winter Frost: clear, cold glass with ice ferns, snow on the rim and an icy ledge.
+  const winter = LOOKS.find((l) => l.id === 'winter');
+  winter.polished = true;
+  winter.description = 'Frosted glass on snow and ice';
+  winter.light = { ...winter.light, glass: ['rgba(246,250,253,.24)', 'rgba(238,245,249,.24)'], edge: '#4f7898', rim: 'rgba(255,255,255,.95)', spec: .95, motes: '#ffffff', shadow: 'rgba(38,92,142,.24)' };
+  winter.dark = { ...winter.dark, glass: ['rgba(206,232,250,.05)', 'rgba(130,180,215,.10)'], edge: '#9cc6e2', rim: 'rgba(235,248,255,.9)', spec: .95, shadow: 'rgba(6,34,62,.42)' };
+
   // The optical material is shared; neon retains its emissive renderer.
-  for (const look of LOOKS) if (!look.glow) look.opticalGlass = true;
+  // Its shoulder flows out of the neck, and the glass itself is nearly invisible: `thin` lowers the tint.
+  const thin = (css, k) => css.replace(/([\d.]+)\)$/, (_, a) => `${+(a * k).toFixed(3)})`);
+  for (const look of LOOKS) if (!look.glow) {
+    look.opticalGlass = true;
+    look.shape = { ...look.shape, flow: true };
+    if (!look.polished) for (const skin of [look.light, look.dark]) skin.glass = skin.glass.map((g) => thin(g, 0.35));
+  }
+  cabin.shape = { ...cabin.shape, shoulder: 0.785, base: 0.46, square: 0.6 };
   const lookById = (id) => LOOKS.find((l) => l.id === (id === 'garden-glass' ? 'garden' : id)) || LOOKS.find((l) => l.id === 'classic');
   // The palette to pour with: the player's pick, or the theme's own.
   const paletteFor = (id, look) => PALETTES.find((p) => p.id === (id === MATCH ? (look.id === 'twilight' ? 'winter' : look.id) : id)) || PALETTES[0];

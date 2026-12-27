@@ -10,16 +10,17 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v34';
+const VERSION = 'v35';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/move-home.js?v=34', '/shared.css?v=34', '/style.css?v=34',
-  '/shared.js?v=34', '/puzzle.js?v=34', '/rewards.js?v=34', '/themes.js?v=34', '/art.js?v=34', '/effects.js?v=34',
-  '/sound.js?v=34', '/board.js?v=34', '/game.js?v=34', '/more-games.js?v=34', '/more-games.css?v=34', '/pwa.js?v=34',
+  '/', '/index.html', '/move-home.js?v=35', '/shared.css?v=35', '/style.css?v=35',
+  '/shared.js?v=35', '/puzzle.js?v=35', '/rewards.js?v=35', '/themes.js?v=35', '/art.js?v=35', '/effects.js?v=35',
+  '/sound.js?v=35', '/board.js?v=35', '/game.js?v=35', '/more-games.js?v=35', '/more-games.css?v=35', '/pwa.js?v=35',
   '/assets/garden/moss-shelf.webp', '/assets/garden/sprig.webp', '/assets/garden/daisy-cork.webp', '/assets/garden/neck-vine.webp',
   '/assets/classic/linen-shelf.webp', '/assets/classic/cork.webp', '/assets/classic/paper.webp',
   '/assets/candy/biscuit-shelf.webp', '/assets/candy/rainbow-lollipop.webp', '/assets/candy/candy-twist.webp',
   '/assets/neon/light-shelf.webp', '/assets/neon/orb-stopper.webp', '/assets/neon/tubes-pink.webp', '/assets/neon/tubes-cyan.webp',
+  '/assets/twilight/stone-shelf.webp', '/assets/twilight/aurora.webp', '/assets/twilight/stars.webp', '/assets/twilight/dunes-dusk.webp', '/assets/twilight/dunes-night.webp',
   '/assets/cabin/walnut-shelf.webp', '/assets/cabin/acorn-stopper.webp', '/assets/cabin/twine.webp', '/assets/cabin/maple-shadow.webp',
   '/assets/winter/ice-shelf.webp', '/assets/winter/crystal-stopper.webp', '/assets/winter/snow-rim.webp', '/assets/winter/frost-shoulder.webp', '/assets/winter/frost-foot.webp', '/assets/winter/snowflakes.webp',
   '/assets/zen/sand-shelf.webp', '/assets/zen/pebble-stopper.webp', '/assets/zen/stone-collar.webp', '/assets/zen/stone-foot.webp', '/assets/zen/sand-rings.webp', '/assets/zen/end-pebbles.webp', '/assets/zen/bamboo-shadow.webp',

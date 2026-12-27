@@ -204,6 +204,17 @@
   zen.light = { ...zen.light, glass: ['rgba(255,250,240,.07)', 'rgba(222,206,180,.12)'], edge: '#7d6a52', rim: 'rgba(255,252,244,.92)', spec: .92, shadow: 'rgba(84,58,30,.24)' };
   zen.dark = { ...zen.dark, glass: ['rgba(255,244,226,.05)', 'rgba(190,170,140,.10)'], edge: '#c4b190', rim: 'rgba(255,246,228,.88)', spec: .92 };
 
+  // Twilight: sea-green glass on satin stone, in the desert under the northern lights.
+  const twilight = LOOKS.find((l) => l.id === 'twilight');
+  twilight.polished = true;
+  twilight.glint = '226,246,250';
+  twilight.darkShelf = '#465c86';
+  twilight.description = 'Clear glass under a desert aurora';
+  twilight.pieces = ['#7df0c8', '#b98cf0', '#8fd0f0', '#f6c9a4', '#fff3da'];
+  twilight.shape = { ...twilight.shape, shoulder: 0.785, base: 0.56, square: 0.3 };
+  twilight.light = { ...twilight.light, glass: ['rgba(246,250,252,.10)', 'rgba(206,222,226,.14)'], edge: '#4f7078', rim: 'rgba(255,255,255,.92)', spec: .92, lip: ['#7b9aa0', '#f2f9f8'], shadow: 'rgba(58,48,84,.28)', motes: '#ffffff' };
+  twilight.dark = { ...twilight.dark, glass: ['rgba(190,226,240,.05)', 'rgba(132,176,206,.09)'], edge: '#8fc4c8', rim: 'rgba(232,250,255,.88)', spec: .92, lip: ['#3f6477', '#cfeeee'], shadow: 'rgba(4,6,28,.52)', motes: '#bfeee0' };
+
   // Neon: clear glass with a lit tube bent around it, on graphite shelves with a strip of light.
   const neon = LOOKS.find((l) => l.id === 'neon');
   neon.polished = neon.opticalGlass = true;

@@ -211,6 +211,38 @@ body { font-variant-numeric: lining-nums; }
 :root[data-look='cabin'] .tool:disabled .count { background: #b99a76; }
 :root[data-look='cabin'][data-theme='dark'] .tool:disabled .count { background: #6b4f39; }
 
+/* Twilight: the desert under the northern lights, at nightfall or in the last pastel light. Three layers:
+   the aurora, the stars with a crescent moon, and the dunes along the bottom. */
+:root[data-look='twilight'] {
+  --paper: #e4e4ef; --paper-2: #d6d3e2; --ink: #1f2438; --muted: #3e4259;
+  --line: #abaecb; --bar: #9fa3c3; --frame: #f3f2f8;
+  --btn-line: #9a9dbd; --veil: rgba(228,228,239,.95);
+  --scene-top: #c0cbe2; --scene-bottom: #c6bcd4; --aurora: .74; --dunes: url('./assets/twilight/dunes-dusk.webp');
+  --scene-art: linear-gradient(180deg,transparent 56%,rgba(250,190,176,.36) 78%,transparent 92%);
+}
+:root[data-look='twilight'][data-theme='dark'] {
+  --paper: #1b2350; --paper-2: #131a3e; --ink: #f4f3fb; --muted: #c2c8e4;
+  --line: #3c4780; --bar: #333e74; --frame: #252f62;
+  --btn-line: #6470a8; --veil: rgba(21,28,66,.96);
+  --scene-top: #11173f; --scene-bottom: #222a5c; --aurora: 1; --dunes: url('./assets/twilight/dunes-night.webp');
+  --scene-art: linear-gradient(180deg,transparent 50%,rgba(128,72,150,.50) 78%,transparent 92%);
+}
+:root[data-look='twilight'] .card { isolation: isolate; overflow: hidden; }
+:root[data-look='twilight'] .card::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -2; opacity: var(--aurora);
+  background: url('./assets/twilight/aurora.webp') center top / 100% auto no-repeat, url('./assets/twilight/stars.webp') center top / cover no-repeat;
+}
+:root[data-look='twilight'] .card::after {
+  content: ''; position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 1000 / 560; max-height: 38%; pointer-events: none; z-index: -1;
+  background: var(--dunes) center top / cover no-repeat;
+}
+:root[data-look='twilight'] .hint { color: var(--ink); }
+:root[data-look='twilight'] .tool:disabled { background: rgba(236,234,244,.42); }
+:root[data-look='twilight'][data-theme='dark'] .tool:disabled { background: rgba(20,27,66,.46); }
+.look-twilight { --prev-top: light-dark(#c0cbe2,#11173f); --prev-bottom: light-dark(#e2ccd4,#3a3270); }
+:root[data-look='twilight'] .tool:disabled .count { background: #9195b8; }
+:root[data-look='twilight'][data-theme='dark'] .tool:disabled .count { background: #4a558e; }
+
 /* Neon: dusk by day, near-black by night. Neon tubes cut across two corners, with colored lights in the distance. */
 :root[data-look='neon'] {
   --paper: #dfe3f3; --paper-2: #ccd2ea; --ink: #12142a; --muted: #2c3050;

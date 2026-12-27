@@ -211,6 +211,41 @@ body { font-variant-numeric: lining-nums; }
 :root[data-look='cabin'] .tool:disabled .count { background: #b99a76; }
 :root[data-look='cabin'][data-theme='dark'] .tool:disabled .count { background: #6b4f39; }
 
+/* Neon: dusk by day, near-black by night. Neon tubes cut across two corners, with colored lights in the distance. */
+:root[data-look='neon'] {
+  --paper: #dfe3f3; --paper-2: #ccd2ea; --ink: #12142a; --muted: #2c3050;
+  --line: #8d94c6; --bar: #8088c0; --frame: #eef1fb;
+  --btn-line: #7a83bc; --veil: rgba(223,227,243,.95);
+  --scene-top: #b9bde4; --scene-bottom: #a3a8d8; --lamp-a: rgba(236,60,220,.34); --lamp-b: rgba(20,214,250,.46); --lamp-c: rgba(110,80,255,.34);
+  --scene-art: linear-gradient(180deg,rgba(255,255,255,.35),transparent 46%);
+}
+:root[data-look='neon'][data-theme='dark'] {
+  --paper: #0d1226; --paper-2: #080c1b; --ink: #eef4ff; --muted: #aebbdc;
+  --line: #2c3860; --bar: #27325a; --frame: #161d38;
+  --btn-line: #50629c; --veil: rgba(9,13,28,.96);
+  --scene-top: #0a1024; --scene-bottom: #04060f; --lamp-a: rgba(214,30,200,.40); --lamp-b: rgba(20,180,235,.42); --lamp-c: rgba(90,60,255,.36);
+  --scene-art: radial-gradient(ellipse at 50% 45%,rgba(24,60,120,.28),transparent 64%);
+}
+:root[data-look='neon'] .card { isolation: isolate; overflow: hidden; }
+:root[data-look='neon'] .card::before {
+  content: ''; position: absolute; inset: -20%; pointer-events: none; z-index: -1; transform: rotate(24deg);
+  background:
+    radial-gradient(closest-side,var(--lamp-a),transparent) 30% 4% / 34% 40% no-repeat,
+    radial-gradient(closest-side,var(--lamp-b),transparent) 74% 0% / 30% 34% no-repeat,
+    radial-gradient(closest-side,var(--lamp-b),transparent) 4% 40% / 22% 26% no-repeat,
+    radial-gradient(closest-side,var(--lamp-c),transparent) 98% 56% / 30% 34% no-repeat,
+    radial-gradient(closest-side,var(--lamp-a),transparent) 34% 96% / 32% 32% no-repeat,
+    radial-gradient(closest-side,var(--lamp-b),transparent) 90% 92% / 34% 36% no-repeat;
+}
+:root[data-look='neon'] .card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: .85;
+  background: url('./assets/neon/tubes-pink.webp') left top / min(48%, 44vh) auto no-repeat,
+    url('./assets/neon/tubes-cyan.webp') right bottom / min(35%, 34vh) auto no-repeat;
+}
+.look-neon { --prev-art: none; --prev-top: light-dark(#b9bde4,#0a1024); --prev-bottom: light-dark(#a3a8d8,#04060f); }
+:root[data-look='neon'] .tool:disabled .count { background: #7780b8; }
+:root[data-look='neon'][data-theme='dark'] .tool:disabled .count { background: #3a487a; }
+
 /* Candy Shop: cream by day, a deep blue night, and a soft rainbow bending around two corners. */
 :root[data-look='candy'] {
   --paper: #fbecd9; --paper-2: #f2ddc4; --ink: #2f241d; --muted: #554437;

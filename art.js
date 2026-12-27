@@ -18,6 +18,7 @@ window.PourArt = (() => {
   // drawn version, so the board is simply laid out again once load() has answered.
   const FILES = {
     classic: { shelf: 'linen-shelf', stopper: 'cork' },
+    neon: { shelf: 'light-shelf', stopper: 'orb-stopper' },
     candy: { shelf: 'biscuit-shelf', stopper: 'rainbow-lollipop', neck: 'candy-twist' },
     garden: { shelf: 'moss-shelf', stopper: 'daisy-cork', neck: 'neck-vine' },
     cabin: { shelf: 'walnut-shelf', stopper: 'acorn-stopper', neck: 'twine' },
@@ -136,6 +137,7 @@ window.PourArt = (() => {
     const line = (a) => (dark ? `rgba(0,0,0,${a})` : alpha(darker(skin.edge, .42), a));
     const edge = (a) => (dark ? alpha(lighter(skin.edge, .3), a) : line(a));
     const back = pic((c) => {
+      if (look.glow) tube(c, true);
       c.fillStyle = gradient(c, 0, -bh, 0, 0, [[0, skin.glass[0]], [1, skin.glass[1]]]);
       c.fill(outer.path);
       c.save(); c.clip(outer.path);
@@ -176,7 +178,7 @@ window.PourArt = (() => {
     // Rounds the liquid: darker at the sides, light coming through on the left.
     const shade = pic((c) => {
       c.save(); c.clip(inner.path);
-      c.fillStyle = look.glow
+      c.fillStyle = look.glow && !clear
         ? gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(10,0,40,.42)'], [0.16, 'rgba(10,0,40,.06)'], [0.32, 'rgba(255,255,255,.34)'], [0.5, 'rgba(255,255,255,.2)'], [0.72, 'rgba(255,255,255,.02)'], [0.9, 'rgba(10,0,40,.16)'], [1, 'rgba(10,0,40,.45)']])
         : clear
           ? gradient(c, -half, 0, half, 0, [[0, 'rgba(0,0,0,.34)'], [.05, 'rgba(0,0,0,.14)'], [.14, 'rgba(255,255,255,.1)'], [.32, 'rgba(255,255,255,.05)'], [.62, 'rgba(0,0,0,0)'], [.88, 'rgba(0,0,0,.13)'], [.96, 'rgba(255,255,255,.12)'], [1, 'rgba(0,0,0,.3)']])
@@ -309,6 +311,30 @@ window.PourArt = (() => {
       c.fillStyle = ends(.5 * s); c.fillRect(neck * .62, under, neck * .1, neckLow - under);
       c.restore();
       if (look.id === 'winter') { c.save(); c.clip(outer.path); frost(c); c.restore(); }
+      if (look.glow) tube(c, false);
+    }
+
+    // A soft glow: many thin layers, each a little narrower than the last, so no edge shows.
+    function haze(c, lit, widest, strength, stroke) {
+      const N = 26;
+      for (let k = 0; k < N; k++) { const t = 1 - k / N; c.strokeStyle = lit((strength * 2.6 / N) * (1 - t) ** 1.5 + .004); stroke(widest * t * t + 1); }
+    }
+
+    // Neon: a lit tube bent around the bottle, pink on one side and cyan on the other. Its glow is drawn
+    // behind the liquid and the tube itself in front, so the colors being sorted stay clean.
+    function tube(c, glowing) {
+      const under = -bh * .975 + bw * .1;
+      const lit = (a) => gradient(c, -bw / 2, -bh * .55, bw / 2, -bh * .35, [[0, `rgba(255,52,176,${a})`], [.34, `rgba(206,64,255,${a})`], [.66, `rgba(96,110,255,${a})`], [1, `rgba(24,226,255,${a})`]]);
+      c.save(); c.lineJoin = c.lineCap = 'round';
+      if (glowing) {
+        haze(c, lit, bw * .66, 1.05, (w) => { c.lineWidth = w; c.stroke(outer.path); });
+      } else {
+        c.beginPath(); c.rect(-bw, under, bw * 2, bh * 1.3); c.clip();
+        const path = outline(shape, bw, bh, bw * .012).path;
+        c.lineWidth = Math.max(1.6, bw * .042); c.strokeStyle = lit(1); c.stroke(path);
+        c.lineWidth = Math.max(.6, bw * .014); c.strokeStyle = 'rgba(255,255,255,.82)'; c.stroke(path);
+      }
+      c.restore();
     }
 
     // The mouth of a clear bottle: a thick, rounded ring of glass, in two pictures
@@ -373,7 +399,12 @@ window.PourArt = (() => {
       arc(c, ly + lt * .46, 1.0, .14, .235, lt * .42, light(dark ? .56 : .8));
       c.restore();
       c.lineCap = 'round';
-      c.strokeStyle = edge(.76); c.lineWidth = Math.max(.55, bw * .013); c.stroke(face);
+      if (look.glow) {                               // the rim is lit too
+        const lit = (a) => gradient(c, -lw, 0, lw, 0, [[0, `rgba(255,52,176,${a})`], [.4, `rgba(190,70,255,${a})`], [1, `rgba(24,226,255,${a})`]]);
+        haze(c, lit, bw * .26, .5, (w) => { c.lineWidth = w; c.stroke(face); });
+        c.lineWidth = Math.max(1.4, bw * .034); c.strokeStyle = lit(1); c.stroke(face);
+        c.lineWidth = Math.max(.5, bw * .011); c.strokeStyle = 'rgba(255,255,255,.8)'; c.stroke(face);
+      } else { c.strokeStyle = edge(.76); c.lineWidth = Math.max(.55, bw * .013); c.stroke(face); }
       arc(c, ly + lh * .04, .86, .02, .98, bw * .011, dark ? edge(.6) : line(.55));   // the near edge of the opening
       arc(c, ly + lh * .02, .93, .56, .9, bw * .013, light(.92));
       snowRim(c, true);
@@ -575,7 +606,7 @@ window.PourArt = (() => {
         if (L.hidden || h < 2) continue;
         const hex = colors[L.c];
         if (!glows.has(hex)) glows.set(hex, picture(bw + m * 2, unit + m * 2, bw / 2 + m, m, Math.min(dpr, 1.5), (p) => {
-          p.shadowColor = alpha(hex, dark ? 0.95 : 0.8); p.shadowBlur = bw * 0.34 * Math.min(dpr, 1.5); p.fillStyle = hex;
+          p.shadowColor = alpha(hex, dark ? 0.9 : 0.7); p.shadowBlur = bw * 0.32 * Math.min(dpr, 1.5); p.fillStyle = hex;
           roundRect(p, -half * 0.86, 1, half * 1.72, unit - 2, bw * 0.08); p.fill();
         }));
         c.save(); c.translate(0, y); c.scale(1, (h + m * 2) / (unit + m * 2)); put(c, glows.get(hex), 0, 0); c.restore();
@@ -674,7 +705,7 @@ window.PourArt = (() => {
         const hex = colors[colorIndex];
         if (!lights.has(hex)) lights.set(hex, picture(bw * 2.2, bw * 0.7, bw * 0.8, bw * 0.35, dpr, (p) => {
           p.scale(1, 0.26);
-          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.75 : look.id === 'winter' || look.id === 'classic' || look.id === 'candy' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
+          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.8 : look.id === 'winter' || look.id === 'classic' || look.id === 'candy' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
           g.addColorStop(0, alpha(hex, k)); g.addColorStop(1, alpha(hex, 0));
           p.fillStyle = g; p.fillRect(-bw, -bw * 1.4, bw * 2.6, bw * 2.8);
         }));
@@ -878,7 +909,7 @@ window.PourArt = (() => {
   // 0,0 is the middle of the mouth; n is half the width of the neck.
   // A rendered stopper is 3 units wide, a unit being just over the mouth's radius. This is how far
   // above the mouth the middle of each picture is, in the same units (the last number docs/art renders with).
-  const STOPPER_VIEW = { classic: 0, candy: 0.97, garden: 0.77, cabin: 0.35, winter: 0.95, zen: 0.95 };
+  const STOPPER_VIEW = { classic: 0, candy: 0.97, neon: 0.48, garden: 0.77, cabin: 0.35, winter: 0.95, zen: 0.95 };
   function stopperImage(c, img, n, view) {
     const w = n * 3.1, h = w * img.naturalHeight / img.naturalWidth;
     c.imageSmoothingQuality = 'high';
@@ -1000,6 +1031,7 @@ window.PourArt = (() => {
       const [h, above, foot] = look.id === 'garden' ? [Math.min(natural * 1.42, d * 2.45), .34, .65]
         : look.id === 'winter' ? [clamp(natural * 1.25, d * 1.7, d * 2.5), .27, .64]
         : look.id === 'classic' ? [clamp(natural * 1.3, d * 1.1, d * 1.6), .32, 1]
+        : look.id === 'neon' ? [clamp(natural * 1.25, d * 2.4, d * 3.6), .33, .56]
         : look.id === 'candy' ? [clamp(natural * 1.35, d * 1.35, d * 2.1), .30, .86]
         : look.id === 'zen' ? [clamp(natural * 1.45, d * 1.45, d * 2.1), .37, 1] : [clamp(natural * 1.3, d * 1.05, d * 1.5), .30, 1];
       const topY = y - h * above, woodBottom = topY + h * foot;
@@ -1014,7 +1046,7 @@ window.PourArt = (() => {
       c.restore();
       c.imageSmoothingQuality = 'high';
       const rings = artOf(look, 'rings');
-      if (look.id !== 'garden' && seed % 2 === 0) { c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(board, inset, topY, width, h); c.restore(); } // turned round, so the knots don't line up
+      if (look.id !== 'garden' && look.id !== 'neon' && seed % 2 === 0) { c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(board, inset, topY, width, h); c.restore(); } // turned round, so the knots don't line up
       else c.drawImage(board, inset, topY, width, h);
       if (rings) {                                   // the sand is raked in circles around each bottle
         const back = topY + h * .03, front = topY + h * .50, side = width * .02;

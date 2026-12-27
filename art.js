@@ -18,6 +18,7 @@ window.PourArt = (() => {
   // drawn version, so the board is simply laid out again once load() has answered.
   const FILES = {
     classic: { shelf: 'linen-shelf', stopper: 'cork' },
+    neon: { shelf: 'light-shelf', stopper: 'orb-stopper' },
     candy: { shelf: 'biscuit-shelf', stopper: 'rainbow-lollipop', neck: 'candy-twist' },
     garden: { shelf: 'moss-shelf', stopper: 'daisy-cork', neck: 'neck-vine' },
     cabin: { shelf: 'walnut-shelf', stopper: 'acorn-stopper', neck: 'twine' },
@@ -91,6 +92,13 @@ window.PourArt = (() => {
       [ax, ay, bx, by, n, co],
       [n, top],
     ];
+    if (shape.cut) {                                 // cut glass: flat facets at the shoulder and the foot
+      const k = w * shape.cut, hollow = inset > bw * 0.06;
+      right.length = 0;
+      if (hollow) right.push([0, bottom], [w - r * 0.4, bottom, w, bottom - r * 0.42, w, bottom - r]);   // the hollow stays round
+      else right.push([0, bottom], [(w - k) * 0.6, bottom, (w - k) * 0.9, bottom - bw * 0.006, w - k, bottom - bw * 0.022], [w, bottom - k * 1.25]);
+      right.push([w, sh], [n, co], [n, top]);
+    }
     const pts = [];
     let [px, py] = right[0];
     pts.push([px, py]);
@@ -107,6 +115,7 @@ window.PourArt = (() => {
     const half = (m) => right.slice(1).forEach((s) => (s.length === 2 ? path.lineTo(m * s[0], s[1]) : path.bezierCurveTo(m * s[0], s[1], m * s[2], s[3], m * s[4], s[5])));
     path.moveTo(0, bottom); half(1);
     // back down the left side, by way of the sampled points' mirror
+    if (shape.cut) { left.forEach(([x, y]) => path.lineTo(x, y)); path.closePath(); return { path, pts: pts.concat(left) }; }
     path.lineTo(-n, top); path.lineTo(-n, co);
     path.bezierCurveTo(-bx, by, -ax, ay, -w, sh);
     path.lineTo(-w, bottom - r);
@@ -176,7 +185,7 @@ window.PourArt = (() => {
     // Rounds the liquid: darker at the sides, light coming through on the left.
     const shade = pic((c) => {
       c.save(); c.clip(inner.path);
-      c.fillStyle = look.glow
+      c.fillStyle = look.glow && !clear
         ? gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(10,0,40,.42)'], [0.16, 'rgba(10,0,40,.06)'], [0.32, 'rgba(255,255,255,.34)'], [0.5, 'rgba(255,255,255,.2)'], [0.72, 'rgba(255,255,255,.02)'], [0.9, 'rgba(10,0,40,.16)'], [1, 'rgba(10,0,40,.45)']])
         : clear
           ? gradient(c, -half, 0, half, 0, [[0, 'rgba(0,0,0,.34)'], [.05, 'rgba(0,0,0,.14)'], [.14, 'rgba(255,255,255,.1)'], [.32, 'rgba(255,255,255,.05)'], [.62, 'rgba(0,0,0,0)'], [.88, 'rgba(0,0,0,.13)'], [.96, 'rgba(255,255,255,.12)'], [1, 'rgba(0,0,0,.3)']])
@@ -267,6 +276,7 @@ window.PourArt = (() => {
         ? [[0, light(.1)], [.07, light(.2)], [.2, light(.07)], [.8, light(.07)], [.93, light(.2)], [1, light(.1)]]
         : [[0, light(.1)], [.07, light(.24)], [.2, light(.1)], [.8, light(.1)], [.93, light(.22)], [1, light(.1)]]);
       c.fill(wallRing, 'evenodd');
+      if (shape.cut && !dark) { c.fillStyle = line(.36); c.fill(wallRing, 'evenodd'); }   // smoky edges
 
       // the thick base: shade under the hollow, light gathered at the bottom, a glint at each end
       c.save(); c.clip(wallRing, 'evenodd'); below(-bw * .34);
@@ -309,6 +319,27 @@ window.PourArt = (() => {
       c.fillStyle = ends(.5 * s); c.fillRect(neck * .62, under, neck * .1, neckLow - under);
       c.restore();
       if (look.id === 'winter') { c.save(); c.clip(outer.path); frost(c); c.restore(); }
+      if (shape.cut) facets(c, line, light, edge, w);
+    }
+
+    // Cut glass: a bright plane on each shoulder, and the little faces at the foot.
+    function facets(c, line, light, edge, w) {
+      const half_ = bw / 2, k = half_ * shape.cut, sh = -bh * shape.shoulder, co = -bh * shape.collar, tint = (a) => `rgba(${dark ? '120,214,255' : '176,226,255'},${a})`;
+      const plane = (pts, style) => { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fillStyle = style; c.fill(); };
+      c.lineJoin = c.lineCap = 'round';
+      for (const m of [-1, 1]) {
+        const a = [m * (half_ - bw * .105), sh + bw * .02], b = [m * (neck - bw * .03), co + bw * .05], d = m < 0 ? .1 : .075;
+        plane([a, b, [b[0] - m * bw * d, b[1] + bw * .045], [a[0] - m * bw * d, a[1] + bw * .045]], gradient(c, a[0], a[1], b[0], b[1], [[0, m < 0 ? light(.85) : tint(.8)], [.55, m < 0 ? light(.5) : tint(.42)], [1, light(.04)]]));
+        // the foot: where the upright edge meets the slanted one
+        const top = [m * half_, -k * 1.25], low = [m * (half_ - k), -bw * .022], mid = [m * (half_ - bw * .10), -base * 1.15 - bw * .06], in_ = [m * (half_ - k - bw * .05), -base * .86];
+        plane([top, mid, in_, low], gradient(c, top[0], top[1], low[0], low[1], [[0, line(dark ? .34 : .3)], [.55, light(dark ? .14 : .28)], [1, line(dark ? .3 : .22)]]));
+        c.strokeStyle = dark ? edge(.5) : light(.6); c.lineWidth = w(.010);
+        c.beginPath(); c.moveTo(...top); c.lineTo(...mid); c.lineTo(...in_); c.lineTo(...low); c.stroke();
+        c.strokeStyle = dark ? line(.5) : line(.4); c.lineWidth = w(.008);
+        c.beginPath(); c.moveTo(top[0] - m * bw * .012, top[1] - bw * .012); c.lineTo(mid[0], mid[1] - bw * .014); c.stroke();
+        c.strokeStyle = light(dark ? .5 : .8); c.lineWidth = w(.010);             // corners catch the light
+        c.beginPath(); c.moveTo(m * half_ * .985, sh - bw * .004); c.lineTo(m * (half_ - bw * .085), sh + bw * .022); c.stroke();
+      }
     }
 
     // The mouth of a clear bottle: a thick, rounded ring of glass, in two pictures
@@ -575,7 +606,7 @@ window.PourArt = (() => {
         if (L.hidden || h < 2) continue;
         const hex = colors[L.c];
         if (!glows.has(hex)) glows.set(hex, picture(bw + m * 2, unit + m * 2, bw / 2 + m, m, Math.min(dpr, 1.5), (p) => {
-          p.shadowColor = alpha(hex, dark ? 0.95 : 0.8); p.shadowBlur = bw * 0.34 * Math.min(dpr, 1.5); p.fillStyle = hex;
+          p.shadowColor = alpha(hex, dark ? 0.62 : 0.42); p.shadowBlur = bw * 0.3 * Math.min(dpr, 1.5); p.fillStyle = hex;
           roundRect(p, -half * 0.86, 1, half * 1.72, unit - 2, bw * 0.08); p.fill();
         }));
         c.save(); c.translate(0, y); c.scale(1, (h + m * 2) / (unit + m * 2)); put(c, glows.get(hex), 0, 0); c.restore();
@@ -674,7 +705,7 @@ window.PourArt = (() => {
         const hex = colors[colorIndex];
         if (!lights.has(hex)) lights.set(hex, picture(bw * 2.2, bw * 0.7, bw * 0.8, bw * 0.35, dpr, (p) => {
           p.scale(1, 0.26);
-          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.75 : look.id === 'winter' || look.id === 'classic' || look.id === 'candy' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
+          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.6 : look.id === 'winter' || look.id === 'classic' || look.id === 'candy' ? 0.2 : look.id === 'zen' ? 0.15 : dark ? 0.3 : 0.4;
           g.addColorStop(0, alpha(hex, k)); g.addColorStop(1, alpha(hex, 0));
           p.fillStyle = g; p.fillRect(-bw, -bw * 1.4, bw * 2.6, bw * 2.8);
         }));
@@ -878,7 +909,7 @@ window.PourArt = (() => {
   // 0,0 is the middle of the mouth; n is half the width of the neck.
   // A rendered stopper is 3 units wide, a unit being just over the mouth's radius. This is how far
   // above the mouth the middle of each picture is, in the same units (the last number docs/art renders with).
-  const STOPPER_VIEW = { classic: 0, candy: 0.97, garden: 0.77, cabin: 0.35, winter: 0.95, zen: 0.95 };
+  const STOPPER_VIEW = { classic: 0, candy: 0.97, neon: 0.48, garden: 0.77, cabin: 0.35, winter: 0.95, zen: 0.95 };
   function stopperImage(c, img, n, view) {
     const w = n * 3.1, h = w * img.naturalHeight / img.naturalWidth;
     c.imageSmoothingQuality = 'high';
@@ -1000,6 +1031,7 @@ window.PourArt = (() => {
       const [h, above, foot] = look.id === 'garden' ? [Math.min(natural * 1.42, d * 2.45), .34, .65]
         : look.id === 'winter' ? [clamp(natural * 1.25, d * 1.7, d * 2.5), .27, .64]
         : look.id === 'classic' ? [clamp(natural * 1.3, d * 1.1, d * 1.6), .32, 1]
+        : look.id === 'neon' ? [clamp(natural * 1.25, d * 2.4, d * 3.6), .33, .56]
         : look.id === 'candy' ? [clamp(natural * 1.35, d * 1.35, d * 2.1), .30, .86]
         : look.id === 'zen' ? [clamp(natural * 1.45, d * 1.45, d * 2.1), .37, 1] : [clamp(natural * 1.3, d * 1.05, d * 1.5), .30, 1];
       const topY = y - h * above, woodBottom = topY + h * foot;
@@ -1014,7 +1046,7 @@ window.PourArt = (() => {
       c.restore();
       c.imageSmoothingQuality = 'high';
       const rings = artOf(look, 'rings');
-      if (look.id !== 'garden' && seed % 2 === 0) { c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(board, inset, topY, width, h); c.restore(); } // turned round, so the knots don't line up
+      if (look.id !== 'garden' && look.id !== 'neon' && seed % 2 === 0) { c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(board, inset, topY, width, h); c.restore(); } // turned round, so the knots don't line up
       else c.drawImage(board, inset, topY, width, h);
       if (rings) {                                   // the sand is raked in circles around each bottle
         const back = topY + h * .03, front = topY + h * .50, side = width * .02;

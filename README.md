@@ -115,7 +115,9 @@ Paper has three in `assets/classic/`: a linen shelf, dyed darker by `art.js` in
 dark mode, and a cork (`docs/art/paper.py`), plus a repeating paper texture
 (`docs/art/paper-texture.py`). Candy Shop has three in `assets/candy/`: an iced
 biscuit shelf, a rainbow lollipop and a candy twist (`docs/art/candy.py`). Its
-rainbows are plain CSS. A theme's pictures load when it is chosen, or when
+rainbows are plain CSS. Neon has two in `assets/neon/`: a graphite shelf with a
+strip of light, and an orb stopper (`docs/art/neon.py`). Its bottles use the
+`cut` shape in `themes.js`, which gives the drawn glass flat facets. A theme's pictures load when it is chosen, or when
 the theme list opens. To add another theme's pictures, list them in `FILES` in
 `art.js` and in the offline list in `sw.js`.
 

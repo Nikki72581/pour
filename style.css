@@ -211,6 +211,36 @@ body { font-variant-numeric: lining-nums; }
 :root[data-look='cabin'] .tool:disabled .count { background: #b99a76; }
 :root[data-look='cabin'][data-theme='dark'] .tool:disabled .count { background: #6b4f39; }
 
+/* Neon: brushed silver-blue by day, near-black by night, with out-of-focus colored lights in the distance. */
+:root[data-look='neon'] {
+  --paper: #dfe3f3; --paper-2: #ccd2ea; --ink: #171a2b; --muted: #3a405c;
+  --line: #a3abce; --bar: #98a1c8; --frame: #eef1fb;
+  --btn-line: #8f99c4; --veil: rgba(223,227,243,.95);
+  --scene-top: #ced4ea; --scene-bottom: #bcc3df; --lamp-a: rgba(150,80,255,.26); --lamp-b: rgba(40,214,245,.42); --lamp-c: rgba(120,100,255,.24);
+  --scene-art: linear-gradient(180deg,rgba(255,255,255,.35),transparent 46%);
+}
+:root[data-look='neon'][data-theme='dark'] {
+  --paper: #0d1226; --paper-2: #080c1b; --ink: #eef4ff; --muted: #aebbdc;
+  --line: #2c3860; --bar: #27325a; --frame: #161d38;
+  --btn-line: #50629c; --veil: rgba(9,13,28,.96);
+  --scene-top: #0a1024; --scene-bottom: #04060f; --lamp-a: rgba(140,50,255,.42); --lamp-b: rgba(20,180,235,.40); --lamp-c: rgba(60,70,255,.26);
+  --scene-art: radial-gradient(ellipse at 50% 45%,rgba(24,60,120,.28),transparent 64%);
+}
+:root[data-look='neon'] .card { isolation: isolate; overflow: hidden; }
+:root[data-look='neon'] .card::before {
+  content: ''; position: absolute; inset: -20%; pointer-events: none; z-index: -1; transform: rotate(24deg);
+  background:
+    radial-gradient(closest-side,var(--lamp-a),transparent) 30% 4% / 34% 40% no-repeat,
+    radial-gradient(closest-side,var(--lamp-b),transparent) 74% 0% / 30% 34% no-repeat,
+    radial-gradient(closest-side,var(--lamp-b),transparent) 4% 40% / 22% 26% no-repeat,
+    radial-gradient(closest-side,var(--lamp-c),transparent) 98% 56% / 30% 34% no-repeat,
+    radial-gradient(closest-side,var(--lamp-a),transparent) 34% 96% / 32% 32% no-repeat,
+    radial-gradient(closest-side,var(--lamp-b),transparent) 90% 92% / 34% 36% no-repeat;
+}
+.look-neon { --prev-art: none; --prev-top: light-dark(#ced4ea,#0a1024); --prev-bottom: light-dark(#bcc3df,#04060f); }
+:root[data-look='neon'] .tool:disabled .count { background: #8b95c0; }
+:root[data-look='neon'][data-theme='dark'] .tool:disabled .count { background: #3a487a; }
+
 /* Candy Shop: cream by day, a deep blue night, and a soft rainbow bending around two corners. */
 :root[data-look='candy'] {
   --paper: #fbecd9; --paper-2: #f2ddc4; --ink: #2f241d; --muted: #554437;

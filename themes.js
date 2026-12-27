@@ -204,7 +204,17 @@
   zen.light = { ...zen.light, glass: ['rgba(255,250,240,.07)', 'rgba(222,206,180,.12)'], edge: '#7d6a52', rim: 'rgba(255,252,244,.92)', spec: .92, shadow: 'rgba(84,58,30,.24)' };
   zen.dark = { ...zen.dark, glass: ['rgba(255,244,226,.05)', 'rgba(190,170,140,.10)'], edge: '#c4b190', rim: 'rgba(255,246,228,.88)', spec: .92 };
 
-  // The optical material is shared; neon retains its emissive renderer.
+  // Neon: cut glass with cold edges, on graphite shelves with a strip of light. The liquid still glows a little.
+  const neon = LOOKS.find((l) => l.id === 'neon');
+  neon.polished = neon.opticalGlass = true;
+  neon.glint = '206,232,255';
+  neon.description = 'Cut glass, graphite and glowing light';
+  neon.pieces = ['#b43cf5', '#5a3cf5', '#1f6bff', '#17b4f0', '#22e0ea', '#ff3d9a'];
+  neon.shape = { ...neon.shape, cut: 0.4, shoulder: 0.775, collar: 0.878, neck: 0.29, base: 0.7 };
+  neon.light = { ...neon.light, glass: ['rgba(88,92,128,.20)', 'rgba(104,104,150,.16)'], edge: '#36405e', rim: 'rgba(240,248,255,.9)', spec: .92, lip: ['#5c6788', '#dfeaff'], shadow: 'rgba(28,24,66,.34)', hidden: '#141726', mark: '#9fb4e8', motes: '#8a6cf0' };
+  neon.dark = { ...neon.dark, glass: ['rgba(120,160,220,.05)', 'rgba(96,120,200,.09)'], edge: '#6fa6cf', rim: 'rgba(214,240,255,.88)', spec: .92, lip: ['#2e4966', '#bfe4ff'], shadow: 'rgba(0,0,8,.6)', hidden: '#04060f', mark: '#7f9bd6', motes: '#6fdcff' };
+
+  // The optical material is shared; Neon has its own above.
   // Its shoulder flows out of the neck, and the glass itself is nearly invisible: `thin` lowers the tint.
   const thin = (css, k) => css.replace(/([\d.]+)\)$/, (_, a) => `${+(a * k).toFixed(3)})`);
   for (const look of LOOKS) if (!look.glow) {

@@ -19,6 +19,7 @@ window.PourArt = (() => {
   const FILES = {
     garden: { shelf: 'moss-shelf', stopper: 'daisy-cork', neck: 'neck-vine' },
     cabin: { shelf: 'walnut-shelf', stopper: 'acorn-stopper', neck: 'twine' },
+    winter: { shelf: 'ice-shelf', stopper: 'crystal-stopper', rim: 'snow-rim', shoulder: 'frost-shoulder', foot: 'frost-foot' },
   };
   const art = {}, loading = {};
   /** Resolves to true if this theme has artwork that has loaded. */
@@ -71,16 +72,20 @@ window.PourArt = (() => {
 
   // ---------- Bottle outline ----------
   // `inset` traces the inside of the glass instead of the outside.
-  function outline(shape, bw, bh, inset = 0) {
+  function outline(shape, bw, bh, inset = 0, foot = inset * 1.15) {
     const w = bw / 2 - inset, n = bw * shape.neck - inset * 0.7;
-    const bottom = -inset * 1.15, top = -bh * 0.955 + inset * 0.2;
+    const bottom = -foot, top = -bh * 0.955 + inset * 0.2;
     const sh = -bh * shape.shoulder, co = -bh * shape.collar, q = shape.square;
     const r = Math.max(2, w * shape.base * 0.9);
+    // the two points that bend the shoulder: `flow` runs out of the neck in one line, the way blown glass does
+    const [ax, ay, bx, by] = shape.flow
+      ? [w, sh + (co - sh) * (0.62 + 0.33 * q), n + (w - n) * q * 0.22, co + (sh - co) * (0.62 - 0.3 * q)]
+      : [w, sh + (co - sh) * (0.5 + 0.45 * q), n + (w - n) * q * 0.9, co + bh * 0.012];
     const right = [                                  // right side, bottom to top: curves as [x1,y1,x2,y2,x,y]
       [0, bottom],
       [w - r * 0.4, bottom, w, bottom - r * 0.42, w, bottom - r],
       [w, sh],
-      [w, sh + (co - sh) * (0.5 + 0.45 * q), n + (w - n) * q * 0.9, co + bh * 0.012, n, co],
+      [ax, ay, bx, by, n, co],
       [n, top],
     ];
     const pts = [];
@@ -100,7 +105,7 @@ window.PourArt = (() => {
     path.moveTo(0, bottom); half(1);
     // back down the left side, by way of the sampled points' mirror
     path.lineTo(-n, top); path.lineTo(-n, co);
-    path.bezierCurveTo(-(n + (w - n) * q * 0.9), co + bh * 0.012, -w, sh + (co - sh) * (0.5 + 0.45 * q), -w, sh);
+    path.bezierCurveTo(-bx, by, -ax, ay, -w, sh);
     path.lineTo(-w, bottom - r);
     path.bezierCurveTo(-w, bottom - r * 0.42, -w + r * 0.4, bottom, 0, bottom);
     path.closePath();
@@ -110,9 +115,10 @@ window.PourArt = (() => {
   // ---------- The kit ----------
   function kit({ look, dark, colors, bw, bh, dpr, symbols }) {
     const skin = dark ? look.dark : look.light, shape = look.shape;
-    const wall = Math.max(1.6, bw * 0.055), base = wall * 1.15;
+    const clear = look.opticalGlass;
+    const wall = Math.max(1.6, bw * (clear ? 0.068 : 0.055)), base = wall * (clear ? 1.75 : 1.15);
     const unit = (bh * (shape.shoulder - 0.035) - base) / CAP;   // height of one layer
-    const outer = outline(shape, bw, bh), inner = outline(shape, bw, bh, wall);
+    const outer = outline(shape, bw, bh), inner = outline(shape, bw, bh, wall, base);
     const neck = bw * shape.neck, half = bw / 2 - wall;
     const ry = Math.max(1.6, bw * 0.085);                        // how far the round surface dips at the front
     const pad = bw * 0.5, up = bw * 1.25;
@@ -121,10 +127,25 @@ window.PourArt = (() => {
     const K = { look, dark, skin, colors, bw, bh, unit, base, wall, neck, ry, symbols };
 
     // ----- Glass -----
+    // Clear glass is drawn with two inks: `line`, the dark edge where it bends the background away,
+    // and `light`, what it reflects. In dark mode the edges catch the light instead.
+    const light = (a) => `rgba(${dark ? look.glint || '224,247,250' : '255,255,255'},${a})`;
+    const line = (a) => (dark ? `rgba(0,0,0,${a})` : alpha(darker(skin.edge, .42), a));
+    const edge = (a) => (dark ? alpha(lighter(skin.edge, .3), a) : line(a));
     const back = pic((c) => {
       c.fillStyle = gradient(c, 0, -bh, 0, 0, [[0, skin.glass[0]], [1, skin.glass[1]]]);
       c.fill(outer.path);
       c.save(); c.clip(outer.path);
+      if (clear) {
+        // clear in the middle; the glass only shows where it turns away, and in the shade under the shoulder
+        c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, [[0, line(.26)], [.1, line(.1)], [.26, line(0)], [.74, line(0)], [.9, line(.1)], [1, line(.28)]]);
+        c.fillRect(-bw / 2, -bh, bw, bh);
+        c.fillStyle = gradient(c, 0, -bh * shape.collar, 0, -bh * (shape.shoulder - .1), [[0, line(.16)], [.45, line(.07)], [1, line(0)]]);
+        c.fillRect(-bw / 2, -bh, bw, bh);
+        c.restore();
+        if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, false);
+        return;
+      }
       // the far wall, a little light on the right
       c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(255,255,255,0)'], [0.7, 'rgba(255,255,255,0)'], [0.86, `rgba(255,255,255,${0.2 * skin.spec})`], [1, 'rgba(255,255,255,0)']]);
       c.fillRect(-bw / 2, -bh, bw, bh);
@@ -154,8 +175,8 @@ window.PourArt = (() => {
       c.save(); c.clip(inner.path);
       c.fillStyle = look.glow
         ? gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(10,0,40,.42)'], [0.16, 'rgba(10,0,40,.06)'], [0.32, 'rgba(255,255,255,.34)'], [0.5, 'rgba(255,255,255,.2)'], [0.72, 'rgba(255,255,255,.02)'], [0.9, 'rgba(10,0,40,.16)'], [1, 'rgba(10,0,40,.45)']])
-        : look.polished
-          ? gradient(c,-bw/2,0,bw/2,0,[[0,'rgba(0,0,0,.43)'],[.08,'rgba(0,0,0,.17)'],[.20,'rgba(255,255,255,.19)'],[.36,'rgba(255,255,255,.04)'],[.68,'rgba(0,0,0,0)'],[.87,'rgba(0,0,0,.17)'],[.97,'rgba(255,255,255,.21)'],[1,'rgba(0,0,0,.38)']])
+        : clear
+          ? gradient(c, -half, 0, half, 0, [[0, 'rgba(0,0,0,.34)'], [.05, 'rgba(0,0,0,.14)'], [.14, 'rgba(255,255,255,.1)'], [.32, 'rgba(255,255,255,.05)'], [.62, 'rgba(0,0,0,0)'], [.88, 'rgba(0,0,0,.13)'], [.96, 'rgba(255,255,255,.12)'], [1, 'rgba(0,0,0,.3)']])
         : gradient(c, -bw / 2, 0, bw / 2, 0, [[0, 'rgba(0,0,0,.3)'], [0.1, 'rgba(0,0,0,.1)'], [0.2, 'rgba(255,255,255,.06)'], [0.29, 'rgba(255,255,255,.26)'], [0.42, 'rgba(255,255,255,.05)'], [0.66, 'rgba(0,0,0,.02)'], [0.82, 'rgba(0,0,0,.14)'], [0.92, 'rgba(255,255,255,.06)'], [1, 'rgba(0,0,0,.28)']]);
       c.fillRect(-bw / 2, -bh, bw, bh);
       c.fillStyle = gradient(c, 0, -bw * 0.5, 0, 0, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.2)']]);
@@ -167,59 +188,7 @@ window.PourArt = (() => {
       const bodyTop = -bh * shape.shoulder;
       c.lineJoin = c.lineCap = 'round';
       if (look.opticalGlass) {
-        // Studio-glass treatment, drawn once into the cached front layer.
-        // Asymmetric softbox reflections, delicate Fresnel edges and a clear
-        // polished heel. Geometry and the liquid cavity are unchanged.
-        const rgb = dark ? look.glint || '224,247,250' : '255,255,255';
-        const white = (a) => `rgba(${rgb},${a})`;
-        c.save(); c.clip(outer.path);
-        c.fillStyle = gradient(c, -bw/2, 0, bw/2, 0, [
-          [0, alpha(skin.edge,.39)], [.035,white(.63)], [.065,white(.13)],
-          [.12,alpha(skin.edge,.07)], [.21,white(.08)], [.36,white(0)],
-          [.72,white(0)], [.87,alpha(skin.edge,.13)], [.955,white(.42)],
-          [.985,alpha(skin.edge,.28)], [1,alpha(skin.edge,.47)]
-        ]);
-        c.fillRect(-bw/2,-bh,bw,bh);
-        // Long, curved softbox reflection, tapering towards the base.
-        c.beginPath(); c.moveTo(-bw*.41,bodyTop+bh*.03);
-        c.bezierCurveTo(-bw*.40,-bh*.52,-bw*.41,-bh*.24,-bw*.35,-bw*.14);
-        c.bezierCurveTo(-bw*.34,-bh*.38,-bw*.33,-bh*.62,-bw*.29,bodyTop+bh*.04);
-        c.quadraticCurveTo(-bw*.34,bodyTop-bh*.025,-bw*.41,bodyTop+bh*.03); c.closePath();
-        c.fillStyle = gradient(c,0,bodyTop,0,-bw*.13,[[0,white(.48)],[.36,white(.26)],[.78,white(.13)],[1,white(0)]]); c.fill();
-        // Clear optical heel and a quiet reflected light under the liquid.
-        c.fillStyle = gradient(c,0,-bw*.29,0,0,[[0,white(0)],[.54,alpha(skin.edge,.11)],[.76,white(.32)],[.9,alpha(skin.edge,.30)],[1,white(.12)]]);
-        c.fillRect(-bw/2,-bw*.29,bw,bw*.29);
-        if (look.id === 'winter') frost(c);
-        c.restore();
-        // No heavy cartoon contour: thin contrasting edges with a few
-        // concentrated glints and the darker far side of the glass.
-        // The neck is open at the top, so its outline isn't drawn across there.
-        const sides = (path) => {
-          const under = Math.max(-bh*.975+bw*.12, -bh*.955+bw*.011); // just below the lip
-          c.save(); c.beginPath(); c.rect(-bw,under,bw*2,bh*1.2); c.clip();
-          c.stroke(path); c.restore();
-        };
-        c.lineWidth = Math.max(.65,bw*.016);
-        c.strokeStyle = gradient(c,-bw/2,-bh,bw/2,0,[[0,white(.82)],[.22,alpha(skin.edge,.54)],[.55,alpha(skin.edge,.24)],[.86,alpha(skin.edge,.65)],[1,white(.62)]]);
-        sides(outer.path);
-        if (look.polished) {
-          // Double glints on the thick rim, shoulder and polished glass heel.
-          c.save(); c.clip(outer.path);
-          c.fillStyle = gradient(c,-bw/2,0,bw/2,0,[[0,white(0)],[.065,white(.62)],[.084,white(.77)],[.105,white(0)],[.85,white(0)],[.92,white(.53)],[.945,white(.1)],[1,white(0)]]);
-          c.fillRect(-bw/2,-bh,bw,bh);
-          c.restore();
-          c.lineWidth = Math.max(.7, bw*.018);
-          c.strokeStyle = white(.75);
-          c.beginPath(); c.ellipse(0,-base*.9,half*.97,ry*.65,0,.05,Math.PI-.05); c.stroke();
-          c.strokeStyle = alpha(skin.edge,.65);
-          c.beginPath(); c.ellipse(0,-base*.38,half*.94,ry*.57,0,.1,Math.PI-.1); c.stroke();
-        }
-        c.strokeStyle=white(.28); c.lineWidth=Math.max(.5,bw*.011);
-        sides(outline(shape,bw,bh,wall*.62).path);
-        c.strokeStyle=white(.64); c.lineWidth=Math.max(.6,bw*.018);
-        c.beginPath(); c.moveTo(-bw*.40,bodyTop+bh*.022);
-        c.quadraticCurveTo(-bw*.37,bodyTop-bh*.038,-neck*1.04,-bh*(shape.collar-.012)); c.stroke();
-        c.beginPath(); c.ellipse(0,-base*.64,half*.90,ry*.64,0,.16,Math.PI-.16); c.stroke();
+        clearGlass(c);
         trim(c); // preserve existing theme-specific neck and foot details
         if (look.bottleDecoration === 'vine') wrappedVine(c, bw, bh, outer.pts, dark, true);
         return;
@@ -273,53 +242,138 @@ window.PourArt = (() => {
       }
     });
 
+    // The front of a clear bottle, drawn once into the cached picture.
+    function clearGlass(c) {
+      const bodyTop = -bh * shape.shoulder, under = -bh * .975 + bw * .1;      // where the neck comes out from below the lip
+      const at = (inset, foot) => outline(shape, bw, bh, bw * inset, foot);
+      const w = (k) => Math.max(.55, bw * k);
+      const below = (y) => { c.beginPath(); c.rect(-bw, y, bw * 2, bh * 1.3); c.clip(); };
+      // Light reflected in a strip that follows the outline, from one distance inside it to another.
+      const strip = (side, from, to, stops, low = 0) => {
+        c.save();
+        c.beginPath(); c.rect(side < 0 ? -bw : 0, -bh * (shape.collar - .004), bw, bh * (shape.collar - low)); c.clip();
+        const ring = new Path2D(at(from).path); ring.addPath(at(to).path);
+        c.fillStyle = gradient(c, 0, -bh * shape.collar, 0, 0, stops.map(([k, a]) => [k, light(a)]));
+        c.fill(ring, 'evenodd'); c.restore();
+      };
+
+      // the wall, seen edge on: a pale band between the outside of the glass and the hollow
+      c.save(); below(under);
+      const wallRing = new Path2D(outer.path); wallRing.addPath(inner.path);
+      c.fillStyle = gradient(c, -bw / 2, 0, bw / 2, 0, dark
+        ? [[0, light(.1)], [.07, light(.2)], [.2, light(.07)], [.8, light(.07)], [.93, light(.2)], [1, light(.1)]]
+        : [[0, light(.1)], [.07, light(.24)], [.2, light(.1)], [.8, light(.1)], [.93, light(.22)], [1, light(.1)]]);
+      c.fill(wallRing, 'evenodd');
+
+      // the thick base: shade under the hollow, light gathered at the bottom, a glint at each end
+      c.save(); c.clip(wallRing, 'evenodd'); below(-bw * .34);
+      c.fillStyle = gradient(c, 0, -base * 1.25, 0, 0, [[0, line(.04)], [.3, line(dark ? .3 : .3)], [.52, light(dark ? .22 : .5)], [.74, line(dark ? .28 : .24)], [1, light(dark ? .2 : .4)]]);
+      c.fillRect(-bw, -base * 1.25, bw * 2, base * 1.3);
+      for (const [x, a, r] of [[-.27, .95, .2], [.3, .7, .15], [.02, .3, .12]]) {
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, bw * r);
+        g.addColorStop(0, light(a * (dark ? .75 : 1))); g.addColorStop(.5, light(a * .4)); g.addColorStop(1, light(0));
+        c.save(); c.translate(bw * x, -base * .5); c.rotate(-x * .5); c.scale(1, .17); c.fillStyle = g; c.fillRect(-bw, -bw, bw * 2, bw * 2); c.restore();
+      }
+      c.restore();
+
+      // contours, from the outside in: an edge, light just inside it, and the wall of the hollow
+      const slant = (a, b, d) => gradient(c, -bw / 2, -bh, bw / 2, 0, [[0, light(a)], [.45, light(b)], [1, light(d)]]);
+      c.lineJoin = c.lineCap = 'round';
+      const stroke = (path, k, style) => { c.lineWidth = w(k); c.strokeStyle = style; c.stroke(path); };
+      stroke(at(.036).path, .020, dark ? slant(.2, .07, .2) : slant(.72, .3, .6));
+      stroke(at(.052, base * .55).path, .010, dark ? line(.35) : line(.2));
+      stroke(at(.007).path, .015, dark ? edge(.78) : line(.74));
+      stroke(at(.021).path, .009, dark ? line(.4) : light(.6));
+      stroke(inner.path, .012, dark ? edge(.42) : line(.46));
+      stroke(at(.068 + .016, base * 1.12).path, .010, dark ? slant(.3, .1, .26) : slant(.7, .24, .5));
+      c.restore();
+
+      // the window on the left, in two panes, and its fainter twin on the right
+      const s = dark ? .85 : 1;
+      strip(-1, .108, .172, [[0, 0], [.07, .1 * s], [.15, .78 * s], [.34, .5 * s], [.7, .2 * s], [.93, 0]], .06);
+      strip(-1, .19, .206, [[0, 0], [.1, .05 * s], [.17, .55 * s], [.45, .3 * s], [.8, 0]], .06);
+      strip(1, .118, .146, [[0, 0], [.08, .06 * s], [.16, .5 * s], [.5, .24 * s], [.9, 0]], .06);
+      strip(1, .19, .245, [[0, 0], [.1, .02 * s], [.17, .16 * s], [.5, .06 * s], [.75, 0]], .06);
+
+      // the neck: shade right under the lip, and its own pair of glints
+      c.save(); c.clip(outer.path);
+      const neckLow = -bh * shape.collar + bw * .02;
+      c.fillStyle = gradient(c, 0, under - bw * .02, 0, under + bw * .075, [[0, line(dark ? .55 : .42)], [1, line(0)]]);
+      c.fillRect(-neck, under - bw * .02, neck * 2, bw * .1);
+      const ends = (a) => gradient(c, 0, under, 0, neckLow, [[0, light(0)], [.25, light(a)], [.75, light(a)], [1, light(0)]]);
+      c.fillStyle = ends(.72 * s); c.fillRect(-neck * .74, under, neck * .2, neckLow - under);
+      c.fillStyle = ends(.42 * s); c.fillRect(-neck * .44, under, neck * .06, neckLow - under);
+      c.fillStyle = ends(.5 * s); c.fillRect(neck * .62, under, neck * .1, neckLow - under);
+      c.restore();
+      if (look.id === 'winter') { c.save(); c.clip(outer.path); frost(c); c.restore(); }
+    }
+
     // The mouth of a clear bottle: a thick, rounded ring of glass, in two pictures
     // so a stopper can sit between them. `mouthFar` is the opening and the far half
     // of the ring, `mouthNear` the half that crosses in front. The top edge stays
     // level with the existing pour stream.
-    const lw = neck + wall * .85, ly = -bh * .975, lh = Math.max(1, bw * .046), lt = Math.max(2, bw * .078);
-    const lipWhite = (a) => `rgba(${dark ? look.glint || '224,247,250' : '255,255,255'},${a})`;
-    const lipDark = (a) => alpha(darker(skin.edge, dark ? .1 : .34), a);
+    const lw = neck + bw * .044, ly = -bh * .975, lh = Math.max(1, bw * .040), lt = Math.max(2, bw * .082);
     const arc = (c, y, k, from, to, width, style) => {
       c.strokeStyle = style; c.lineWidth = Math.max(.5, width);
       c.beginPath(); c.ellipse(0, y, lw * k, lh * k, 0, Math.PI * from, Math.PI * to); c.stroke();
     };
-    const mouthFar = look.opticalGlass && pic((c) => {
+    const mouthFar = clear && pic((c) => {
       c.lineCap = 'round';
-      c.fillStyle = gradient(c, -lw, 0, lw, 0, [[0, lipDark(.5)], [.14, lipWhite(.7)], [.3, alpha(skin.edge, .3)], [.7, alpha(skin.edge, .22)], [.88, lipWhite(.62)], [1, lipDark(.5)]]);
+      // the flat top of the ring, all the way round
+      c.fillStyle = gradient(c, -lw, 0, lw, 0, [[0, line(.3)], [.1, light(.55)], [.24, light(.8)], [.4, light(.3)], [.66, light(.24)], [.86, light(.66)], [1, line(.3)]]);
       oval(c, 0, ly, lw, lh); c.fill();
-      // looking down into the neck
-      c.fillStyle = gradient(c, 0, ly - lh, 0, ly + lh, [[0, lipDark(dark ? .7 : .62)], [1, dark ? 'rgba(12,24,32,.6)' : alpha(skin.edge, .3)]]);
-      oval(c, 0, ly + lh * .06, lw * .84, lh * .66); c.fill();
-      arc(c, ly, 1, 1.02, 1.98, bw * .012, lipDark(.6));
-      arc(c, ly + lh * .1, .93, 1.08, 1.9, bw * .016, lipWhite(.85));
+      // looking down into the neck: its far wall, lit from the left, with the shade it falls into
+      c.save(); oval(c, 0, ly + lh * .04, lw * .86, lh * .74); c.clip();
+      c.fillStyle = dark ? 'rgba(0,0,0,.5)' : line(.46); c.fillRect(-lw, ly - lh, lw * 2, lh * 2);
+      c.fillStyle = gradient(c, -lw, 0, lw, 0, [[0, line(.4)], [.2, light(.05)], [.34, light(dark ? .3 : .42)], [.5, light(.1)], [.78, light(dark ? .16 : .24)], [1, line(.4)]]);
+      c.fillRect(-lw, ly - lh, lw * 2, lh * 2);
+      c.restore();
+      arc(c, ly, 1, .97, 2.03, bw * .013, edge(.72));
+      arc(c, ly + lh * .04, .86, 1.02, 1.98, bw * .011, dark ? line(.7) : line(.62));
+      arc(c, ly + lh * .02, .93, 1.12, 1.62, bw * .013, light(.9));
+      snowRim(c, false);
     });
-    const mouthNear = look.opticalGlass && pic((c) => {
+    // Snow on the rim: the far half goes behind a stopper and the near half in front of it.
+    function snowRim(c, near) {
+      const img = artOf(look, 'rim');
+      if (!img) return;
+      const w = lw * 2 * 1.34, h = w * img.naturalHeight / img.naturalWidth * .76, mid = ly - bw * .016;
+      c.save(); c.beginPath(); c.rect(-bw, near ? mid : mid - bw, bw * 2, bw); c.clip();
+      c.imageSmoothingQuality = 'high'; c.drawImage(img, -w / 2, mid - h / 2, w, h); c.restore();
+    }
+    const mouthNear = clear && pic((c) => {
       const low = ly + lt;
       c.lineCap = 'round';
-      // the ring's front face, bulging a little at both ends
+      // the ring's front face, rolled over at the top and tucked in below
       const face = new Path2D();
-      const turn = Math.PI * .09, ex = lw * Math.cos(turn), ey = ly + lh * Math.sin(turn); // where the top edge rounds off
+      const turn = Math.PI * .1, ex = lw * Math.cos(turn), ey = ly + lh * Math.sin(turn);      // where the top edge rolls over
       face.moveTo(-ex, ey);
-      face.quadraticCurveTo(-lw - lt * .02, ly - lt * .06, -lw - lt * .09, ly + lt * .3);
-      face.bezierCurveTo(-lw - lt * .16, ly + lt * .55, -lw - lt * .12, low - lt * .1, -lw * .965, low);
-      face.ellipse(0, low, lw * .965, lh * 1.05, 0, Math.PI, 0, true);
-      face.bezierCurveTo(lw + lt * .12, low - lt * .1, lw + lt * .16, ly + lt * .55, lw + lt * .09, ly + lt * .3);
-      face.quadraticCurveTo(lw + lt * .02, ly - lt * .06, ex, ey);
+      face.bezierCurveTo(-lw * 1.01, ly - lt * .02, -lw - lt * .1, ly + lt * .12, -lw - lt * .1, ly + lt * .42);
+      face.bezierCurveTo(-lw - lt * .1, low - lt * .22, -lw * 1.0, low - lt * .12, -lw * .965, low - lt * .06);
+      face.ellipse(0, low - lt * .06, lw * .965, lh * 1.1, 0, Math.PI, 0, true);
+      face.bezierCurveTo(lw * 1.0, low - lt * .12, lw + lt * .1, low - lt * .22, lw + lt * .1, ly + lt * .42);
+      face.bezierCurveTo(lw + lt * .1, ly + lt * .12, lw * 1.01, ly - lt * .02, ex, ey);
       face.ellipse(0, ly, lw, lh, 0, turn, Math.PI - turn); face.closePath();
-      c.fillStyle = gradient(c, -lw, 0, lw, 0, [[0, lipDark(.52)], [.05, lipWhite(.5)], [.13, lipWhite(.62)], [.24, alpha(skin.edge, .2)], [.5, lipWhite(.16)], [.76, alpha(skin.edge, .2)], [.89, lipWhite(.5)], [.96, lipWhite(.25)], [1, lipDark(.55)]]);
+      c.fillStyle = gradient(c, -lw, 0, lw, 0, dark
+        ? [[0, light(.1)], [.1, light(.16)], [.5, light(.09)], [.9, light(.16)], [1, light(.1)]]
+        : [[0, light(.28)], [.1, light(.4)], [.5, light(.26)], [.9, light(.4)], [1, light(.28)]]);
       c.fill(face);
       c.save(); c.clip(face);
-      // the curve of the glass: shade under the top edge, light bouncing back up below
-      arc(c, ly + lt * .34, 1, 0, 1, lt * .22, lipDark(.17));
-      arc(c, ly + lt * .66, 1, .04, .96, lt * .3, lipWhite(.26));
-      arc(c, ly + lt * .93, .98, .02, .98, lt * .2, lipDark(.3));
+      // around the curve: a bright shoulder, the dark line where the glass turns, light bouncing back below it
+      arc(c, ly + lt * .16, 1, 0, 1, lt * .16, light(dark ? .3 : .6));
+      arc(c, ly + lt * .5, 1.02, 0, 1, lt * .26, line(dark ? .34 : .3));
+      arc(c, ly + lt * .78, 1, .03, .97, lt * .14, light(dark ? .34 : .66));
+      // the window's reflections, cut off sharply at both ends
+      c.lineCap = 'butt';
+      arc(c, ly + lt * .46, 1.0, .70, .87, lt * .46, light(dark ? .8 : .96));
+      arc(c, ly + lt * .46, 1.0, .655, .68, lt * .46, light(dark ? .5 : .75));
+      arc(c, ly + lt * .46, 1.0, .14, .235, lt * .42, light(dark ? .56 : .8));
       c.restore();
-      c.strokeStyle = lipDark(dark ? .55 : .5); c.lineWidth = Math.max(.5, bw * .011); c.stroke(face);
-      // a bright top edge, with the window's glint on the left and a smaller one on the right
-      arc(c, ly + bw * .006, .985, .09, .91, bw * .018, lipWhite(.82));
-      arc(c, ly + lt * .42, .97, .66, .86, bw * .024, lipWhite(.92));
-      arc(c, ly + lt * .5, .97, .13, .22, bw * .018, lipWhite(.75));
+      c.lineCap = 'round';
+      c.strokeStyle = edge(.76); c.lineWidth = Math.max(.55, bw * .013); c.stroke(face);
+      arc(c, ly + lh * .04, .86, .02, .98, bw * .011, dark ? edge(.6) : line(.55));   // the near edge of the opening
+      arc(c, ly + lh * .02, .93, .56, .9, bw * .013, light(.92));
+      snowRim(c, true);
     });
 
     // What each theme adds to the glass around the neck and foot.
@@ -373,7 +427,16 @@ window.PourArt = (() => {
       }
     }
 
-    function frost(c) {                              // ferns of ice creeping up from the foot and down from the shoulder
+    function frost(c) {
+      const high = artOf(look, 'shoulder'), low = artOf(look, 'foot');
+      if (high && low) {
+        c.imageSmoothingQuality = 'high'; c.globalAlpha = dark ? .85 : 1;
+        c.drawImage(high, -bw / 2, -bh * shape.collar + bw * .02, bw, bw * high.naturalHeight / high.naturalWidth);
+        c.drawImage(low, -bw / 2, -bw * low.naturalHeight / low.naturalWidth, bw, bw * low.naturalHeight / low.naturalWidth);
+        c.globalAlpha = 1;
+      } else drawnFrost(c);
+    }
+    function drawnFrost(c) {                         // ferns of ice creeping up from the foot and down from the shoulder
       const rand = PourPuzzle.rng(7);
       c.fillStyle = gradient(c, 0, -bh * 0.2, 0, 0, [[0, 'rgba(255,255,255,0)'], [1, `rgba(255,255,255,${dark ? 0.26 : 0.5})`]]);
       c.fillRect(-bw / 2, -bh * 0.2, bw, bh * 0.2);
@@ -547,7 +610,7 @@ window.PourArt = (() => {
       if (inside) inside(c);
       // The far edge of the mouth goes behind the stopper and the near lip in front of it.
       if (stopper > 0) {
-        if (mouthFar && !seated) put(c, mouthFar);
+        if (mouthFar) put(c, mouthFar);
         drawStopper(c, stopper);
         put(c, front);
         if (mouthFar) put(c, mouthNear);
@@ -596,7 +659,7 @@ window.PourArt = (() => {
       const g = c.createRadialGradient(bw * 0.12, 0, bw * 0.1, bw * 0.12, 0, bw * 0.82);
       g.addColorStop(0, skin.shadow); g.addColorStop(0.5, skin.shadow); g.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = g; c.fillRect(-bw, -bw * 1.2, bw * 2.4, bw * 2.4); c.restore();
-      c.fillStyle = skin.shadow; oval(c, 0, -bw * 0.01, bw * 0.4, bw * 0.05); c.fill();
+      c.fillStyle = skin.shadow; oval(c, 0, -bw * (clear ? 0.035 : 0.01), bw * 0.4, bw * 0.05); c.fill();
     });
     const lights = new Map();
     K.shadow = (c, x, y, lift, colorIndex, right) => {
@@ -606,7 +669,7 @@ window.PourArt = (() => {
         const hex = colors[colorIndex];
         if (!lights.has(hex)) lights.set(hex, picture(bw * 2.2, bw * 0.7, bw * 0.8, bw * 0.35, dpr, (p) => {
           p.scale(1, 0.26);
-          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.75 : dark ? 0.3 : 0.4;
+          const g = p.createRadialGradient(bw * 0.4, 0, 0, bw * 0.4, 0, bw * 0.75), k = look.glow ? 0.75 : look.id === 'winter' ? 0.2 : dark ? 0.3 : 0.4;
           g.addColorStop(0, alpha(hex, k)); g.addColorStop(1, alpha(hex, 0));
           p.fillStyle = g; p.fillRect(-bw, -bw * 1.4, bw * 2.6, bw * 2.8);
         }));
@@ -783,7 +846,7 @@ window.PourArt = (() => {
       }
     },
     snow(c, color) {
-      for (const [w, col] of [[0.3, 'rgba(58,98,126,.4)'], [0.15, color]]) {
+      for (const [w, col] of [[0.26, 'rgba(58,98,126,.16)'], [0.15, color]]) {
         c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round';
         around(c, 6, () => { c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -0.9); c.moveTo(0, -0.48); c.lineTo(0.26, -0.72); c.moveTo(0, -0.48); c.lineTo(-0.26, -0.72); c.stroke(); });
       }
@@ -810,7 +873,7 @@ window.PourArt = (() => {
   // 0,0 is the middle of the mouth; n is half the width of the neck.
   // A rendered stopper is 3 units wide, a unit being just over the mouth's radius. This is how far
   // above the mouth the middle of each picture is, in the same units (the last number docs/art renders with).
-  const STOPPER_VIEW = { garden: 0.77, cabin: 0.35 };
+  const STOPPER_VIEW = { garden: 0.77, cabin: 0.35, winter: 0.95 };
   function stopperImage(c, img, n, view) {
     const w = n * 3.1, h = w * img.naturalHeight / img.naturalWidth;
     c.imageSmoothingQuality = 'high';
@@ -915,7 +978,8 @@ window.PourArt = (() => {
     if (board) {
       const inset = Math.min(7, W * .018), width = W - 2 * inset, natural = width * board.naturalHeight / board.naturalWidth;
       // How tall to draw it, how much of it is above where the bottles stand, and where the wood ends.
-      const [h, above, foot] = look.id === 'garden' ? [Math.min(natural * 1.42, d * 2.45), .34, .65] : [clamp(natural * 1.3, d * 1.05, d * 1.5), .30, 1];
+      const [h, above, foot] = look.id === 'garden' ? [Math.min(natural * 1.42, d * 2.45), .34, .65]
+        : look.id === 'winter' ? [clamp(natural * 1.25, d * 1.7, d * 2.5), .27, .64] : [clamp(natural * 1.3, d * 1.05, d * 1.5), .30, 1];
       const topY = y - h * above, woodBottom = topY + h * foot;
       c.save();
       c.translate(W / 2, woodBottom + d * .10);

@@ -10,14 +10,15 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v31';
+const VERSION = 'v32';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/move-home.js?v=31', '/shared.css?v=31', '/style.css?v=31',
-  '/shared.js?v=31', '/puzzle.js?v=31', '/rewards.js?v=31', '/themes.js?v=31', '/art.js?v=31', '/effects.js?v=31',
-  '/sound.js?v=31', '/board.js?v=31', '/game.js?v=31', '/more-games.js?v=31', '/more-games.css?v=31', '/pwa.js?v=31',
+  '/', '/index.html', '/move-home.js?v=32', '/shared.css?v=32', '/style.css?v=32',
+  '/shared.js?v=32', '/puzzle.js?v=32', '/rewards.js?v=32', '/themes.js?v=32', '/art.js?v=32', '/effects.js?v=32',
+  '/sound.js?v=32', '/board.js?v=32', '/game.js?v=32', '/more-games.js?v=32', '/more-games.css?v=32', '/pwa.js?v=32',
   '/assets/garden/moss-shelf.webp', '/assets/garden/sprig.webp', '/assets/garden/daisy-cork.webp', '/assets/garden/neck-vine.webp',
   '/assets/classic/linen-shelf.webp', '/assets/classic/cork.webp', '/assets/classic/paper.webp',
+  '/assets/candy/biscuit-shelf.webp', '/assets/candy/rainbow-lollipop.webp', '/assets/candy/candy-twist.webp',
   '/assets/cabin/walnut-shelf.webp', '/assets/cabin/acorn-stopper.webp', '/assets/cabin/twine.webp', '/assets/cabin/maple-shadow.webp',
   '/assets/winter/ice-shelf.webp', '/assets/winter/crystal-stopper.webp', '/assets/winter/snow-rim.webp', '/assets/winter/frost-shoulder.webp', '/assets/winter/frost-foot.webp', '/assets/winter/snowflakes.webp',
   '/assets/zen/sand-shelf.webp', '/assets/zen/pebble-stopper.webp', '/assets/zen/stone-collar.webp', '/assets/zen/stone-foot.webp', '/assets/zen/sand-rings.webp', '/assets/zen/end-pebbles.webp', '/assets/zen/bamboo-shadow.webp',

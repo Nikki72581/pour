@@ -20,7 +20,7 @@
   const PALETTES = [
     { id: 'classic', name: 'Classic', colors: '#d43b38 #85bfd5 #e5cb58 #7fa249 #a889d3 #ef9742 #3d4d8c #ef9fb5 #2f5d52 #895d3c #9d3f6b #a7a29a', last: 'Stone' },
     { id: 'garden', name: 'Garden', colors: '#d6443e #7ac0e1 #f2cc4a #7eb14b #b284ce #f08b40 #375eb1 #f6a9bd #2d6a45 #8a5a34 #a63b72 #f8ecd6' },
-    { id: 'candy', name: 'Candy', colors: '#e6345d #49b4df #ffd140 #5cc08a #9973da #ff943d #324fbe #fd9ec3 #1c7b70 #7d3f28 #b52a95 #fdf4d7' },
+    { id: 'candy', name: 'Candy', colors: '#e6345d #49b4df #ffd140 #5cc08a #9973da #ff943d #324fbe #fd9ec3 #1c7b70 #7d3f28 #b52a95 #fffef9' },
     { id: 'cabin', name: 'Autumn', colors: '#ad2f1c #8fb8bd #eec14c #899937 #8d6a9b #e86f06 #36516a #edab97 #34523a #6d4715 #7d2440 #eae8fc', last: 'Frost' },
     { id: 'winter', name: 'Winter Berry', colors: '#bb3e5c #5cb0e6 #f1da8b #5da890 #a69be6 #df956b #2b4f96 #ed99c2 #246067 #6b5966 #7f3296 #ffe8f0' },
     { id: 'zen', name: 'River Stone', colors: '#c6442f #90b9c4 #d5ab35 #8fa06f #a68eba #df8c58 #435879 #e8b0b1 #376150 #70503c #8c425f #c5eecb', last: 'Jade' },
@@ -186,6 +186,15 @@
   classic.shape = { ...classic.shape, shoulder: 0.785, square: 0.35, base: 0.52 };
   classic.light = { ...classic.light, glass: ['rgba(255,252,246,.07)', 'rgba(224,214,200,.11)'], edge: '#77695a', rim: 'rgba(255,253,248,.92)', spec: .92, lip: ['#a89a88', '#fbf6ee'], shadow: 'rgba(76,58,38,.24)' };
   classic.dark = { ...classic.dark, glass: ['rgba(255,248,238,.045)', 'rgba(186,170,150,.09)'], edge: '#c2b4a2', rim: 'rgba(255,248,236,.88)', spec: .92, lip: ['#75695c', '#eee4d6'] };
+
+  // Candy Shop: clear jars with a candy twist, on a frosted biscuit. All the colors of the rainbow, none in charge.
+  const candy = LOOKS.find((l) => l.id === 'candy');
+  candy.polished = true;
+  candy.glint = '255,250,244';
+  candy.description = 'Candy jars and lollipops on iced biscuit';
+  candy.pieces = ['#e8364f', '#ff8a1f', '#ffcb1f', '#4db848', '#2b9fe0', '#8a52cf'];
+  candy.light = { ...candy.light, glass: ['rgba(255,252,246,.07)', 'rgba(232,214,194,.11)'], edge: '#80695a', rim: 'rgba(255,253,248,.92)', spec: .92, lip: ['#b39c8a', '#fffaf2'], shadow: 'rgba(112,72,34,.26)', mark: '#f6e4d0', hidden: '#574840', motes: '#f0b45c' };
+  candy.dark = { ...candy.dark, glass: ['rgba(240,244,255,.05)', 'rgba(150,160,205,.09)'], edge: '#b9bcd6', rim: 'rgba(246,248,255,.88)', spec: .92, lip: ['#6c7096', '#eceefa'], shadow: 'rgba(3,6,28,.55)', mark: '#a9add0', hidden: '#090c1f', motes: '#ffe2a6' };
 
   // Zen Stone: clear glass standing in speckled stoneware, on raked sand.
   const zen = LOOKS.find((l) => l.id === 'zen');

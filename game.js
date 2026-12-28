@@ -575,6 +575,7 @@
     });
     if (state.spec) describe();
     refreshSettings();
+    if (!$('menu').hidden && !$('menuHelp').hidden) drawHow(); // light or dark changed while it was open
     // Redraw canvas mystery labels once the local font is ready, including
     // when Twilight is selected after starting with another theme.
     if (prefs.look.opticalGlass && !twilightFontRequested && document.fonts && document.fonts.load) {
@@ -737,6 +738,30 @@
     loadProgress();
     refreshMain();
   }
+  // The pictures in How to play: this theme's own bottles, on a shelf.
+  function drawHow() {
+    const { look } = prefs, dark = isDark(), { colors } = palette(), base = 212;
+    for (const canvas of $('menuHelp').querySelectorAll('canvas[data-how]')) {
+      const c = HowSign.on(canvas), kind = canvas.dataset.how, dpr = canvas.width / 300, bw = 66, bh = 128;
+      const kit = PourArt.kit({ look, dark, colors, bw, bh, dpr, symbols: prefs.symbols });
+      const full = (...list) => list.map((color, id) => ({ c: color, amt: 1, id }));
+      const xs = kind === 'fill' ? [80, 220] : kind === 'tap' ? [84, 216] : [64, 150, 236];
+      PourArt.shelf(c, look, dark, 300, base, 24, xs, bw, 1, dpr);
+      const put = (x, layers, { up = 0, stopper = 0 } = {}) => { if (!up) kit.shadow(c, x, base, 0, undefined, 300); kit.bottle(c, x, base - bh - up, 0, layers, { stopper }); };
+      if (kind === 'tap') {
+        put(xs[1], full(0, 1)); put(xs[0], full(2, 0, 1), { up: 24 });
+        HowSign.arrow(c, xs[0] + 8, 42, xs[1], 62, 0.3);
+        HowSign.badge(c, '1', xs[0], base - 22); HowSign.badge(c, '2', xs[1], base - 22);
+      } else if (kind === 'match') {
+        put(xs[0], full(2, 1)); put(xs[1], full(0, 1)); put(xs[2], full(1, 2));
+        HowSign.arrow(c, xs[0] + 8, 66, xs[1] - 4, 66, 0.42);
+        HowSign.mark(c, true, xs[1], base - 14); HowSign.mark(c, false, xs[2], base - 14);
+      } else {
+        put(xs[0], full(0, 0, 0)); put(xs[1], full(0, 0, 0, 0), { stopper: 1.2 });
+        HowSign.arrow(c, 122, 140, 176, 140);
+      }
+    }
+  }
   function askConfirm(title, text, yes, action) {
     $('confirmTitle').textContent = title;
     $('confirmText').textContent = text;
@@ -779,7 +804,7 @@
     askConfirm(`Start ${name} over from level 1?`, `Only your ${name} progress will be reset.`, 'START OVER', () => { loadLevel(1, false); closeMenu(); });
   });
   click('mStats', showStats);
-  click('mHelp', () => showPane('menuHelp'));
+  click('mHelp', () => { showPane('menuHelp'); drawHow(); });
   click('mSettings', () => showPane('menuSettings'));
   click('mGames', () => showPane('menuGames'));
   click('confirmYes', () => { const f = confirmAction; confirmAction = null; if (f) f(); });

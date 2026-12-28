@@ -56,7 +56,7 @@ window.PourBoard = (() => {
     }
 
     B.layout = () => {
-      const r = stage.getBoundingClientRect(), side = stage.offsetLeft, over = stage.offsetTop;
+      const r = { width: stage.offsetWidth, height: stage.offsetHeight }, side = stage.offsetLeft, over = stage.offsetTop;
       if (!r.width || !r.height || !kitReady()) return;
       const dpr = Math.min(window.devicePixelRatio || 1, sharpest), n = Math.max(1, state.bottles.length);
       const moved = L.W !== r.width + side * 2 || L.H !== r.height || L.over !== over || L.dpr !== dpr;
@@ -80,6 +80,9 @@ window.PourBoard = (() => {
         for (let k = 0; k < count; k++, i++) { const x = W / 2 + (k - (count - 1) / 2) * gap; spots.push(x); B.slots.push({ x, y, row }); }
         B.rows.push({ y, spots });
       }
+      // What the menu shows above its title: just the shelves.
+      const xs = B.slots.map((s) => s.x), x0 = Math.min(...xs) - A.bw * 1.05, y0 = B.rows[0].y - A.bh - A.bw * (style.look.tall ? 0.5 : 0.15);
+      stage.dataset.focus = [x0 - side, y0 - over, Math.max(...xs) + A.bw * 1.05 - x0, B.rows[A.rows - 1].y + d * 1.5 - y0].map(Math.round).join(' ');
       while (vis.length < state.bottles.length) { const s = B.slots[vis.length]; vis.push({ x: s.x, y: s.y, lift: 0, lv: 0, shake: 0, cork: 0, veil: 0, drop: 0, slosh: 0, sv: 0, glint: 0, hop: 0, squash: 0 }); }
       vis.length = state.bottles.length;
       if (moved || resized) vis.forEach((v, i) => { v.x = B.slots[i].x; v.y = B.slots[i].y; });

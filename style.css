@@ -75,7 +75,6 @@ body { font-variant-numeric: lining-nums; }
 :root[data-text='large'] .overlay.win .done-text { font-size: 19px; }
 @media (max-width: 480px), (max-height: 780px) { .overlay.win { padding-bottom: calc(14px + env(safe-area-inset-bottom)); } }
 
-#menuMain { padding-top: 6px; }           /* keeps the logo's shadow from being cut off */
 
 @media (max-width: 350px) {
   .sub .more { display: none; }          /* the ? layers say it too, and the buttons need the room */

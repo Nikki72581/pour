@@ -82,7 +82,7 @@ Pour is a Progressive Web App, set up the same way as Sandfall: install it from 
 - `pwa.js`: registers the service worker and shows the install button.
 - `vercel.json`: makes browsers always check for a new `sw.js`.
 - **When releasing a change:** raise the `?v=` number on every script and stylesheet in `index.html` and in the file list in `sw.js`, and raise `VERSION` in `sw.js`. Add any new file to that list.
-- Icons are in `icons/` (`icon.svg` is the source; the PNGs are rendered from it).
+- Icons are in `icons/` (made by `docs/art/icons.py` in the cozy-hill-games repo).
 
 ## Run locally
 Run `npx serve .` (or `python3 -m http.server`) from this folder and open the address it prints. The service worker also runs on localhost, so after editing a file, reload twice (or clear it in DevTools → Application) to see the change.

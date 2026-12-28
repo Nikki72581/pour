@@ -10,12 +10,12 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v36';
+const VERSION = 'v37';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/move-home.js?v=36', '/shared.css?v=36', '/style.css?v=36',
-  '/shared.js?v=36', '/puzzle.js?v=36', '/rewards.js?v=36', '/themes.js?v=36', '/art.js?v=36', '/effects.js?v=36',
-  '/sound.js?v=36', '/board.js?v=36', '/game.js?v=36', '/menu.js?v=36', '/menu.css?v=36', '/more-games.js?v=36', '/more-games.css?v=36', '/pwa.js?v=36',
+  '/', '/index.html', '/move-home.js?v=37', '/shared.css?v=37', '/style.css?v=37',
+  '/shared.js?v=37', '/puzzle.js?v=37', '/rewards.js?v=37', '/themes.js?v=37', '/art.js?v=37', '/effects.js?v=37',
+  '/sound.js?v=37', '/board.js?v=37', '/game.js?v=37', '/menu.js?v=37', '/menu.css?v=37', '/more-games.js?v=37', '/more-games.css?v=37', '/pwa.js?v=37',
   '/assets/garden/moss-shelf.webp', '/assets/garden/sprig.webp', '/assets/garden/daisy-cork.webp', '/assets/garden/neck-vine.webp',
   '/assets/classic/linen-shelf.webp', '/assets/classic/cork.webp', '/assets/classic/paper.webp',
   '/assets/candy/biscuit-shelf.webp', '/assets/candy/rainbow-lollipop.webp', '/assets/candy/candy-twist.webp',
@@ -25,8 +25,8 @@ const CORE = [
   '/assets/winter/ice-shelf.webp', '/assets/winter/crystal-stopper.webp', '/assets/winter/snow-rim.webp', '/assets/winter/frost-shoulder.webp', '/assets/winter/frost-foot.webp', '/assets/winter/snowflakes.webp',
   '/assets/zen/sand-shelf.webp', '/assets/zen/pebble-stopper.webp', '/assets/zen/stone-collar.webp', '/assets/zen/stone-foot.webp', '/assets/zen/sand-rings.webp', '/assets/zen/end-pebbles.webp', '/assets/zen/bamboo-shadow.webp',
   '/manifest.webmanifest', '/favicon.svg', '/fonts/ManropeVariable.ttf',
-  '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/icon.svg',
-  '/icons/games/untangle.svg', '/icons/games/sandfall.svg', '/icons/games/kindred.svg', '/icons/games/spheresweeper.svg',
+  '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/icon-round-512.png', '/icons/icon.webp', '/icons/favicon.png', '/icons/games/cozy-hill.webp',
+  '/icons/games/untangle.webp', '/icons/games/sandfall.webp', '/icons/games/kindred.webp', '/icons/games/spheresweeper.webp',
 ];
 
 self.addEventListener('install', (event) => {

@@ -10,12 +10,12 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v22';
+const VERSION = 'v23';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/move-home.js?v=22', '/shared.css?v=22', '/style.css?v=22',
-  '/shared.js?v=22', '/puzzle.js?v=22', '/rewards.js?v=22', '/themes.js?v=22', '/art.js?v=22', '/effects.js?v=22',
-  '/sound.js?v=22', '/board.js?v=22', '/game.js?v=22', '/more-games.js?v=22', '/more-games.css?v=22', '/pwa.js?v=22',
+  '/', '/index.html', '/move-home.js?v=23', '/web-limit.js?v=23', '/web-limit.css?v=23', '/shared.css?v=23', '/style.css?v=23',
+  '/shared.js?v=23', '/puzzle.js?v=23', '/rewards.js?v=23', '/themes.js?v=23', '/art.js?v=23', '/effects.js?v=23',
+  '/sound.js?v=23', '/board.js?v=23', '/game.js?v=23', '/more-games.js?v=23', '/more-games.css?v=23', '/pwa.js?v=23',
   '/manifest.webmanifest', '/favicon.svg', '/fonts/ManropeVariable.ttf',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/icon.svg',
   '/icons/games/untangle.svg', '/icons/games/sandfall.svg', '/icons/games/kindred.svg', '/icons/games/spheresweeper.svg',
@@ -39,6 +39,7 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = url.origin === self.location.origin;
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!sameOrigin && !isFont) return;
+  if (sameOrigin && url.pathname === '/app-region.json') return; // where the player is now (web-limit.js): never an old answer
 
   // The page: network first, fall back to the cached copy when offline.
   if (req.mode === 'navigate') {

@@ -704,6 +704,8 @@
     $('menu').hidden = false;
     showPane('menuMain');
   }
+  let lastKey = 0;
+  $('keys').addEventListener('focusin', (e) => { lastKey = Number(e.target.dataset.i) || 0; });
   function closeMenu() {
     if (dailyDone()) { showPane('menuMain'); return; }
     if (!cozyGate()) return;
@@ -712,7 +714,11 @@
     state.paused = false;
     SFX.start();
     board.wake(true);
-    if (had && document.activeElement) document.activeElement.blur();
+    // A keyboard carries on where it was on the board, once menu.js has brought the board back.
+    if (had) {
+      document.activeElement.blur();
+      setTimeout(() => { if ($('menu').hidden && document.activeElement === document.body) ($('keys').children[lastKey] || $('keys').firstElementChild)?.focus({ preventScroll: true }); });
+    }
   }
   function refreshMain() {
     const { mode } = state, over = dailyDone(), started = inProgress();

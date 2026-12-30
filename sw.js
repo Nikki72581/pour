@@ -10,12 +10,12 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v39';
+const VERSION = 'v40';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/move-home.js?v=39', '/shared.css?v=39', '/style.css?v=39',
-  '/shared.js?v=39', '/puzzle.js?v=39', '/rewards.js?v=39', '/themes.js?v=39', '/art.js?v=39', '/effects.js?v=39',
-  '/sound.js?v=39', '/board.js?v=39', '/game.js?v=39', '/menu.js?v=39', '/menu.css?v=39', '/more-games.js?v=39', '/more-games.css?v=39', '/pwa.js?v=39',
+  '/', '/index.html', '/move-home.js?v=40', '/web-limit.js?v=40', '/web-limit.css?v=40', '/badges/app-store.svg', '/badges/google-play.png', '/shared.css?v=40', '/style.css?v=40',
+  '/shared.js?v=40', '/puzzle.js?v=40', '/rewards.js?v=40', '/themes.js?v=40', '/art.js?v=40', '/effects.js?v=40',
+  '/sound.js?v=40', '/board.js?v=40', '/game.js?v=40', '/menu.js?v=40', '/menu.css?v=40', '/more-games.js?v=40', '/more-games.css?v=40', '/pwa.js?v=40',
   '/assets/garden/moss-shelf.webp', '/assets/garden/sprig.webp', '/assets/garden/daisy-cork.webp', '/assets/garden/neck-vine.webp',
   '/assets/classic/linen-shelf.webp', '/assets/classic/cork.webp', '/assets/classic/paper.webp',
   '/assets/candy/biscuit-shelf.webp', '/assets/candy/rainbow-lollipop.webp', '/assets/candy/candy-twist.webp',
@@ -47,6 +47,7 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = url.origin === self.location.origin;
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!sameOrigin && !isFont) return;
+  if (sameOrigin && url.pathname === '/app-region.json') return; // where the player is now (web-limit.js): never an old answer
 
   // The page: network first, fall back to the cached copy when offline.
   if (req.mode === 'navigate') {

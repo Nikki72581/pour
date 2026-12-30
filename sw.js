@@ -10,7 +10,7 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v40';
+const VERSION = 'v41';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
   '/', '/index.html', '/move-home.js?v=40', '/web-limit.js?v=40', '/web-limit.css?v=40', '/badges/app-store.svg', '/badges/google-play.png', '/shared.css?v=40', '/style.css?v=40',

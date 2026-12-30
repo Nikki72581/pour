@@ -584,7 +584,7 @@ window.PourArt = (() => {
           if (L.hidden) {
             c.fillStyle = skin.mark; c.font = `700 ${Math.round(clamp(unit * 0.66, 11, 30))}px ${look.opticalGlass ? TWILIGHT_FONT : FONT}`;
             c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, cy + unit * 0.03);
-          } else if (symbols) drawSymbol(c, L.c, hex, 0, cy, Math.min(unit * 0.27, bw * 0.17));
+          } else if (symbols) drawSymbol(c, L.c, hex, 0, cy - (i ? 0 : unit * 0.07), Math.min(unit * 0.31, bw * 0.19)); // the lowest sits clear of the round bottom
           else if (unit > 15) {                      // two or three tiny bubbles
             c.fillStyle = `rgba(255,255,255,${look.glow ? 0.5 : 0.28})`;
             const seed = ((L.id ?? i) * 37) % 97;
@@ -771,12 +771,15 @@ window.PourArt = (() => {
       case 3: poly(4, 0); break;                                                              // diamond
       case 4: poly(5, -Math.PI / 2, r * 1.05, r * 0.45); break;                               // star
       case 5: lines([-1, 0, 1, 0], [0, -1, 0, 1]); break;                                     // plus
-      case 6: poly(6, 0, r * 0.9); break;                                                     // hexagon
+      case 6:                                                                                 // heart
+        c.beginPath(); c.moveTo(0, r * 0.95);
+        c.bezierCurveTo(-r * 1.5, -r * 0.1, -r * 0.75, -r * 1.25, 0, -r * 0.42);
+        c.bezierCurveTo(r * 0.75, -r * 1.25, r * 1.5, -r * 0.1, 0, r * 0.95); c.fill(); break;
       case 7: lines([-0.75, -0.75, 0.75, 0.75], [0.75, -0.75, -0.75, 0.75]); break;           // cross
       case 8: c.lineWidth = r * 0.3; disc(c, 0, 0, r * 0.75); c.stroke(); break;              // ring
-      case 9: c.beginPath(); c.arc(r * 0.35, 0, r * 0.85, Math.PI * 0.5, Math.PI * 1.5); c.fill(); break; // half circle
+      case 9: c.beginPath(); c.arc(r * 0.42, 0, r * 0.95, Math.PI * 0.5, Math.PI * 1.5); c.fill(); break; // half circle
       case 10: lines([-1, -0.4, 1, -0.4], [-1, 0.4, 1, 0.4]); break;                          // equals
-      default: [-1, 0, 1].forEach((k) => { disc(c, k * r * 0.8, 0, r * 0.26); c.fill(); });   // three dots
+      default: [-1, 0, 1].forEach((k) => { disc(c, k * r * 0.86, 0, r * 0.34); c.fill(); });   // three dots
     }
     c.restore();
   }

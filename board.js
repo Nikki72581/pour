@@ -239,7 +239,8 @@ window.PourBoard = (() => {
         const v = vis[i], s = B.slots[i];
         // a spring lifts the picked-up bottle and sets it down again
         const goal = state.sel === i ? 1 : 0;
-        if (style.calm) { v.lift = goal; v.lv = 0; } else { v.lv += ((goal - v.lift) * 420 - v.lv * 27) * dt; v.lift += v.lv * dt; }
+        if (style.calm) { if (v.lift !== goal) busy = true; v.lift = goal; v.lv = 0; } // no movement, but it still has to be drawn
+        else { v.lv += ((goal - v.lift) * 420 - v.lv * 27) * dt; v.lift += v.lv * dt; }
         const move = Math.min(1, dt * 11);
         v.x += (s.x - v.x) * move; v.y += (s.y - v.y) * move;
         if (Math.abs(s.x - v.x) < 0.2) v.x = s.x;
@@ -328,6 +329,18 @@ window.PourBoard = (() => {
       c.beginPath(); c.ellipse(s.x, s.y, B.bw * 0.62, B.depth * 0.42, 0, 0, Math.PI * 2); c.stroke();
     }
 
+    // Soft light behind the picked-up bottle, so it stands out by more than its height.
+    function drawHeld(i) {
+      const v = vis[i], k = clamp(v.lift, 0, 1), { bw, bh } = B;
+      if (k < 0.02) return;
+      const tint = style.dark ? style.look.dark.lip[1] : '#fffae2', most = style.dark ? 0.5 : 0.98;
+      c.save(); c.translate(v.x, v.y - bh * 0.5 - v.lift * bh * 0.12); c.scale(bw * 0.98, bh * 0.72);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+      for (const [at, a] of [[0, 0.45], [0.5, 0.75], [0.68, 0.7], [0.86, 0.2], [1, 0]]) g.addColorStop(at, PourArt.alpha(tint, +(a * most * k).toFixed(3)));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+
     function draw() {
       B.frames++;
       c.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
@@ -341,7 +354,7 @@ window.PourBoard = (() => {
       if (marker) [marker.from, marker.to].forEach((i) => { if (i >= 0) drawRing(i); });
       const moving = new Set(B.anims.map((a) => a.from)), getting = new Set(B.anims.map((a) => a.to));
       state.bottles.forEach((_, i) => { if (!moving.has(i) && !getting.has(i) && state.sel !== i) drawOne(i); });
-      if (state.sel >= 0 && !moving.has(state.sel) && !getting.has(state.sel)) drawOne(state.sel);
+      if (state.sel >= 0 && !moving.has(state.sel) && !getting.has(state.sel)) { drawHeld(state.sel); drawOne(state.sel); }
       getting.forEach(drawOne);
       moving.forEach(drawOne);             // pouring bottles go on top
       if (marker) { if (marker.from >= 0) drawMarker(marker.from, marker.labels[0]); if (marker.to >= 0) drawMarker(marker.to, marker.labels[1]); }

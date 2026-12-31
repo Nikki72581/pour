@@ -164,7 +164,7 @@
   winter.light = { ...winter.light, glass: ['rgba(246,250,253,.24)', 'rgba(238,245,249,.24)'], edge: '#4f7898', rim: 'rgba(255,255,255,.95)', spec: .95, motes: '#ffffff', shadow: 'rgba(38,92,142,.24)' };
   winter.dark = { ...winter.dark, glass: ['rgba(206,232,250,.05)', 'rgba(130,180,215,.10)'], edge: '#9cc6e2', rim: 'rgba(235,248,255,.9)', spec: .95, shadow: 'rgba(6,34,62,.42)' };
 
-  // Classic Paper: plain clear glass and natural corks on linen, against handmade paper.
+  // Classic Paper: plain clear glass and natural corks on linen, against a plain background.
   const classic = LOOKS.find((l) => l.id === 'classic');
   classic.polished = true;
   classic.glint = '255,248,238';

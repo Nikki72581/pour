@@ -111,9 +111,9 @@ frost on the glass and the wall's snowflakes (`docs/art/frost.py`). Zen Stone ha
 seven in `assets/zen/`: a sand shelf, the raked circles laid over it at each
 bottle, end pebbles, a pebble stopper, and a stoneware collar and foot
 (`docs/art/zen.py`), plus a bamboo shadow (`docs/art/bamboo-shadow.py`). Classic
-Paper has three in `assets/classic/`: a linen shelf, dyed darker by `art.js` in
-dark mode, and a cork (`docs/art/paper.py`), plus a repeating paper texture
-(`docs/art/paper-texture.py`). Candy Shop has three in `assets/candy/`: an iced
+Paper has two in `assets/classic/`: a linen shelf, dyed darker by `art.js` in
+dark mode, and a cork (`docs/art/paper.py`). Its background is plain, with the same
+colors as Untangle's. Candy Shop has three in `assets/candy/`: an iced
 biscuit shelf, a rainbow lollipop and a candy twist (`docs/art/candy.py`). Its
 rainbows are plain CSS. Neon has four in
 `assets/neon/`: a graphite shelf with a strip of light and an orb stopper

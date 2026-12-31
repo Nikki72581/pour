@@ -1,7 +1,7 @@
 # Renders the Classic Paper artwork in assets/classic. Needs Blender as a Python module (pip install bpy) and numpy.
 #   python paper.py cork out.png 540 400 160
 #   python paper.py linen out.png 1800 200 128
-# The helpers and the cork itself come from daisy-cork.py, next to this file. The paper is made by paper-texture.py.
+# The helpers and the cork itself come from daisy-cork.py, next to this file.
 import os,sys
 PART=sys.argv.pop(1)
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'daisy-cork.py')).read()

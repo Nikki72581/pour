@@ -271,30 +271,28 @@ body { font-variant-numeric: lining-nums; }
 :root[data-look='candy'] .tool:disabled .count { background: #c2a283; }
 :root[data-look='candy'][data-theme='dark'] .tool:disabled .count { background: #4d5894; }
 
-/* Classic Paper: handmade paper. The texture is only light and shade, so one tile works in both modes. */
+/* Classic Paper: the same plain background as the other four games, pale mist by day and deep teal by night, with
+   a little light behind the bottles. The colors come from Untangle's style.css; keep the two the same. */
 :root[data-look='classic'] {
-  --paper: #f3ebdf; --paper-2: #e8ddce; --ink: #2b2622; --muted: #4e453b;
-  --line: #cdbda8; --bar: #c4b39d; --frame: #faf4ea;
-  --btn-line: #b8a68f; --veil: rgba(243,235,223,.95);
-  --scene-top: #efe6d9; --scene-bottom: #e6dac9;
-  --scene-art: radial-gradient(ellipse at 22% 12%,rgba(255,252,246,.6),transparent 58%),
-      radial-gradient(ellipse at 88% 100%,rgba(120,96,66,.12),transparent 54%);
+  --paper: #f1f5f2; --paper-2: #e1e9e8; --ink: #20343c; --muted: #455e66;
+  --line: #b7c9c9; --bar: #c7d6d5; --frame: #f8faf7;
+  --btn-line: #9eb5b6; --accent: #27695f; --veil: rgba(241,245,242,.97);
+  --scene-top: #f1f5f2; --scene-bottom: #dfe8e6;
+  --scene-art: radial-gradient(ellipse 85% 46% at 50% 46%,rgba(255,255,255,.7),transparent 74%),
+      radial-gradient(ellipse at 50% 0%,var(--sheen),transparent 60%);
 }
 :root[data-look='classic'][data-theme='dark'] {
-  --paper: #2d2622; --paper-2: #211c19; --ink: #f4ebdf; --muted: #c8baa9;
-  --line: #5a4d43; --bar: #4a3f37; --frame: #3a312b;
-  --btn-line: #7d6d60; --veil: rgba(35,30,26,.96);
-  --scene-top: #322a25; --scene-bottom: #231d1a;
-  --scene-art: radial-gradient(ellipse at 24% 10%,rgba(150,124,100,.14),transparent 56%);
+  --paper: #142c35; --paper-2: #101d29; --ink: #f3eee5; --muted: #bdcfd0;
+  --line: #3c5963; --bar: #35505a; --frame: #223d49;
+  --btn-line: #53717a; --accent: #b8ddce; --veil: rgba(20,44,53,.97);
+  --backdrop: radial-gradient(ellipse at 50% 32%,#223e49,#09151f 75%);
+  --scene-top: #203b49; --scene-bottom: #101d29;
+  --scene-art: radial-gradient(ellipse 85% 46% at 50% 46%,rgba(94,142,152,.2),transparent 74%),
+      radial-gradient(ellipse at 50% 0%,var(--sheen),transparent 60%);
 }
-:root[data-look='classic'] .card { isolation: isolate; overflow: hidden; }
-:root[data-look='classic'] .card::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1;
-  background: url('./assets/classic/paper.webp') 0 0 / 213px;
-}
-.look-classic { --prev-top: light-dark(#efe6d9,#322a25); --prev-bottom: light-dark(#e6dac9,#231d1a); }
-:root[data-look='classic'] .tool:disabled .count { background: #b5a48d; }
-:root[data-look='classic'][data-theme='dark'] .tool:disabled .count { background: #66574b; }
+.look-classic { --prev-top: light-dark(#f1f5f2,#203b49); --prev-bottom: light-dark(#dfe8e6,#101d29); }
+:root[data-look='classic'] .tool:disabled .count { background: #9eb5b6; }
+:root[data-look='classic'][data-theme='dark'] .tool:disabled .count { background: #53717a; }
 
 /* Zen Stone: a plaster wall with the shadow of bamboo leaves, drawn the same way as the cabin's maple. */
 :root[data-look='zen'] {

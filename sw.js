@@ -10,14 +10,14 @@
  * Raise that number (here and in index.html) whenever those files change, so
  * a new page can never run with an old cached script.
  */
-const VERSION = 'v44';
+const VERSION = 'v45';
 const CACHE = `pour-${VERSION}`;
 const CORE = [
-  '/', '/index.html', '/move-home.js?v=44', '/web-limit.js?v=44', '/web-limit.css?v=44', '/badges/app-store.svg', '/badges/google-play.png', '/shared.css?v=44', '/style.css?v=44',
-  '/shared.js?v=44', '/puzzle.js?v=44', '/rewards.js?v=44', '/themes.js?v=44', '/art.js?v=44', '/effects.js?v=44',
-  '/sound.js?v=44', '/board.js?v=44', '/game.js?v=44', '/menu.js?v=44', '/menu.css?v=44', '/more-games.js?v=44', '/more-games.css?v=44', '/pwa.js?v=44',
+  '/', '/index.html', '/move-home.js?v=45', '/web-limit.js?v=45', '/web-limit.css?v=45', '/badges/app-store.svg', '/badges/google-play.png', '/shared.css?v=45', '/style.css?v=45',
+  '/shared.js?v=45', '/puzzle.js?v=45', '/rewards.js?v=45', '/themes.js?v=45', '/art.js?v=45', '/effects.js?v=45',
+  '/sound.js?v=45', '/board.js?v=45', '/game.js?v=45', '/menu.js?v=45', '/menu.css?v=45', '/more-games.js?v=45', '/more-games.css?v=45', '/pwa.js?v=45',
   '/assets/garden/moss-shelf.webp', '/assets/garden/sprig.webp', '/assets/garden/daisy-cork.webp', '/assets/garden/neck-vine.webp',
-  '/assets/classic/linen-shelf.webp', '/assets/classic/cork.webp', '/assets/classic/paper.webp',
+  '/assets/classic/linen-shelf.webp', '/assets/classic/cork.webp',
   '/assets/candy/biscuit-shelf.webp', '/assets/candy/rainbow-lollipop.webp', '/assets/candy/candy-twist.webp',
   '/assets/neon/light-shelf.webp', '/assets/neon/orb-stopper.webp', '/assets/neon/tubes-pink.webp', '/assets/neon/tubes-cyan.webp',
   '/assets/cabin/walnut-shelf.webp', '/assets/cabin/acorn-stopper.webp', '/assets/cabin/twine.webp', '/assets/cabin/maple-shadow.webp',

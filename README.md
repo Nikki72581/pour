@@ -118,15 +118,12 @@ biscuit shelf, a rainbow lollipop and a candy twist (`docs/art/candy.py`). Its
 rainbows are plain CSS. Neon has four in
 `assets/neon/`: a graphite shelf with a strip of light and an orb stopper
 (`docs/art/neon.py`), and the tubes on its wall (`docs/art/neon-tubes.py`). The lit
-tube around each bottle is drawn by `art.js`. Twilight has five in
-`assets/twilight/`: a stone shelf and the dunes at dusk and at night
-(`docs/art/twilight.py`), and the aurora and stars (`docs/art/aurora.py`). It shares
-Classic Paper's cork. A theme's pictures load when it is chosen, or when
+tube around each bottle is drawn by `art.js`. A theme's pictures load when it is chosen, or when
 the theme list opens. To add another theme's pictures, list them in `FILES` in
 `art.js` and in the offline list in `sw.js`.
 
-The former Garden Glass theme ID maps to Garden, so saved theme selections
-and the Garden palette continue to work. Puzzle generation, game rules and save
+Two themes are gone. A saved Garden Glass opens as Garden, and a saved Twilight as
+Classic Paper, the default. Levels and progress aren't touched. Puzzle generation, game rules and save
 formats are unchanged. Review both appearances at phone and tablet sizes,
 including in-progress pours, mystery layers, color symbols and completed bottles,
 before merging.

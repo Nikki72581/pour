@@ -63,7 +63,7 @@
     spec: null,
   };
   const prefs = {
-    look: lookById(store.get('look', 'twilight')),
+    look: lookById(store.get('look', 'classic')),
     theme: pick(store.get('theme', 'auto'), ['auto', 'light', 'dark'], 'auto'),
     palette: pick(store.get('palette', MATCH), PALETTES.map((p) => p.id), MATCH),
     symbols: store.get('symbols', false) === true,
@@ -561,7 +561,7 @@
   // Dark mode follows the device setting until the player picks one.
   const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => prefs.theme === 'dark' || (prefs.theme === 'auto' && darkQuery.matches);
-  let twilightFontRequested = false;
+  let fontRequested = false;
   function applyTheme() {
     const dark = isDark(), root = document.documentElement;
     root.dataset.theme = dark ? 'dark' : 'light';
@@ -577,13 +577,12 @@
     if (state.spec) describe();
     refreshSettings();
     if (!$('menu').hidden && !$('menuHelp').hidden) drawHow(); // light or dark changed while it was open
-    // Redraw canvas mystery labels once the local font is ready, including
-    // when Twilight is selected after starting with another theme.
-    if (prefs.look.opticalGlass && !twilightFontRequested && document.fonts && document.fonts.load) {
-      twilightFontRequested = true;
+    // Redraw canvas mystery labels once the local font is ready.
+    if (prefs.look.opticalGlass && !fontRequested && document.fonts && document.fonts.load) {
+      fontRequested = true;
       document.fonts.load('700 16px "Cozy Manrope"').then(() => {
         if (prefs.look.opticalGlass) board.wake(true);
-      }).catch(() => { twilightFontRequested = false; });
+      }).catch(() => { fontRequested = false; });
     }
   }
   const setTheme = (v) => { prefs.theme = v; store.set('theme', v); applyTheme(); };

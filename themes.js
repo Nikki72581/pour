@@ -42,20 +42,6 @@
   // shelf:  [top back, top front, edge top, edge bottom, line]
   const LOOKS = [
     {
-      id: 'twilight', name: 'Twilight', description: 'Luminous glass on satin stone', opticalGlass: true,
-      shape: { neck: 0.28, shoulder: 0.79, collar: 0.885, base: 0.62, square: 0.20 },
-      shelfKind: 'satin', stopper: 'cork', piece: 'star', mote: 'dot',
-      pieces: ['#b8ddce', '#f0b57e', '#c9a1dd', '#85c2d1', '#f3eee5'],
-      light: {
-        glass: ['rgba(238,252,252,.09)', 'rgba(176,211,214,.15)'], edge: '#527b89', rim: 'rgba(255,255,255,.86)', spec: 0.82, lip: ['#759ba6', '#f3f8f5'],
-        shelf: ['#b7c9c9', '#e0e9e4', '#a6bdbd', '#748c92', '#537780'], shadow: 'rgba(37,65,77,.28)', hidden: '#46505d', mark: '#f0eee5', motes: '#749a9a',
-      },
-      dark: {
-        glass: ['rgba(181,226,232,.045)', 'rgba(132,192,204,.095)'], edge: '#91c4d1', rim: 'rgba(232,250,255,.55)', spec: 0.78, lip: ['#436b7c', '#c9e9ec'],
-        shelf: ['#192c37', '#344d56', '#29434c', '#14252f', '#719d9e'], shadow: 'rgba(0,0,0,.58)', hidden: '#10131e', mark: '#e8e2d8', motes: '#b8ddce',
-      },
-    },
-    {
       id: 'classic', name: 'Classic Paper', description: 'Clear glass and corks on linen',
       shape: { neck: 0.29, shoulder: 0.79, collar: 0.885, base: 0.62, square: 0.15 },
       shelfKind: 'linen', stopper: 'cork', piece: 'flower', mote: 'dot',
@@ -204,17 +190,6 @@
   zen.light = { ...zen.light, glass: ['rgba(255,250,240,.07)', 'rgba(222,206,180,.12)'], edge: '#7d6a52', rim: 'rgba(255,252,244,.92)', spec: .92, shadow: 'rgba(84,58,30,.24)' };
   zen.dark = { ...zen.dark, glass: ['rgba(255,244,226,.05)', 'rgba(190,170,140,.10)'], edge: '#c4b190', rim: 'rgba(255,246,228,.88)', spec: .92 };
 
-  // Twilight: sea-green glass on satin stone, in the desert under the northern lights.
-  const twilight = LOOKS.find((l) => l.id === 'twilight');
-  twilight.polished = true;
-  twilight.glint = '226,246,250';
-  twilight.darkShelf = '#465c86';
-  twilight.description = 'Clear glass under a desert aurora';
-  twilight.pieces = ['#7df0c8', '#b98cf0', '#8fd0f0', '#f6c9a4', '#fff3da'];
-  twilight.shape = { ...twilight.shape, shoulder: 0.785, base: 0.56, square: 0.3 };
-  twilight.light = { ...twilight.light, glass: ['rgba(246,250,252,.10)', 'rgba(206,222,226,.14)'], edge: '#4f7078', rim: 'rgba(255,255,255,.92)', spec: .92, lip: ['#7b9aa0', '#f2f9f8'], shadow: 'rgba(58,48,84,.28)', motes: '#ffffff' };
-  twilight.dark = { ...twilight.dark, glass: ['rgba(190,226,240,.05)', 'rgba(132,176,206,.09)'], edge: '#8fc4c8', rim: 'rgba(232,250,255,.88)', spec: .92, lip: ['#3f6477', '#cfeeee'], shadow: 'rgba(4,6,28,.52)', motes: '#bfeee0' };
-
   // Neon: clear glass with a lit tube bent around it, on graphite shelves with a strip of light.
   const neon = LOOKS.find((l) => l.id === 'neon');
   neon.polished = neon.opticalGlass = true;
@@ -234,9 +209,11 @@
     if (!look.polished) for (const skin of [look.light, look.dark]) skin.glass = skin.glass.map((g) => thin(g, 0.35));
   }
   cabin.shape = { ...cabin.shape, shoulder: 0.785, base: 0.46, square: 0.6 };
-  const lookById = (id) => LOOKS.find((l) => l.id === (id === 'garden-glass' ? 'garden' : id)) || LOOKS.find((l) => l.id === 'classic');
+  // Themes that are gone: their saved names open the closest one still here, or Classic Paper, the default.
+  const RETIRED = { 'garden-glass': 'garden', twilight: 'classic' };
+  const lookById = (id) => LOOKS.find((l) => l.id === (RETIRED[id] || id)) || LOOKS[0];
   // The palette to pour with: the player's pick, or the theme's own.
-  const paletteFor = (id, look) => PALETTES.find((p) => p.id === (id === MATCH ? (look.id === 'twilight' ? 'winter' : look.id) : id)) || PALETTES[0];
+  const paletteFor = (id, look) => PALETTES.find((p) => p.id === (id === MATCH ? look.id : id)) || PALETTES[0];
 
   const api = { LOOKS, PALETTES, MATCH, lookById, paletteFor };
   root.PourThemes = api;

@@ -16,8 +16,6 @@
 :root[data-theme='dark'][data-look='zen'] { --ch-action: #ddceb3; --ch-on-action: #2a221a; }
 :root[data-look='neon'] { --ch-action: #5b2fb3; --ch-on-action: #fbf8ff; }
 :root[data-theme='dark'][data-look='neon'] { --ch-action: #dba6ff; --ch-on-action: #1b0b33; }
-:root[data-look='twilight'] { --ch-action: #3f4b8e; --ch-on-action: #f7f7ff; }
-:root[data-theme='dark'][data-look='twilight'] { --ch-action: #bcc6f7; --ch-on-action: #131a3e; }
 /* Paper, words and lines, for the menu, the result cards, the guide and the buttons under the board. The board's own bits keep theirs. */
 :root[data-look='garden'] :is(.menu, .overlay, .guide, .tools) { --ink: #243023; --muted: #465440; --line: #b4c1a6; --btn-line: #93a485; --frame: #f3f6e9; --accent: #3c6327; }
 :root[data-theme='dark'][data-look='garden'] :is(.menu, .overlay, .guide, .tools) { --ink: #f1f0df; --muted: #c1c9b5; --line: #4c6348; --btn-line: #6e845e; --frame: #263d27; --accent: #b9da97; }
@@ -31,8 +29,6 @@
 :root[data-theme='dark'][data-look='zen'] :is(.menu, .overlay, .guide, .tools) { --ink: #f5ebdb; --muted: #cbbca6; --line: #5c4f40; --btn-line: #82725e; --frame: #393027; --accent: #ddceb3; }
 :root[data-look='neon'] :is(.menu, .overlay, .guide, .tools) { --ink: #1b1636; --muted: #453f66; --line: #c3b7e4; --btn-line: #9d8bd0; --frame: #fcfaff; --accent: #5b2fb3; }
 :root[data-theme='dark'][data-look='neon'] :is(.menu, .overlay, .guide, .tools) { --ink: #f3efff; --muted: #b9b2dc; --line: #37305f; --btn-line: #6a5cae; --frame: #1c1638; --accent: #dba6ff; }
-:root[data-look='twilight'] :is(.menu, .overlay, .guide, .tools) { --ink: #1f2438; --muted: #3e4259; --line: #abaecb; --btn-line: #9a9dbd; --frame: #f7f6fb; --accent: #3f4b8e; }
-:root[data-theme='dark'][data-look='twilight'] :is(.menu, .overlay, .guide, .tools) { --ink: #f4f3fb; --muted: #c2c8e4; --line: #3c4780; --btn-line: #6470a8; --frame: #252f62; --accent: #bcc6f7; }
 .menu { color: var(--ink); --menu-face: color-mix(in srgb, var(--frame) 78%, transparent); }
 
 .menu .menu-btn.primary, .menu .seg button.on { background: var(--ch-action); border-color: var(--ch-action); color: var(--ch-on-action); }

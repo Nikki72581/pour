@@ -657,7 +657,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .look-zen { --prev-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='none' stroke='%23b9a888' stroke-opacity='0.35' stroke-width='1'%3E%3Cpath d='M0 6C50 -2 150 14 200 6'/%3E%3Cpath d='M0 18C50 10 150 26 200 18'/%3E%3Cpath d='M0 30C50 22 150 38 200 30'/%3E%3Cpath d='M0 42C50 34 150 50 200 42'/%3E%3Cpath d='M0 54C50 46 150 62 200 54'/%3E%3Cpath d='M0 66C50 58 150 74 200 66'/%3E%3Cpath d='M0 78C50 70 150 86 200 78'/%3E%3Cpath d='M0 90C50 82 150 98 200 90'/%3E%3Cpath d='M0 102C50 94 150 110 200 102'/%3E%3Cpath d='M0 114C50 106 150 122 200 114'/%3E%3Cpath d='M0 126C50 118 150 134 200 126'/%3E%3Cpath d='M0 138C50 130 150 146 200 138'/%3E%3Cpath d='M0 150C50 142 150 158 200 150'/%3E%3Cpath d='M0 162C50 154 150 170 200 162'/%3E%3Cpath d='M0 174C50 166 150 182 200 174'/%3E%3Cpath d='M0 186C50 178 150 194 200 186'/%3E%3Cpath d='M0 198C50 190 150 206 200 198'/%3E%3C/g%3E%3C/svg%3E"); }
 @media (prefers-reduced-motion: reduce) { .look-choice { transition: none; } }
 
-/* ---------- Cozy Hill Twilight / visual pilot ---------- */
+/* ---------- Type and controls, in every theme ---------- */
 /* Self-hosted Manrope, SIL OFL 1.1 (fonts/Manrope-OFL.txt). Relative path also
    works in the Capacitor collection and the PWA cache. */
 @font-face {
@@ -667,50 +667,6 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   font-weight: 200 800;
   font-display: swap;
 }
-/* Theme-scoped: the other seven looks retain their existing styling. */
-:root[data-look='twilight'] {
-  --paper: #f1f5f2;
-  --paper-2: #e1e9e8;
-  --ink: #20343c;
-  --muted: #455e66;
-  --line: #b7c9c9;
-  --bar: #c7d6d5;
-  --frame: #f8faf7;
-  --sheen: rgba(255,255,255,.35);
-  --hover: rgba(32,68,76,.08);
-  --backdrop: radial-gradient(ellipse at 50% 25%, #a6c0c0, #4c6976 100%);
-  --veil: rgba(241,245,242,.96);
-  --btn-line: #9eb5b6;
-  --accent: #27695f;
-  --celebrate: #32766c;
-  --scene-top: #f1f5f2;
-  --scene-bottom: #e1e9e8;
-  --scene-art: radial-gradient(ellipse at 80% 10%, rgba(240,181,126,.21), transparent 48%), radial-gradient(ellipse at 15% 65%, rgba(133,194,209,.18), transparent 65%);
-  --tw-primary: #275c59;
-  --tw-on-primary: #fffdf7;
-}
-:root[data-theme='dark'][data-look='twilight'] {
-  --paper: #142c35;
-  --paper-2: #101d29;
-  --ink: #f3eee5;
-  --muted: #bdcfd0;
-  --line: #3c5963;
-  --bar: #35505a;
-  --frame: #223d49;
-  --sheen: rgba(184,221,206,.07);
-  --hover: rgba(184,221,206,.10);
-  --backdrop: radial-gradient(ellipse at 50% 32%, #223e49, #09151f 75%);
-  --veil: rgba(20,44,53,.97);
-  --btn-line: #53717a;
-  --accent: #b8ddce;
-  --celebrate: #b8ddce;
-  --scene-top: #203b49;
-  --scene-bottom: #101d29;
-  --scene-art: radial-gradient(ellipse at 80% 6%, rgba(192,136,167,.18), transparent 55%), radial-gradient(ellipse at 15% 64%, rgba(87,160,156,.12), transparent 65%);
-  --tw-primary: #b8ddce;
-  --tw-on-primary: #142c35;
-}
-.look-twilight { --prev-top: light-dark(#f1f5f2, #203b49); --prev-bottom: light-dark(#e1e9e8, #101d29); }
 :root body {
   font-family: "Cozy Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -758,7 +714,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 :root :is(.setting-label, .look-label strong, .palette-name) { font-weight: 550; }
 :root .mode-picker button { padding-inline: 6px; }
 
-/* Original uppercase treatment in legacy themes; sentence case in Twilight. */
+/* Sentence case everywhere. */
 
 :root :is([data-ui-case], .done-chip, .done-pips b, .setting-group) { text-transform: none; }
 :root :is(.menu-tag, .hint, .setting-note, .mode-description, .confirm-text, .done-text, .steps) {
